@@ -93,7 +93,9 @@ assert.match(curveUi, /\{ x: 0, y: sharedStart \}/, "Student and actual curves m
 assert.match(curveUi, /\(92 - svgY\) \/ 82/, "Pointer input must map to the chart plot coordinates");
 assert.doesNotMatch(demos.match(/function WeekSevenStockRaceDemo\(\)[\s\S]*?\n}\n\nfunction WeekSevenDrawCurveDemo/)?.[0] ?? "", /week-seven-stock-demo-start|text\.start/, "The stock intro must not show a decorative Start control");
 assert.doesNotMatch(demos.match(/function WeekSevenLoopSignsDemo\(\)[\s\S]*?\n}\n\nfunction WeekSevenStockRaceDemo/)?.[0] ?? "", /text\.prompt/, "Loop intro instruction is already shown once in the briefing");
-assert.doesNotMatch(demos.match(/function WeekSevenDrawCurveDemo\(\)[\s\S]*?\n}\n\nconst demos/)?.[0] ?? "", /<strong>/, "Curve intro instruction is already shown once in the briefing");
+const curveDemo = demos.match(/function WeekSevenDrawCurveDemo\(\)[\s\S]*?\n}\n(?=\nfunction WeekEightCrisisDemo)/)?.[0] ?? "";
+assert.ok(curveDemo, "Week 7 curve demo must be isolated from later week demos");
+assert.doesNotMatch(curveDemo, /<strong>/, "Curve intro instruction is already shown once in the briefing");
 assert.match(demos, /M0 0L\.8 4\.2L1\.8 3\.2L3 5\.8L4 5\.3L2\.9 2\.5L5\.1 2\.5Z/, "The demo pointer should be small and anchored at the shared curve start");
 
 assert.equal(curveRounds.length, 5);

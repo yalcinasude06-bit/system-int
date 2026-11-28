@@ -1,4 +1,4 @@
-import { BarChart3, Boxes, CheckCircle2, Factory, FileSearch, Gauge, Gavel, History, Layers3, ListChecks, Network, Play, RefreshCw, RotateCcw, ScanSearch, Shapes, Square, Target, UsersRound, Workflow, Wrench } from "lucide-react";
+import { BarChart3, Boxes, CheckCircle2, Factory, FileSearch, Gauge, Gavel, History, Layers3, ListChecks, Network, Play, RefreshCw, RotateCcw, ScanSearch, Shapes, Square, Target, Trees, Funnel, UsersRound, Workflow, Wrench } from "lucide-react";
 import type { ComponentType } from "react";
 import type { ModuleId } from "@/types";
 
@@ -53,6 +53,11 @@ const weekEightModules: typeof weekOneModules = [
   { id: 2, title: "Kanıt Pazarı", subtitle: "5 vaka · 100 kredi", description: "Kanıtları aç, sonra en iyi çözümü seç.", Icon: FileSearch },
 ];
 
+const weekNineModules: typeof weekOneModules = [
+  { id: 1, title: "Orman Etkisi", subtitle: "5 soru · 25 senaryo kartı", description: "Orman sistemindeki ilk doğrudan etkiyi haritada izle.", Icon: Trees },
+  { id: 2, title: "Kriter Eleği", subtitle: "5 soru · 25 aday ölçüt", description: "Aday ölçütleri uygunluk, kapsam ve ölçülebilirlik açısından ele.", Icon: Funnel },
+];
+
 export function WeekSelector({ activeWeek, onChange, disabled }: { activeWeek: number; onChange: (week: number) => void; disabled?: boolean }) {
   return (
     <div className="week-tabs dashboard-week-tabs" role="tablist" aria-label="Ders haftası">
@@ -89,7 +94,7 @@ type ModuleSelectorProps = {
 };
 
 export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModuleStarted, currentModuleTurn, moduleTurnCounters, submittedCount, totalStudents, disabled, onStart, onFinish, onViewResults }: ModuleSelectorProps) {
-  if (activeWeek !== 1 && activeWeek !== 3 && activeWeek !== 4 && activeWeek !== 5 && activeWeek !== 6 && activeWeek !== 7 && activeWeek !== 8) {
+  if (activeWeek !== 1 && activeWeek !== 3 && activeWeek !== 4 && activeWeek !== 5 && activeWeek !== 6 && activeWeek !== 7 && activeWeek !== 8 && activeWeek !== 9) {
     return (
       <div className="coming-soon-card" role="status">
         <span aria-hidden="true">🚧</span>
@@ -98,7 +103,7 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
     );
   }
 
-  const modules = activeWeek === 1 ? weekOneModules : activeWeek === 3 ? weekThreeModules : activeWeek === 4 ? weekFourModules : activeWeek === 5 ? weekFiveModules : activeWeek === 6 ? weekSixModules : activeWeek === 7 ? weekSevenModules : weekEightModules;
+  const modules = activeWeek === 1 ? weekOneModules : activeWeek === 3 ? weekThreeModules : activeWeek === 4 ? weekFourModules : activeWeek === 5 ? weekFiveModules : activeWeek === 6 ? weekSixModules : activeWeek === 7 ? weekSevenModules : activeWeek === 8 ? weekEightModules : weekNineModules;
 
   return (
     <div className="dashboard-module-list" role="list" aria-label={`Hafta ${activeWeek} modülleri`}>

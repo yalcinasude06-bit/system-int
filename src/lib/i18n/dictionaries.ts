@@ -259,6 +259,18 @@ const englishDictionary = {
     "Atla": "Skip",
     "Gönder": "Send",
     "Geri bildirim gönderilemedi.": "Could not send feedback.",
+    "🌲 Orman sağlığı": "🌲 Forest health",
+    "İlk doğrudan etki": "First direct impact",
+    "Ağırlıklı bekleme süresi (dk)": "Weighted waiting time (min)",
+    "5 soru · 25 senaryo kartı": "5 questions · 25 scenario cards",
+    "Orman sistemindeki ilk doğrudan etkiyi haritada izle.": "Trace the first direct impact in the forest system map.",
+    "Kriter Eleği": "Criterion Filter",
+    "5 soru · 25 aday ölçüt": "5 questions · 25 candidate criteria",
+    "Aday ölçütleri uygunluk, kapsam ve ölçülebilirlik açısından ele.": "Filter candidate criteria for relevance, coverage, and measurability.",
+    "Adayı aynı dönem ve kapsamda karşılaştır.": "Compare candidates over the same period and scope.",
+    "Taslak kaydı onaylanmadı. Lütfen yeniden dene.": "Draft save was not confirmed. Please retry.",
+    "Taslak kaydedilemedi. Lütfen yeniden dene.": "The draft could not be saved. Please retry.",
+    "Modül ön izlemesi": "Module preview",
 } as const satisfies Record<string, string>;
 
 export type TranslationKey = keyof typeof englishDictionary;

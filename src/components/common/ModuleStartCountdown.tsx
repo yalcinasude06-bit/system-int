@@ -194,6 +194,16 @@ const weekEightModuleTwoBrief: Record<"tr" | "en", ModuleBrief> = {
   en: { icon: "🔎", title: "Module 2: Evidence Market", description: "Spend credits on evidence, then lock the best solution." },
 };
 
+const weekNineModuleOneBrief: Record<"tr" | "en", ModuleBrief> = {
+  tr: { icon: "🌲", title: "Modül 1: Orman Etkisi", description: "Haritada başlangıç sisteminden ilk doğrudan etkiyi bul." },
+  en: { icon: "🌲", title: "Module 1: Forest Impact", description: "Trace the first direct impact from the starting subsystem on the map." },
+};
+
+const weekNineModuleTwoBrief: Record<"tr" | "en", ModuleBrief> = {
+  tr: { icon: "🧺", title: "Modül 2: Kriter Eleği", description: "Aday ölçütü açık karar amacına göre kabul et veya ele." },
+  en: { icon: "🧺", title: "Module 2: Criterion Filter", description: "Accept or reject the candidate against the stated objective." },
+};
+
 type ModuleStartCountdownProps = {
   weekId?: number;
   moduleId: ModuleId;
@@ -241,6 +251,10 @@ export function ModuleStartCountdown({ weekId = 1, moduleId, startedAt, onComple
         ? weekEightModuleOneBrief[locale]
       : weekId === 8 && moduleId === 2
         ? weekEightModuleTwoBrief[locale]
+      : weekId === 9 && moduleId === 1
+        ? weekNineModuleOneBrief[locale]
+      : weekId === 9 && moduleId === 2
+        ? weekNineModuleTwoBrief[locale]
       : moduleBriefs[moduleId];
 
   useEffect(() => {

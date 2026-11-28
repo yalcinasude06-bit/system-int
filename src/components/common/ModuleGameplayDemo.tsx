@@ -279,6 +279,14 @@ function ModuleFiveDemo() {
   </div>;
 }
 
+function WeekNineForestDemo() {
+  return <div className="module-demo module-demo-week9-forest" aria-hidden="true"><span>🐛</span><i>→</i><b>🌲 Orman sağlığı</b><small>İlk doğrudan etki</small></div>;
+}
+
+function WeekNineCriteriaDemo() {
+  return <div className="module-demo module-demo-week9-criteria" aria-hidden="true"><span>Ağırlıklı bekleme süresi (dk)</span><div><b>✓ KABUL ET</b><b>× ELE</b></div></div>;
+}
+
 function WeekThreeHierarchyDemo() {
   const { locale } = useI18n();
   const text = weekThreeDemoCopy[locale].hierarchy;
@@ -658,7 +666,11 @@ const demos: Record<ModuleId, () => ReactNode> = {
 };
 
 export function ModuleGameplayDemo({ moduleId, weekId = 1 }: { moduleId: ModuleId; weekId?: number }) {
-  const Demo = weekId === 3 && moduleId === 1
+  const Demo = weekId === 9 && moduleId === 1
+    ? WeekNineForestDemo
+    : weekId === 9 && moduleId === 2
+      ? WeekNineCriteriaDemo
+      : weekId === 3 && moduleId === 1
     ? WeekThreeHierarchyDemo
     : weekId === 3 && moduleId === 2
       ? WeekThreeMissingStepDemo
