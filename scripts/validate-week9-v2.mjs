@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const [clientContent, migration, game, sessionLib, studentPage, sharedWeek9Migration, runReplayMigration, teacherRoute, teacherPage, teacherApi, hotfixMigration, globalStyles] = await Promise.all([
+const [clientContent, migration, game, sessionLib, studentPage, sharedWeek9Migration, runReplayMigration, teacherRoute, teacherPage, teacherApi, hotfixMigration, globalStyles, forestSceneAssets] = await Promise.all([
   readFile(path.join(root, "src/components/modules/Week9_ForestImpact/week9V2Content.json"), "utf8").then(JSON.parse),
   readFile(path.join(root, "supabase/migrations/202611290001_week_nine_v2_contracts.sql"), "utf8"),
   readFile(path.join(root, "src/components/modules/Week9_ForestImpact/Week9V2.tsx"), "utf8"),
@@ -18,6 +18,7 @@ const [clientContent, migration, game, sessionLib, studentPage, sharedWeek9Migra
   readFile(path.join(root, "src/lib/teacherApi.ts"), "utf8"),
   readFile(path.join(root, "supabase/migrations/202611290002_week9_v2_runtime_hotfix.sql"), "utf8"),
   readFile(path.join(root, "src/app/globals.css"), "utf8"),
+  Promise.all([1, 2, 3, 4, 5].map((stage) => readFile(path.join(root, `public/week9/forest-impact/stage-${stage}.webp`)))),
 ]);
 const seedSection = migration.split("insert into public.week9_v2_answer_keys", 2)[1]?.split(";", 1)[0] || "";
 const keyRows = [...seedSection.matchAll(/\((1|2), '([^']+)', (null|'[A-E]'), (null|[1-5]), '([^']+)'\)/g)].map((match) => ({
@@ -275,17 +276,77 @@ test("Week 9 answers transition automatically after confirmed saves and retry fa
   assert.match(sessionLib, /attempt: attempt \+ 1/);
 });
 
-test("Kriter Eleği retains real swipe, visible decisions, keyboard and button alternatives", () => {
+test("Kriter Eleği retains keyboard decisions and uses real touch/pen/mouse drag-and-drop", () => {
   assert.match(game, /onPointerDown/);
   assert.match(game, /onPointerMove/);
-  assert.match(game, /Math\.abs\(dx\) > 56/);
-  assert.match(game, /swipeDirection === "accept" \? t\.swipeAccept : t\.swipeReject/);
+  assert.match(game, /setPointerCapture\(event\.pointerId\)/);
+  assert.match(game, /Math\.hypot\(dx, dy\) < 8/);
+  assert.match(game, /getBoundingClientRect\(\)/);
+  assert.match(game, /querySelectorAll<HTMLElement>\("\[data-criteria-drop\]"\)/);
+  assert.match(game, /data-criteria-drop/);
+  assert.match(game, /void answer\(choice\)/);
+  assert.match(game, /onPointerCancel/);
   assert.match(game, /event\.key === "ArrowRight"/);
   assert.match(game, /event\.key === "ArrowLeft"/);
-  assert.match(game, /onClick=\{\(\) => void answer\("reject"\)\}/);
-  assert.match(game, /onClick=\{\(\) => void answer\("accept"\)\}/);
-  assert.match(globalStyles, /w9-v2-swipe-indicator/);
+  assert.match(game, /void answer\("reject"\)/);
+  assert.match(game, /void answer\("accept"\)/);
+  assert.match(globalStyles, /w9-criteria-case\.is-open \.w9-criteria-case-lid/);
+  assert.match(globalStyles, /w9-criteria-bin\.accept/);
+  assert.match(globalStyles, /w9-criteria-bin\.reject/);
+  assert.doesNotMatch(globalStyles.slice(globalStyles.indexOf("/* Week 9 Criterion Filter v2:")), /w9-criteria-bin\.(yellow|gold|neutral)/i);
   assert.match(globalStyles, /prefers-reduced-motion:reduce\)\{\.w9-v2-shell/);
+  assert.match(globalStyles, /w9-criteria-case,\.w9-criteria-case-lid/);
+});
+
+test("Kriter Eleği shows saved placement summary without revealing correctness or scores", () => {
+  assert.match(game, /criteriaPlacements\.length > 0/);
+  assert.match(game, /w9-criteria-summary/);
+  assert.match(game, /criteriaSummaryPrivacy/);
+  assert.match(game, /Your responses are saved\. Correct answers and scores remain hidden until the teacher ends the round\./);
+  assert.doesNotMatch(game, /content\.criteria\.pools\[[^\]]+\].*answerKey/);
+});
+
+test("Etki Zinciri renders five distinct optimized local forest scenes with normalized hotspots", () => {
+  assert.equal(forestSceneAssets.length, 5);
+  assert.equal(new Set(forestSceneAssets.map((scene) => scene.toString("hex"))).size, 5);
+  for (const [index, scene] of forestSceneAssets.entries()) {
+    assert.equal(scene.subarray(0, 4).toString(), "RIFF");
+    assert.equal(scene.subarray(8, 12).toString(), "WEBP");
+    assert.ok(scene.length < 600_000, `stage ${index + 1} should stay compact`);
+    assert.match(game, new RegExp(`stage-\\$\\{forestQuestion\\.stage\\}\\.webp`));
+    assert.match(game, new RegExp(`\\[\\{ x: [^}]+\\}, \\{ x: [^}]+\\}, \\{ x: [^}]+\\}\\]`));
+    assert.ok(index >= 0);
+  }
+  assert.match(game, /week9:forest_scene_first_visible/);
+  assert.match(game, /new window\.Image\(\)/);
+});
+
+test("forest hotspot anchors match the corresponding objects in all five isometric scenes", () => {
+  assert.match(game, /Canopy, field survey team, pest-damaged branch/);
+  assert.match(game, /Affected parcel, marked trees, planning vehicle/);
+  assert.match(game, /Seedling beds, stream crossing, regeneration clearing/);
+  assert.match(game, /Forest boundary, mill floor, log yard/);
+  assert.match(game, /Sawmill, village businesses, transport road/);
+  assert.match(game, /\[\{ x: 50, y: 27 \}, \{ x: 25, y: 61 \}, \{ x: 71, y: 42 \}\]/);
+  assert.match(game, /\[\{ x: 20, y: 43 \}, \{ x: 56, y: 29 \}, \{ x: 83, y: 41 \}\]/);
+  assert.match(game, /\[\{ x: 29, y: 58 \}, \{ x: 79, y: 61 \}, \{ x: 56, y: 28 \}\]/);
+  assert.match(game, /\[\{ x: 21, y: 40 \}, \{ x: 54, y: 45 \}, \{ x: 82, y: 61 \}\]/);
+  assert.match(game, /\[\{ x: 78, y: 34 \}, \{ x: 18, y: 62 \}, \{ x: 53, y: 51 \}\]/);
+});
+
+test("forest hotspot opens a candidate panel; only its explicit button saves the answer", () => {
+  assert.match(game, /selectForestHotspot\(index, startedAt\)/);
+  assert.match(game, /className="w9-forest-choice-panel"/);
+  assert.match(game, /onClick=\{confirmForestHotspot\}/);
+  assert.match(game, /const choice = activeQuestion\?\.options\?\.\[selectedHotspot\]/);
+  assert.match(game, /void answer\(choice\.id\)/);
+  assert.match(game, /week9:forest_hotspot_to_description/);
+  assert.match(globalStyles, /animation:w9-forest-panel-in/);
+  assert.match(globalStyles, /@keyframes w9-forest-panel-in\{from\{opacity:0;transform:translateX\(-50%\) translateY\(7px\)\}to\{opacity:1;transform:translateX\(-50%\) translateY\(0\)\}\}/);
+  assert.match(globalStyles, /min-width:44px;min-height:44px/);
+  assert.match(globalStyles, /aspect-ratio:16\/9/);
+  assert.match(globalStyles, /max-height:calc\(100% - 22px\)/);
+  assert.match(globalStyles, /@media\(prefers-reduced-motion:reduce\)\{\.w9-forest-hotspot\{animation:none\}\}/);
 });
 
 process.stdout.write(`\n${passed} Week 9 v2 validation checks passed.\n`);

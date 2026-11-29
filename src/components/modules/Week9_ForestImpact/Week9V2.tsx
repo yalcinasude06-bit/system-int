@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
+import Image from "next/image";
 import { Check, ChevronLeft, ChevronRight, Leaf, LoaderCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nContext";
 import type { LearningModuleProps } from "@/types";
@@ -20,9 +22,16 @@ const copy = {
     progressForest: "halka", progressCriteria: "kart", noTime: "Süre sınırı yok · Her doğru yanıt puanlanır",
     waiting: "Yanıtın kaydedildi", waitText: "Öğretmen turu bitirene kadar sonuçlar gizli kalır.",
     saveError: "Yanıt kaydedilemedi. Bağlantını kontrol edip yeniden dene.", retry: "Yeniden dene",
-    drag: "Kartı hedefe sürükle veya seçmek için dokun.", swipe: "Sağa kaydır: Kabul · Sola kaydır: Ele",
+    drag: "Çantayı aç, ölçütü oku ve mavi ya da kırmızı hedefe sürükle.", swipe: "Sağa kaydır: Kabul · Sola kaydır: Ele",
     response: "Yanıt kaydediliyor…", choiceAccept: "Kabul et", choiceReject: "Ele", done: "Tüm kartlar yanıtlandı.",
     saved: "Yanıt kaydedildi", swipeAccept: "Kabul", swipeReject: "Ele",
+    criteriaAccept: "KABUL ET", criteriaReject: "ELE", criteriaBoard: "KARAR TABLOSU",
+    caseOpen: "Çantayı aç", caseDrag: "Çantayı sürükle", caseNumber: "Çanta",
+    criteriaSummary: "Karar özeti", criteriaSummaryPrivacy: "Yanıtların kaydedildi. Doğru cevaplar ve puanlar öğretmen turu bitirene kadar gizlidir.",
+    criteriaSlot: "Boş yer", criteriaDropAccept: "Kabul et alanına bırak", criteriaDropReject: "Ele alanına bırak",
+    selectThis: "Bu cevabı seç", closePanel: "Açıklama panelini kapat", hotspot: "Etki noktası",
+    sceneAlts: ["Orman sağlık taraması: ağaç örtüsü, saha ekoloğu ve zararlı izi", "Kesim planı: parseller, işaretli ağaçlar ve saha aracı", "Orman yenileme alanı: fidan sıraları, dere ve dikim ekibi", "Orman kenarındaki kereste tesisi ve tomruk alanı", "Dağ vadisindeki yerleşim, kereste tesisi ve taşıma yolu"],
+    hotspotLabels: [["Ağaç örtüsü", "Saha gözlemi", "Zararlı izi"], ["Etkilenen parsel", "İşaretli ağaçlar", "Planlama aracı"], ["Fidan sıraları", "Dere ve toprak", "Orman açıklığı"], ["Orman sınırı", "Kereste tesisi", "Tomruk alanı"], ["Kereste atölyesi", "Yerleşim", "Taşıma yolu"]],
     module: "HAFTA 9 · MODÜL", points: "puan / doğru yanıt", nextStage: "Sonraki halka →", nextCard: "Sonraki kart →",
   },
   en: {
@@ -32,9 +41,16 @@ const copy = {
     progressForest: "stage", progressCriteria: "card", noTime: "No time limit · Each correct answer earns points",
     waiting: "Your response is saved", waitText: "Results stay hidden until the teacher ends the round.",
     saveError: "Your answer could not be saved. Check your connection and retry.", retry: "Retry",
-    drag: "Drag a card to the target, or tap it to select.", swipe: "Swipe right: Accept · Swipe left: Reject",
+    drag: "Open the case, read the criterion, then drag it to blue or red.", swipe: "Swipe right: Accept · Swipe left: Reject",
     response: "Saving response…", choiceAccept: "Accept", choiceReject: "Reject", done: "All cards have been answered.",
     saved: "Answer saved", swipeAccept: "Accept", swipeReject: "Reject",
+    criteriaAccept: "ACCEPT", criteriaReject: "REJECT", criteriaBoard: "DECISION BOARD",
+    caseOpen: "Open the case", caseDrag: "Drag the case", caseNumber: "Case",
+    criteriaSummary: "Decision summary", criteriaSummaryPrivacy: "Your responses are saved. Correct answers and scores remain hidden until the teacher ends the round.",
+    criteriaSlot: "Empty slot", criteriaDropAccept: "Drop in Accept area", criteriaDropReject: "Drop in Reject area",
+    selectThis: "Choose this answer", closePanel: "Close description panel", hotspot: "Impact point",
+    sceneAlts: ["Forest health survey with canopy, field ecologist and pest damage", "Harvest plan with forest plots, marked trees and field vehicle", "Forest regeneration clearing with seedlings, stream and planting crew", "Timber mill at the forest edge with a log yard", "Valley settlement, timber mill and transport road"],
+    hotspotLabels: [["Canopy", "Field survey", "Pest damage"], ["Affected plot", "Marked trees", "Planning vehicle"], ["Seedling beds", "Stream and soil", "Forest clearing"], ["Forest edge", "Timber mill", "Log yard"], ["Sawmill", "Village", "Transport road"]],
     module: "WEEK 9 · MODULE", points: "points per correct answer", nextStage: "Next stage →", nextCard: "Next card →",
   },
 } as const;
@@ -65,8 +81,10 @@ export function Week9V2Game({ moduleId, seedKey, contract, onSubmit, onDraft, ex
     ? existingDraft.payload.answers as Answer[] : [];
   const [answers, setAnswers] = useState<Answer[]>(savedAnswers);
   const [answerSaved, setAnswerSaved] = useState(false);
-  const [answeredChoice, setAnsweredChoice] = useState("");
-  const [swipeDirection, setSwipeDirection] = useState<"accept" | "reject" | null>(null);
+  const [selectedHotspotState, setSelectedHotspotState] = useState<{ questionId: string; index: number } | null>(null);
+  const [openCriteriaCaseQuestionId, setOpenCriteriaCaseQuestionId] = useState<string | null>(null);
+  const [criteriaDropState, setCriteriaDropState] = useState<{ questionId: string; choice: "accept" | "reject" | null } | null>(null);
+  const [criteriaDragState, setCriteriaDragState] = useState<{ questionId: string; x: number; y: number } | null>(null);
   const [transitioning, setTransitioning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -74,8 +92,8 @@ export function Week9V2Game({ moduleId, seedKey, contract, onSubmit, onDraft, ex
   const [retryMode, setRetryMode] = useState<"answer" | "finish" | null>(null);
   const locked = useRef(false);
   const finishOnce = useRef(false);
-  const suppressClick = useRef(false);
-  const drag = useRef<{ x: number; y: number; lastX: number; lastY: number; choice: string } | null>(null);
+  const criteriaDrag = useRef<{ pointerId: number; x: number; y: number; lastX: number; lastY: number; dragging: boolean } | null>(null);
+  const suppressCaseClick = useRef(false);
   const feedbackTimer = useRef<number | null>(null);
   const feedbackDeadline = useRef<number | null>(null);
   const transitionTimer = useRef<number | null>(null);
@@ -83,7 +101,29 @@ export function Week9V2Game({ moduleId, seedKey, contract, onSubmit, onDraft, ex
   const failedAnswerStartedAt = useRef<number | null>(null);
   const feedbackMetricStart = useRef<number | null>(null);
   const nextCardMetric = useRef<{ startedAt: number; previousQuestionId: string; nextQuestionId: string } | null>(null);
+  const sceneStartedAt = useRef<number | null>(null);
+  const sceneMetricQuestion = useRef<string | null>(null);
+  const hotspotMetricStart = useRef<number | null>(null);
+  const hotspotPointerStart = useRef<number | null>(null);
   const activeQuestion = questions[Math.min(answerSaved || transitioning ? Math.max(answers.length - 1, 0) : answers.length, questions.length - 1)];
+  const activeQuestionId = activeQuestion?.id;
+  const activeQuestionStage = activeQuestion?.stage;
+  const criteriaCaseOpen = !forest && openCriteriaCaseQuestionId === activeQuestionId;
+  const criteriaDropZone = criteriaDropState?.questionId === activeQuestionId ? criteriaDropState.choice : null;
+  const criteriaDragOffset = criteriaDragState?.questionId === activeQuestionId ? criteriaDragState : null;
+  const selectedHotspot = selectedHotspotState?.questionId === activeQuestionId ? selectedHotspotState.index : null;
+  const forestHotspotPositions = [
+    // Canopy, field survey team, pest-damaged branch.
+    [{ x: 50, y: 27 }, { x: 25, y: 61 }, { x: 71, y: 42 }],
+    // Affected parcel, marked trees, planning vehicle.
+    [{ x: 20, y: 43 }, { x: 56, y: 29 }, { x: 83, y: 41 }],
+    // Seedling beds, stream crossing, regeneration clearing.
+    [{ x: 29, y: 58 }, { x: 79, y: 61 }, { x: 56, y: 28 }],
+    // Forest boundary, mill floor, log yard.
+    [{ x: 21, y: 40 }, { x: 54, y: 45 }, { x: 82, y: 61 }],
+    // Sawmill, village businesses, transport road.
+    [{ x: 78, y: 34 }, { x: 18, y: 62 }, { x: 53, y: 51 }],
+  ];
 
   const payloadFor = useCallback((items: Answer[]) => ({
     gameId,
@@ -93,6 +133,31 @@ export function Week9V2Game({ moduleId, seedKey, contract, onSubmit, onDraft, ex
     answers: items,
     seedKey,
   }), [contract.poolId, gameId, moduleId, questionIds, seedKey]);
+
+  useEffect(() => {
+    if (!activeQuestionId) return;
+    sceneStartedAt.current = performance.now();
+    sceneMetricQuestion.current = null;
+  }, [activeQuestionId, forest]);
+
+  useEffect(() => {
+    if (!forest || !activeQuestionStage || activeQuestionStage >= 5) return;
+    const nextScene = new window.Image();
+    nextScene.src = `/week9/forest-impact/stage-${activeQuestionStage + 1}.webp`;
+  }, [activeQuestionStage, forest]);
+
+  useLayoutEffect(() => {
+    if (selectedHotspot === null || hotspotMetricStart.current === null) return;
+    const startedAt = hotspotMetricStart.current;
+    const frame = window.requestAnimationFrame(() => {
+      recordWeek9Performance("week9:forest_hotspot_to_description", startedAt, {
+        stage: activeQuestion?.stage ?? 0,
+        hotspot: selectedHotspot + 1,
+      });
+      hotspotMetricStart.current = null;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [activeQuestion?.stage, selectedHotspot]);
 
   const finalize = useCallback(async (items: Answer[]) => {
     if (finishOnce.current || existingSubmission) return;
@@ -169,7 +234,6 @@ export function Week9V2Game({ moduleId, seedKey, contract, onSubmit, onDraft, ex
       transitionDeadline.current = null;
       setTransitioning(false);
       setAnswerSaved(false);
-      setSwipeDirection(null);
       if (answers.length >= questionIds.length) void finalize(answers);
     };
     const scheduleTransition = () => {
@@ -239,8 +303,6 @@ export function Week9V2Game({ moduleId, seedKey, contract, onSubmit, onDraft, ex
         ? { startedAt: feedbackMetricStart.current, previousQuestionId: activeQuestion.id, nextQuestionId: questions[next.length].id }
         : null;
       setAnswers(next);
-      setAnsweredChoice(choice);
-      setSwipeDirection(null);
       setAnswerSaved(true);
       setRetryItems(null);
       setRetryMode(null);
@@ -286,8 +348,6 @@ export function Week9V2Game({ moduleId, seedKey, contract, onSubmit, onDraft, ex
         ? { startedAt, previousQuestionId: last.questionId, nextQuestionId: questions[items.length].id }
         : null;
       setAnswers(items);
-      setAnsweredChoice(last.choice);
-      setSwipeDirection(null);
       setAnswerSaved(true);
       setRetryItems(null);
       setRetryMode(null);
@@ -299,95 +359,207 @@ export function Week9V2Game({ moduleId, seedKey, contract, onSubmit, onDraft, ex
     }
   };
 
-  if (existingSubmission) return <section className="w9-shell w9-v2-shell" aria-live="polite"><div className="w9-done"><Check size={30} /><h1>{t.waiting}</h1><p>{t.waitText}</p></div></section>;
-  if (forceSubmit) return <section className="w9-shell w9-v2-shell" aria-live="polite"><div className="w9-done"><LoaderCircle size={30} /><h1>{lang === "tr" ? "Tur kapatıldı" : "Round ended"}</h1><p>{lang === "tr" ? "Kaydedilmiş yanıtlar puanlanıyor. Sonuçlar birazdan açılacak." : "Saved responses are being scored. Results will appear shortly."}</p></div></section>;
+  const selectForestHotspot = (index: number, startedAt: number) => {
+    hotspotMetricStart.current = startedAt;
+    if (activeQuestionId) setSelectedHotspotState({ questionId: activeQuestionId, index });
+  };
+
+  const confirmForestHotspot = () => {
+    if (selectedHotspot === null || busy || retryMode || answerSaved || transitioning || forceSubmit) return;
+    const choice = activeQuestion?.options?.[selectedHotspot];
+    if (!choice) return;
+    setSelectedHotspotState(null);
+    void answer(choice.id);
+  };
+
+  const criteriaDropChoiceAt = (x: number, y: number): "accept" | "reject" | null => {
+    const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-criteria-drop]"));
+    const target = targets.find((item) => {
+      const bounds = item.getBoundingClientRect();
+      return x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom;
+    });
+    const choice = target?.dataset.criteriaDrop;
+    return choice === "accept" || choice === "reject" ? choice : null;
+  };
+
+  const handleCriteriaCasePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (!criteriaCaseOpen || busy || retryMode || answerSaved || transitioning || forceSubmit || answersComplete || event.button !== 0) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    criteriaDrag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, dragging: false };
+  };
+
+  const handleCriteriaCasePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const pointer = criteriaDrag.current;
+    if (!pointer || pointer.pointerId !== event.pointerId) return;
+    pointer.lastX = event.clientX;
+    pointer.lastY = event.clientY;
+    const dx = event.clientX - pointer.x;
+    const dy = event.clientY - pointer.y;
+    if (!pointer.dragging && Math.hypot(dx, dy) < 8) return;
+    pointer.dragging = true;
+    setCriteriaDragState({ questionId: activeQuestionId || "", x: dx, y: dy });
+    setCriteriaDropState({ questionId: activeQuestionId || "", choice: criteriaDropChoiceAt(event.clientX, event.clientY) });
+  };
+
+  const handleCriteriaCasePointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const pointer = criteriaDrag.current;
+    if (!pointer || pointer.pointerId !== event.pointerId) return;
+    criteriaDrag.current = null;
+    if (!pointer.dragging) return;
+    const choice = criteriaDropChoiceAt(event.clientX, event.clientY);
+    setCriteriaDragState(null);
+    setCriteriaDropState(null);
+    suppressCaseClick.current = true;
+    window.setTimeout(() => { suppressCaseClick.current = false; }, 0);
+    if (choice) void answer(choice);
+  };
+
+  const handleCriteriaCasePointerCancel = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (criteriaDrag.current?.pointerId !== event.pointerId) return;
+    criteriaDrag.current = null;
+    setCriteriaDragState(null);
+    setCriteriaDropState(null);
+  };
+
+  const handleCriteriaCaseLostPointerCapture = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (criteriaDrag.current?.pointerId !== event.pointerId) return;
+    criteriaDrag.current = null;
+    setCriteriaDragState(null);
+    setCriteriaDropState(null);
+  };
+
+  const handleCriteriaCaseClick = () => {
+    if (suppressCaseClick.current) {
+      suppressCaseClick.current = false;
+      return;
+    }
+    if (!criteriaCaseOpen && activeQuestionId) setOpenCriteriaCaseQuestionId(activeQuestionId);
+  };
 
   const forestQuestion = forest ? activeQuestion as V2Question | undefined : undefined;
   const criterionQuestion = !forest ? activeQuestion as V2Question | undefined : undefined;
   const currentIndex = Math.min(answers.length + (answerSaved || transitioning ? 0 : 1), questionIds.length);
   const answersComplete = answers.length >= questionIds.length;
   const feedbackClass = answerSaved ? "feedback-saved" : "";
-  const transitionClass = transitioning && !forest ? (answeredChoice === "accept" ? "fling-right" : "fling-left") : "";
+  const criteriaPlacements = answers.map((item) => ({
+    answer: item,
+    questionIndex: questionIds.indexOf(item.questionId),
+    question: questions.find((question) => question.id === item.questionId),
+  })).filter((item) => item.questionIndex >= 0 && item.question);
+  const acceptedPlacements = criteriaPlacements.filter((item) => item.answer.choice === "accept");
+  const rejectedPlacements = criteriaPlacements.filter((item) => item.answer.choice === "reject");
+
+  if (existingSubmission) return <section className={`w9-shell w9-v2-shell ${forest ? "w9-v2-forest" : "w9-v2-criteria"}`} aria-live="polite">
+    <div className="w9-done"><Check size={30} /><h1>{t.waiting}</h1><p>{t.waitText}</p></div>
+    {!forest && criteriaPlacements.length > 0 && <section className="w9-criteria-summary" aria-label={t.criteriaSummary}>
+      <h2>{t.criteriaSummary}</h2>
+      <p>{t.criteriaSummaryPrivacy}</p>
+      <div className="w9-criteria-summary-columns">
+        {[{ choice: "accept" as const, title: t.criteriaAccept, items: acceptedPlacements }, { choice: "reject" as const, title: t.criteriaReject, items: rejectedPlacements }].map((column) => <section key={column.choice} className={`w9-criteria-summary-column ${column.choice}`}>
+          <h3>{column.title}</h3>
+          {column.items.map((item) => <p key={item.answer.questionId}><b>{item.questionIndex + 1}.</b> {item.question?.criterion}</p>)}
+          {column.items.length === 0 && <small>—</small>}
+        </section>)}
+      </div>
+    </section>}
+  </section>;
+  if (forceSubmit) return <section className="w9-shell w9-v2-shell" aria-live="polite"><div className="w9-done"><LoaderCircle size={30} /><h1>{lang === "tr" ? "Tur kapatıldı" : "Round ended"}</h1><p>{lang === "tr" ? "Kaydedilmiş yanıtlar puanlanıyor. Sonuçlar birazdan açılacak." : "Saved responses are being scored. Results will appear shortly."}</p></div></section>;
 
   return <main className={`w9-shell w9-v2-shell ${forest ? "w9-v2-forest" : "w9-v2-criteria"} ${feedbackClass}`}>
     <header className="w9-header"><span className="w9-mark"><Leaf size={21} /></span><div><span className="w9-kicker">{t.module} {moduleId}</span><h1>{forest ? t.titleForest : t.titleCriteria}</h1></div><span className="w9-progress">{currentIndex} / {questionIds.length}</span></header>
     {forest && forestQuestion ? <>
       <section className="w9-v2-event"><span>{t.event} · {forestQuestion.stage}. {forestQuestion.title}</span><p>{forestQuestion.event}</p></section>
-      <section className="w9-v2-target" aria-label={t.direct}>{t.direct}</section>
-      <p className="w9-v2-instruction">{t.drag}</p>
-      <div className="w9-v2-options" onPointerMove={(event) => { if (drag.current) {
-        drag.current.lastX = event.clientX; drag.current.lastY = event.clientY;
-        const option = [...event.currentTarget.querySelectorAll<HTMLElement>("[data-drag-choice]")].find((item) => item.dataset.dragChoice === drag.current?.choice);
-        if (option) option.style.transform = `translate(${event.clientX - drag.current.x}px,${event.clientY - drag.current.y}px) rotate(${Math.max(-8, Math.min(8, (event.clientX - drag.current.x) / 18))}deg)`;
-        const target = document.querySelector(".w9-v2-target")?.getBoundingClientRect();
-        document.querySelector(".w9-v2-target")?.classList.toggle("is-active", Boolean(target && event.clientX >= target.left && event.clientX <= target.right && event.clientY >= target.top && event.clientY <= target.bottom));
-      } }} onPointerUp={(event) => {
-        if (!drag.current) return;
-        const delta = Math.hypot(event.clientX - drag.current.x, event.clientY - drag.current.y);
-        const option = [...event.currentTarget.querySelectorAll<HTMLElement>("[data-drag-choice]")].find((item) => item.dataset.dragChoice === drag.current?.choice);
-        if (option) option.style.transform = "";
-        document.querySelector(".w9-v2-target")?.classList.remove("is-active");
-        if (delta > 12) {
-          suppressClick.current = true;
-          window.setTimeout(() => { suppressClick.current = false; }, 450);
-          const target = event.currentTarget.parentElement?.querySelector(".w9-v2-target")?.getBoundingClientRect();
-          if (target && event.clientX >= target.left && event.clientX <= target.right && event.clientY >= target.top && event.clientY <= target.bottom) {
-            const selected = drag.current?.choice;
-            if (selected) void answer(selected);
-          }
-        }
-        drag.current = null;
-      }} onPointerCancel={(event) => {
-        const selected = drag.current?.choice;
-        const option = [...event.currentTarget.querySelectorAll<HTMLElement>("[data-drag-choice]")].find((item) => item.dataset.dragChoice === selected);
-        if (option) option.style.transform = "";
-        event.currentTarget.parentElement?.querySelector(".w9-v2-target")?.classList.remove("is-active");
-        drag.current = null;
-      }}>
-        {(forestQuestion.options || []).map((option) => <button key={option.id} type="button" className={`w9-v2-option ${transitionClass}`} disabled={busy || Boolean(retryMode) || answerSaved || transitioning || forceSubmit || answersComplete} data-drag-choice={option.id} data-selected={answeredChoice === option.id && answerSaved ? "true" : undefined}
-          onPointerDown={(event) => { if (event.button !== 0) return; drag.current = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, choice: option.id }; (event.currentTarget as HTMLButtonElement).setPointerCapture(event.pointerId); }}
-          onClick={() => { if (!suppressClick.current) void answer(option.id); }} aria-label={`${t.answer}: ${option.text}`}><span aria-hidden="true">↕</span>{option.text}</button>)}
+      <div className="w9-forest-scene-wrap">
+        <div className="w9-forest-scene" key={forestQuestion.stage}>
+          <Image
+            src={`/week9/forest-impact/stage-${forestQuestion.stage}.webp`}
+            alt={t.sceneAlts[forestQuestion.stage - 1] || t.titleForest}
+            width={1280}
+            height={720}
+            unoptimized
+            loading="eager"
+            draggable={false}
+            onLoad={() => {
+              if (sceneMetricQuestion.current === forestQuestion.id) return;
+              sceneMetricQuestion.current = forestQuestion.id;
+              recordWeek9Performance("week9:forest_scene_first_visible", sceneStartedAt.current ?? window.performance.now(), {
+                stage: forestQuestion.stage,
+                questionId: forestQuestion.id,
+              });
+            }}
+          />
+          {(forestQuestion.options || []).map((option, index) => {
+            const position = forestHotspotPositions[forestQuestion.stage - 1]?.[index];
+            if (!position) return null;
+            const label = t.hotspotLabels[forestQuestion.stage - 1]?.[index] || `${t.hotspot} ${index + 1}`;
+            return <button
+              key={option.id}
+              type="button"
+              className={`w9-forest-hotspot ${selectedHotspot === index ? "is-selected" : ""}`}
+              style={{ left: `${position.x}%`, top: `${position.y}%` }}
+              aria-label={`${t.hotspot} ${index + 1}: ${label}`}
+              aria-pressed={selectedHotspot === index}
+              disabled={busy || Boolean(retryMode) || answerSaved || transitioning || forceSubmit || answersComplete}
+              onPointerDown={() => { hotspotPointerStart.current = window.performance.now(); }}
+              onClick={() => {
+                const startedAt = hotspotPointerStart.current ?? window.performance.now();
+                hotspotPointerStart.current = null;
+                selectForestHotspot(index, startedAt);
+              }}
+            ><span>{index + 1}</span><small>{label}</small></button>;
+          })}
+          {selectedHotspot !== null && forestQuestion.options?.[selectedHotspot] && <aside className="w9-forest-choice-panel" aria-label={t.hotspotLabels[forestQuestion.stage - 1]?.[selectedHotspot]}>
+            <button type="button" className="w9-forest-panel-close" aria-label={t.closePanel} onClick={() => setSelectedHotspotState(null)}>×</button>
+            <span>{t.hotspotLabels[forestQuestion.stage - 1]?.[selectedHotspot] || `${t.hotspot} ${selectedHotspot + 1}`}</span>
+            <p>{forestQuestion.options[selectedHotspot].text}</p>
+            <button type="button" className="w9-forest-confirm" disabled={busy || Boolean(retryMode)} onClick={confirmForestHotspot}>{t.selectThis}</button>
+          </aside>}
+        </div>
       </div>
+      <p className="w9-v2-instruction">{t.drag}</p>
       {answerSaved && <aside className={`w9-v2-reason ${feedbackClass}`} role="status" aria-live="polite"><b>{t.saved}</b></aside>}
     </> : criterionQuestion ? <>
       <section className="w9-v2-goal"><span>{t.objective} · {contract.poolId} · {contract.poolId ? (lang === "en" ? content.criteria.pools[contract.poolId as keyof typeof content.criteria.pools]?.nameEn : content.criteria.pools[contract.poolId as keyof typeof content.criteria.pools]?.name) : ""}</span><p>{criterionQuestion.goal}</p></section>
-      <section className={`w9-v2-swipe-card ${swipeDirection ? `swipe-${swipeDirection}` : ""} ${feedbackClass} ${transitionClass} ${answersComplete ? "is-disabled" : ""}`} onPointerDown={(event) => {
-        if (answerSaved || transitioning || busy || retryMode || forceSubmit || answersComplete) return;
-        drag.current = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, choice: "" };
-        event.currentTarget.setPointerCapture(event.pointerId);
-      }} onPointerMove={(event) => {
-        if (!drag.current) return;
-        drag.current.lastX = event.clientX;
-        drag.current.lastY = event.clientY;
-        const dx = event.clientX - drag.current.x;
-        if (Math.abs(dx) > 4) {
-          const direction = dx > 0 ? "accept" : "reject";
-          event.currentTarget.style.transform = `translateX(${dx}px) rotate(${Math.max(-9, Math.min(9, dx / 22))}deg)`;
-          if (swipeDirection !== direction) setSwipeDirection(direction);
-        }
-      }} onPointerUp={(event) => {
-        if (!drag.current) return;
-        const dx = event.clientX - drag.current.x;
-        const dy = event.clientY - drag.current.y;
-        drag.current = null;
-        const card = event.currentTarget;
-        card.style.transform = "";
-        if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy)) {
-          const choice = dx > 0 ? "accept" : "reject";
-          setSwipeDirection(null);
-          void answer(choice);
-        } else {
-          setSwipeDirection(null);
-        }
-      }} onPointerCancel={(event) => {
-        drag.current = null;
-        event.currentTarget.style.transform = "";
-        setSwipeDirection(null);
-      }} aria-label={`${t.answer}: ${criterionQuestion.criterion}`}>
-        {swipeDirection && <span className={`w9-v2-swipe-indicator ${swipeDirection}`} aria-hidden="true">{swipeDirection === "accept" ? t.swipeAccept : t.swipeReject}</span>}
-        <span>{criterionQuestion.tag}</span><h2>{criterionQuestion.criterion}</h2><small>{t.swipe}</small>
+      <section className="w9-criteria-board" aria-label={t.criteriaBoard}>
+        {[{ choice: "accept" as const, title: t.criteriaAccept, items: acceptedPlacements, dropLabel: t.criteriaDropAccept }, { choice: "reject" as const, title: t.criteriaReject, items: rejectedPlacements, dropLabel: t.criteriaDropReject }].map((column) => {
+          const slotCount = Math.max(5, column.items.length);
+          return <div key={column.choice} className={`w9-criteria-bin ${column.choice} ${criteriaDropZone === column.choice ? "is-targeted" : ""}`} data-criteria-drop={column.choice} aria-label={column.dropLabel}>
+            <header><span>{column.choice === "accept" ? "🔵" : "🔴"} {column.title}</span><b>{column.items.length}</b></header>
+            <div className="w9-criteria-slots">{Array.from({ length: slotCount }, (_, index) => {
+              const placement = column.items[index];
+              return <span key={placement?.answer.questionId || `empty-${column.choice}-${index}`} className={`w9-criteria-slot ${placement ? "placed" : ""}`} aria-label={placement ? `${t.caseNumber} ${placement.questionIndex + 1}` : t.criteriaSlot}>
+                {placement ? placement.questionIndex + 1 : <span aria-hidden="true">·</span>}
+              </span>;
+            })}</div>
+          </div>;
+        })}
       </section>
-      <div className="w9-v2-actions"><button type="button" className="reject" onClick={() => void answer("reject")} disabled={busy || Boolean(retryMode) || answerSaved || transitioning || forceSubmit || answersComplete}><ChevronLeft aria-hidden="true" />{t.reject}</button><button type="button" className="accept" onClick={() => void answer("accept")} disabled={busy || Boolean(retryMode) || answerSaved || transitioning || forceSubmit || answersComplete}>{t.accept}<ChevronRight aria-hidden="true" /></button></div>
+      <p className="w9-criteria-instruction">{criteriaCaseOpen ? t.drag : t.caseOpen}</p>
+      <button
+        type="button"
+        className={`w9-criteria-case ${criteriaCaseOpen ? "is-open" : ""} ${criteriaDragOffset ? "is-dragging" : ""} ${feedbackClass}`}
+        style={criteriaDragOffset ? { transform: `translate(${criteriaDragOffset.x}px,${criteriaDragOffset.y}px) rotate(${Math.max(-8, Math.min(8, criteriaDragOffset.x / 24))}deg)` } : undefined}
+        aria-label={`${t.caseNumber} ${currentIndex}: ${criterionQuestion.criterion}. ${criteriaCaseOpen ? t.caseDrag : t.caseOpen}`}
+        aria-expanded={criteriaCaseOpen}
+        disabled={busy || Boolean(retryMode) || answerSaved || transitioning || forceSubmit || answersComplete}
+        onPointerDown={handleCriteriaCasePointerDown}
+        onPointerMove={handleCriteriaCasePointerMove}
+        onPointerUp={handleCriteriaCasePointerUp}
+        onPointerCancel={handleCriteriaCasePointerCancel}
+        onLostPointerCapture={handleCriteriaCaseLostPointerCapture}
+        onClick={handleCriteriaCaseClick}
+      >
+        <span className="w9-criteria-case-handle" aria-hidden="true" />
+        <span className="w9-criteria-case-inner" aria-hidden={!criteriaCaseOpen}><b>{criterionQuestion.tag}</b><span>{criterionQuestion.criterion}</span></span>
+        <span className="w9-criteria-case-lid" aria-hidden="true" />
+        <span className="w9-criteria-case-body"><b>{currentIndex}</b><small>{t.caseNumber}</small></span>
+        <span className="w9-criteria-case-hinges" aria-hidden="true"><i /><i /><i /></span>
+      </button>
+      {criteriaCaseOpen && <div className="w9-criteria-decisions" aria-label={t.answer}>
+        <button type="button" className="accept" onClick={() => void answer("accept")} disabled={busy || Boolean(retryMode) || answerSaved || transitioning || forceSubmit || answersComplete}><ChevronRight aria-hidden="true" />{t.choiceAccept}</button>
+        <button type="button" className="reject" onClick={() => void answer("reject")} disabled={busy || Boolean(retryMode) || answerSaved || transitioning || forceSubmit || answersComplete}><ChevronLeft aria-hidden="true" />{t.choiceReject}</button>
+      </div>}
       {answerSaved && <aside className={`w9-v2-reason ${feedbackClass}`} role="status" aria-live="polite"><b>{t.saved}</b></aside>}
     </> : <div className="w9-v2-loading"><LoaderCircle aria-hidden="true" />{t.response}</div>}
     <div className="w9-v2-progress" aria-label={`${answers.length} / ${questionIds.length}`}><span style={{ width: `${Math.round((answers.length / questionIds.length) * 100)}%` }} /></div>
