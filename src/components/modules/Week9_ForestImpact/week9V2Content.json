@@ -1,0 +1,1160 @@
+{
+  "forest": {
+    "stages": [
+      {
+        "stage": 1,
+        "name": "Orman sağlığı",
+        "icon": "🌲",
+        "variants": [
+          {
+            "id": "F01-01",
+            "event": "Ormanda yaprak yiyen zararlıların yoğunluğu artıyor.",
+            "reason": "Böcek baskısının doğrudan etkisi önce ağaçların durumunda görülür.",
+            "options": [
+              {
+                "id": "F01-01:o1",
+                "text": "Ağaçlarda yaprak kaybı ve stres riski artar.",
+                "textEn": "The risk of leaf loss and stress in trees increases."
+              },
+              {
+                "id": "F01-01:o2",
+                "text": "Odun sanayisinin hammadde miktarı doğrudan netleşir.",
+                "textEn": "The amount of raw material for the timber industry is directly determined."
+              },
+              {
+                "id": "F01-01:o3",
+                "text": "Kesim takviminin kapsamı hemen kesinleşir.",
+                "textEn": "The scope of the harvesting schedule is immediately settled."
+              }
+            ],
+            "eventEn": "Leaf-eating pest numbers in the forest are increasing.",
+            "reasonEn": "The direct effect of insect pressure is first seen in the condition of trees."
+          },
+          {
+            "id": "F01-02",
+            "event": "Kabuk böceği belirtileri daha fazla ağaçta doğrulanıyor.",
+            "reason": "Zararlının etkilediği ilk alt sistem canlı ağaç varlığıdır.",
+            "options": [
+              {
+                "id": "F01-02:o1",
+                "text": "Etkilenen ağaçların sağlığı bozulabilir.",
+                "textEn": "The health of affected trees may deteriorate."
+              },
+              {
+                "id": "F01-02:o2",
+                "text": "Kesim için hangi parsellerin seçileceği kesinleşir.",
+                "textEn": "Which plots will be selected for harvesting is decided."
+              },
+              {
+                "id": "F01-02:o3",
+                "text": "Fidan siparişlerinin toplam miktarı belli olur.",
+                "textEn": "The total seedling order becomes known."
+              }
+            ],
+            "eventEn": "Signs of bark beetles are confirmed in more trees.",
+            "reasonEn": "Living trees are the first subsystem affected by the pest."
+          },
+          {
+            "id": "F01-03",
+            "event": "Zararlıyla mücadele gecikti ve bulaşık alan genişledi.",
+            "reason": "Yayılım arttığında doğrudan büyüyen risk, etkilenecek ağaç sayısıdır.",
+            "options": [
+              {
+                "id": "F01-03:o1",
+                "text": "Orman ürünlerinin yıllık satış geliri belirlenir.",
+                "textEn": "Annual sales revenue from forest products is determined."
+              },
+              {
+                "id": "F01-03:o2",
+                "text": "Kesim ekipleri için yeni vardiya programı oluşturulur.",
+                "textEn": "A new shift schedule is created for logging crews."
+              },
+              {
+                "id": "F01-03:o3",
+                "text": "Risk altındaki ağaçların sayısı artar.",
+                "textEn": "The number of trees at risk increases."
+              }
+            ],
+            "eventEn": "Pest control was delayed, and the infested area expanded.",
+            "reasonEn": "As the infestation spreads, the number of trees that may be affected is the immediate risk that grows."
+          },
+          {
+            "id": "F01-04",
+            "event": "Yeni parsellerde de zararlı böcek hasarı tespit edildi.",
+            "reason": "Yeni hasar kayıtları, ormanın izlenmesi gereken kısmını genişletir.",
+            "options": [
+              {
+                "id": "F01-04:o1",
+                "text": "Odun fabrikalarının üretim miktarı kesinleşir.",
+                "textEn": "The production volume of wood mills is determined."
+              },
+              {
+                "id": "F01-04:o2",
+                "text": "Bölgedeki istihdam değişimi şimdiden hesaplanır.",
+                "textEn": "Changes in regional employment are calculated in advance."
+              },
+              {
+                "id": "F01-04:o3",
+                "text": "Sağlığı izlenmesi gereken ağaç ve alan sayısı artar.",
+                "textEn": "The number of trees and areas requiring health monitoring increases."
+              }
+            ],
+            "eventEn": "Damage from pest insects is detected in additional plots.",
+            "reasonEn": "New damage reports expand the part of the forest that needs monitoring."
+          },
+          {
+            "id": "F01-05",
+            "event": "Ağaçların bir kısmında zararlı nedeniyle sürgün kaybı görülüyor.",
+            "reason": "Sürgün kaybı, doğrudan ağacın gelişimini etkiler.",
+            "options": [
+              {
+                "id": "F01-05:o1",
+                "text": "Bu ağaçlarda büyüme ve sağlık riski yükselir.",
+                "textEn": "Growth and health risks increase for these trees."
+              },
+              {
+                "id": "F01-05:o2",
+                "text": "Odun nakliye sözleşmeleri hemen yenilenir.",
+                "textEn": "Timber transport contracts are immediately renewed."
+              },
+              {
+                "id": "F01-05:o3",
+                "text": "Yeni ağaçlandırma sezonunun programı tamamlanır.",
+                "textEn": "The schedule for the next planting season is completed."
+              }
+            ],
+            "eventEn": "Some trees are showing shoot loss caused by pests.",
+            "reasonEn": "Shoot loss directly affects the tree’s development."
+          }
+        ],
+        "nameEn": "Forest health"
+      },
+      {
+        "stage": 2,
+        "name": "Kesim planı",
+        "icon": "🪵",
+        "variants": [
+          {
+            "id": "F02-01",
+            "event": "Sağlık kontrolünde çok sayıda ağacın ciddi biçimde kuruduğu belirlendi.",
+            "reason": "Hasarın konumu ve derecesi, orman yönetiminin müdahale planını etkiler.",
+            "options": [
+              {
+                "id": "F02-01:o1",
+                "text": "Kesilen alanlara dikilecek fidan sayısı kesinleşir.",
+                "textEn": "The number of seedlings to plant in harvested areas is finalized."
+              },
+              {
+                "id": "F02-01:o2",
+                "text": "Kereste tesislerinin yıllık üretim düzeyi belirlenir.",
+                "textEn": "The annual production level of sawmills is set."
+              },
+              {
+                "id": "F02-01:o3",
+                "text": "Kesim ve müdahale öncelikleri yeniden değerlendirilir.",
+                "textEn": "Harvesting and intervention priorities are reassessed."
+              }
+            ],
+            "eventEn": "A health inspection finds that many trees have dried out severely.",
+            "reasonEn": "The location and severity of damage inform the forest-management intervention plan."
+          },
+          {
+            "id": "F02-02",
+            "event": "Etkilenen ağaçların hasar haritası güncellendi.",
+            "reason": "Güncel hasar dağılımı önce yönetim planına girdi sağlar.",
+            "options": [
+              {
+                "id": "F02-02:o1",
+                "text": "Fidan türü seçimi tamamlanır.",
+                "textEn": "The seedling species are selected."
+              },
+              {
+                "id": "F02-02:o2",
+                "text": "Bölgesel istihdamdaki değişim hesaplanır.",
+                "textEn": "Changes in regional employment are calculated."
+              },
+              {
+                "id": "F02-02:o3",
+                "text": "Kesim ve müdahale bölgeleri yeni verilere göre planlanır.",
+                "textEn": "Harvesting and intervention areas are planned using the new information."
+              }
+            ],
+            "eventEn": "The damage map for affected trees has been updated.",
+            "reasonEn": "The updated damage pattern first informs the management plan."
+          },
+          {
+            "id": "F02-03",
+            "event": "Yol kenarındaki bazı ağaçların devrilme riski yükseldi.",
+            "reason": "Konuma özgü güvenlik riski, müdahalenin önceliğini değiştirir.",
+            "options": [
+              {
+                "id": "F02-03:o1",
+                "text": "Güvenlik açısından bu bölgedeki müdahale önceliği artar.",
+                "textEn": "Intervention priority in this area rises for safety reasons."
+              },
+              {
+                "id": "F02-03:o2",
+                "text": "Odun sanayisinin hammadde siparişleri kesinleşir.",
+                "textEn": "Raw-material orders for the timber industry are finalized."
+              },
+              {
+                "id": "F02-03:o3",
+                "text": "Yeni fidan dikimi hemen başlar.",
+                "textEn": "Planting of new seedlings begins immediately."
+              }
+            ],
+            "eventEn": "The risk of some roadside trees falling has increased.",
+            "reasonEn": "A location-specific safety risk changes intervention priority."
+          },
+          {
+            "id": "F02-04",
+            "event": "Saha ekibi bazı zarar görmüş ağaçların iyileşemeyeceğini belirledi.",
+            "reason": "Ağacın durumu seçici müdahale kararına girdi olur.",
+            "options": [
+              {
+                "id": "F02-04:o1",
+                "text": "Nakliye firmalarının gelirleri yeniden hesaplanır.",
+                "textEn": "Transport companies’ revenues are recalculated."
+              },
+              {
+                "id": "F02-04:o2",
+                "text": "Fidan yetiştirme programı kesinleşir.",
+                "textEn": "The seedling-growing program is finalized."
+              },
+              {
+                "id": "F02-04:o3",
+                "text": "Seçici kesim seçenekleri değerlendirilir.",
+                "textEn": "Options for selective harvesting are considered."
+              }
+            ],
+            "eventEn": "Field crews determine that some damaged trees will not recover.",
+            "reasonEn": "The tree’s condition informs a selective-intervention decision."
+          },
+          {
+            "id": "F02-05",
+            "event": "Yeni envanter, daha önce düşünülenden yüksek bir zarar oranı gösterdi.",
+            "reason": "Daha yüksek zarar oranı, önce yönetim takvimini etkiler.",
+            "options": [
+              {
+                "id": "F02-05:o1",
+                "text": "Fabrikaların gelecek yılki bütçesi kesinleşir.",
+                "textEn": "Factories’ budgets for next year are finalized."
+              },
+              {
+                "id": "F02-05:o2",
+                "text": "Kesim takvimi ve kapsamı yeniden gözden geçirilir.",
+                "textEn": "The harvesting schedule and scope are reviewed."
+              },
+              {
+                "id": "F02-05:o3",
+                "text": "Yenileme için bütün fidanlar sipariş edilir.",
+                "textEn": "All seedlings for renewal are ordered."
+              }
+            ],
+            "eventEn": "A new inventory shows a higher damage rate than previously expected.",
+            "reasonEn": "A higher damage rate first affects the management schedule."
+          }
+        ],
+        "nameEn": "Harvest planning"
+      },
+      {
+        "stage": 3,
+        "name": "Yenileme",
+        "icon": "🌱",
+        "variants": [
+          {
+            "id": "F03-01",
+            "event": "Seçici kesimden sonra bazı alanlarda ağaç örtüsü azalacak.",
+            "reason": "Açılan alanlarda yeniden ağaçlandırma ihtiyacını belirlemek gerekir.",
+            "options": [
+              {
+                "id": "F03-01:o1",
+                "text": "Yenileme ve fidan dikimi ihtiyacı planlanır.",
+                "textEn": "The need for renewal and seedling planting is planned."
+              },
+              {
+                "id": "F03-01:o2",
+                "text": "Odun sanayisinin yıllık kârı hemen hesaplanır.",
+                "textEn": "The timber industry’s annual profit is calculated immediately."
+              },
+              {
+                "id": "F03-01:o3",
+                "text": "Bölgenin gelecekteki iş gücü talebi kesinleşir.",
+                "textEn": "Future workforce demand in the region is finalized."
+              }
+            ],
+            "eventEn": "Tree cover will decrease in some areas after selective harvesting.",
+            "reasonEn": "The need to reforest the newly opened areas must be assessed."
+          },
+          {
+            "id": "F03-02",
+            "event": "Kesim programına yeni parseller eklendi.",
+            "reason": "Kesim kapsamı değiştiğinde yenileme kaynakları da yeniden planlanır.",
+            "options": [
+              {
+                "id": "F03-02:o1",
+                "text": "Fabrikaların satış gelirleri kesinleşir.",
+                "textEn": "Factories’ sales revenues are finalized."
+              },
+              {
+                "id": "F03-02:o2",
+                "text": "Bu parsellerin fidan ve bakım gereksinimi hesaplanır.",
+                "textEn": "Seedling and care needs for those plots are calculated."
+              },
+              {
+                "id": "F03-02:o3",
+                "text": "Bölgesel nakliye faturaları yeniden düzenlenir.",
+                "textEn": "Regional transport invoices are revised."
+              }
+            ],
+            "eventEn": "New plots have been added to the harvesting program.",
+            "reasonEn": "When the harvesting scope changes, renewal resources must be planned again."
+          },
+          {
+            "id": "F03-03",
+            "event": "Kesilen bölümün yeniden yeşillendirilmesi hedefleniyor.",
+            "reason": "Yenileme başarısı için uygun tür seçimi doğrudan planlama adımıdır.",
+            "options": [
+              {
+                "id": "F03-03:o1",
+                "text": "Bölgesel tedarikçi gelirleri yeniden hesaplanır.",
+                "textEn": "Local supplier revenues are recalculated."
+              },
+              {
+                "id": "F03-03:o2",
+                "text": "Tesislerin işleme kapasitesi doğrudan değiştirilir.",
+                "textEn": "The processing capacity of mills is changed directly."
+              },
+              {
+                "id": "F03-03:o3",
+                "text": "Alan ve iklime uygun fidan türleri seçilir.",
+                "textEn": "Seedling species suited to the area and climate are selected."
+              }
+            ],
+            "eventEn": "The harvested area is intended to be greened again.",
+            "reasonEn": "Selecting suitable species is a direct planning step for successful renewal."
+          },
+          {
+            "id": "F03-04",
+            "event": "Kesim sonrası alanda doğal gençleşmenin yetersiz olduğu görüldü.",
+            "reason": "Doğal gençleşme yetersizse ek yenileme tedbirleri düşünülür.",
+            "options": [
+              {
+                "id": "F03-04:o1",
+                "text": "Odun ürünlerinin satış fiyatları kesinleşir.",
+                "textEn": "Sales prices for wood products are finalized."
+              },
+              {
+                "id": "F03-04:o2",
+                "text": "Destekleyici fidan dikimi değerlendirilir.",
+                "textEn": "Supplementary seedling planting is considered."
+              },
+              {
+                "id": "F03-04:o3",
+                "text": "Yerel iş gücü ihtiyacı henüz plan yapılmadan netleşir.",
+                "textEn": "Local labor needs become clear before any plan is made."
+              }
+            ],
+            "eventEn": "Natural regeneration after harvesting was found to be insufficient.",
+            "reasonEn": "If natural regeneration is insufficient, additional renewal measures are considered."
+          },
+          {
+            "id": "F03-05",
+            "event": "Alan hazırlığı, planlanan fidan dikim sezonuna yetişemeyecek.",
+            "reason": "Takvim uyumsuzluğu önce fidan dikimi planını etkiler.",
+            "options": [
+              {
+                "id": "F03-05:o1",
+                "text": "Bütün taşıma rotaları doğrudan yeniden belirlenir.",
+                "textEn": "All transport routes are directly redrawn."
+              },
+              {
+                "id": "F03-05:o2",
+                "text": "Yeniden ağaçlandırma takvimi uyarlanır.",
+                "textEn": "The reforestation schedule is adjusted."
+              },
+              {
+                "id": "F03-05:o3",
+                "text": "Odun fabrikalarının yıllık siparişleri kesinleşir.",
+                "textEn": "The annual orders of wood mills are finalized."
+              }
+            ],
+            "eventEn": "Site preparation will not be completed in time for the planned planting season.",
+            "reasonEn": "A schedule mismatch first affects the seedling-planting plan."
+          }
+        ],
+        "nameEn": "Regeneration"
+      },
+      {
+        "stage": 4,
+        "name": "Ağaç endüstrisi",
+        "icon": "🏭",
+        "variants": [
+          {
+            "id": "F04-01",
+            "event": "Kesim ve yenileme planında, belirli ağaç türlerinin kesim miktarı azaltıldı.",
+            "reason": "Kesim miktarındaki değişim, odun sanayinin girdi planını etkiler.",
+            "options": [
+              {
+                "id": "F04-01:o1",
+                "text": "Bölgedeki istihdam düzeyi doğrudan kesinleşir.",
+                "textEn": "Regional employment levels are directly determined."
+              },
+              {
+                "id": "F04-01:o2",
+                "text": "Yeni fidanların büyüme takvimi hemen değişir.",
+                "textEn": "The growth schedule for new seedlings immediately changes."
+              },
+              {
+                "id": "F04-01:o3",
+                "text": "Odun tesisleri hammadde tedarik planını yeniden değerlendirir.",
+                "textEn": "Wood-processing facilities reassess their raw-material supply plans."
+              }
+            ],
+            "eventEn": "The harvesting and renewal plan reduces the amount of certain tree species to be cut.",
+            "reasonEn": "A change in the harvest volume affects the timber industry’s input plan."
+          },
+          {
+            "id": "F04-02",
+            "event": "Kesim ve yenileme takviminde saha girişleri ertelendi.",
+            "reason": "Sahaya erişim zamanı, tedarik zamanını da etkileyebilir.",
+            "options": [
+              {
+                "id": "F04-02:o1",
+                "text": "Zararlı böceklerin yayılma sınırı belirlenir.",
+                "textEn": "The boundary of the pest infestation is determined."
+              },
+              {
+                "id": "F04-02:o2",
+                "text": "Odun sevkiyat zamanlaması yeniden düzenlenebilir.",
+                "textEn": "Timber shipment timing may be rearranged."
+              },
+              {
+                "id": "F04-02:o3",
+                "text": "Yerel hane gelirleri doğrudan ölçülür.",
+                "textEn": "Local household incomes are directly measured."
+              }
+            ],
+            "eventEn": "Site access is delayed in the harvesting and renewal schedule.",
+            "reasonEn": "The timing of site access may also affect supply timing."
+          },
+          {
+            "id": "F04-03",
+            "event": "Zarar görmüş odunun ayrı kalite sınıfında değerlendirilmesi kararlaştırıldı.",
+            "reason": "Kalite sınıflandırması, sanayinin ham madde kullanım biçimini değiştirir.",
+            "options": [
+              {
+                "id": "F04-03:o1",
+                "text": "Sanayinin hammadde planı etkilenmeden kalır.",
+                "textEn": "The industry’s raw-material plan remains unaffected."
+              },
+              {
+                "id": "F04-03:o2",
+                "text": "Bölge ekonomisinin toplam büyüklüğü hesaplanır.",
+                "textEn": "The overall size of the regional economy is calculated."
+              },
+              {
+                "id": "F04-03:o3",
+                "text": "İşleme tesisleri kalite ayrımı ve kullanım planı yapar.",
+                "textEn": "Processing facilities plan how to sort and use the material."
+              }
+            ],
+            "eventEn": "Damaged timber will be assessed in a separate quality grade.",
+            "reasonEn": "Quality grading changes how the industry uses its raw material."
+          },
+          {
+            "id": "F04-04",
+            "event": "Kesim sahalarından birine geçici erişim sınırı getirildi.",
+            "reason": "Saha erişiminin sınırlandırılması tedarik zincirini etkileyebilir.",
+            "options": [
+              {
+                "id": "F04-04:o1",
+                "text": "Fidan dikimi yapılacak türler kesinleşir.",
+                "textEn": "The tree species for planting are finalized."
+              },
+              {
+                "id": "F04-04:o2",
+                "text": "Yerel çalışanların gelir değişimi doğrudan belirlenir.",
+                "textEn": "Changes in local workers’ income are directly determined."
+              },
+              {
+                "id": "F04-04:o3",
+                "text": "Tesislere giden odun tedarik rotaları gözden geçirilir.",
+                "textEn": "Timber supply routes to the facilities are reviewed."
+              }
+            ],
+            "eventEn": "Temporary access restrictions are placed on a harvesting site.",
+            "reasonEn": "Restricting access to a site may affect the supply chain."
+          },
+          {
+            "id": "F04-05",
+            "event": "Koruma amacıyla endüstriyel kesim hacminin düşürülmesi planlandı.",
+            "reason": "Daha az kesim, endüstrinin tedarik tahminini değiştirir.",
+            "options": [
+              {
+                "id": "F04-05:o1",
+                "text": "Tesisler beklenen hammadde miktarını yeniden hesaplar.",
+                "textEn": "Facilities recalculate the expected amount of raw material."
+              },
+              {
+                "id": "F04-05:o2",
+                "text": "Bölge halkının göç kararı kesinleşir.",
+                "textEn": "The local community’s migration decisions are finalized."
+              },
+              {
+                "id": "F04-05:o3",
+                "text": "Zararlı yoğunluğunun kontrolü tamamlanmış sayılır.",
+                "textEn": "Pest control is considered complete."
+              }
+            ],
+            "eventEn": "A reduction in industrial harvesting volume is planned for conservation.",
+            "reasonEn": "Less harvesting changes the industry’s supply forecast."
+          }
+        ],
+        "nameEn": "Timber industry"
+      },
+      {
+        "stage": 5,
+        "name": "Bölge ekonomisi",
+        "icon": "🏘️",
+        "variants": [
+          {
+            "id": "F05-01",
+            "event": "Kereste tesislerine gelen hammadde düzensizleşti ve vardiyalar yeniden planlandı.",
+            "reason": "Üretim programının değişmesi çalışanları ve yerel ekonomiyi etkileyebilir.",
+            "options": [
+              {
+                "id": "F05-01:o1",
+                "text": "Yeni fidan dikilecek bütün alanlar kesinleşir.",
+                "textEn": "All areas for new seedlings are finalized."
+              },
+              {
+                "id": "F05-01:o2",
+                "text": "Yerel istihdam ve çalışma saatleri etkilenebilir.",
+                "textEn": "Local employment and working hours may be affected."
+              },
+              {
+                "id": "F05-01:o3",
+                "text": "Ormandaki her hasarlı ağacın sağlık durumu değişir.",
+                "textEn": "The health of every damaged tree in the forest changes."
+              }
+            ],
+            "eventEn": "Raw-material deliveries to sawmills become irregular, and shifts are replanned.",
+            "reasonEn": "Changes to the production schedule may affect workers and the local economy."
+          },
+          {
+            "id": "F05-02",
+            "event": "Odun tedarikindeki belirsizlik küçük işleme atölyelerinin üretimini yavaşlattı.",
+            "reason": "Atölyelerin üretimi, onlarla çalışan yerel işletmelere yansıyabilir.",
+            "options": [
+              {
+                "id": "F05-02:o1",
+                "text": "Kesim alanlarının büyüklüğü geçmişe dönük değişir.",
+                "textEn": "The size of harvesting areas changes retroactively."
+              },
+              {
+                "id": "F05-02:o2",
+                "text": "Orman zararlılarının yayılımı doğrudan geriler.",
+                "textEn": "The spread of forest pests directly decreases."
+              },
+              {
+                "id": "F05-02:o3",
+                "text": "Bölgedeki yan sanayi gelirleri dalgalanabilir.",
+                "textEn": "Income for related local businesses may fluctuate."
+              }
+            ],
+            "eventEn": "Uncertain timber supply slows production at small processing workshops.",
+            "reasonEn": "Workshop production may affect the local businesses that work with them."
+          },
+          {
+            "id": "F05-03",
+            "event": "Bir odun işleme tesisi sevkiyat hacmini geçici olarak düşürdü.",
+            "reason": "Üretim ve sevkiyat, taşımacılık gibi ilişkili işleri etkiler.",
+            "options": [
+              {
+                "id": "F05-03:o1",
+                "text": "Bölgedeki nakliye işlerinin hacmi azalabilir.",
+                "textEn": "The volume of local transport work may fall."
+              },
+              {
+                "id": "F05-03:o2",
+                "text": "Bütün fidan dikim bölgeleri yeniden hesaplanır.",
+                "textEn": "All seedling-planting areas are recalculated."
+              },
+              {
+                "id": "F05-03:o3",
+                "text": "Zararlıyla mücadele programı tamamlanmış sayılır.",
+                "textEn": "The pest-control program is considered complete."
+              }
+            ],
+            "eventEn": "A wood-processing facility temporarily reduces its shipment volume.",
+            "reasonEn": "Production and shipments affect related work such as transportation."
+          },
+          {
+            "id": "F05-04",
+            "event": "Birden fazla tesis, yeni hammadde planına göre siparişlerini erteledi.",
+            "reason": "Sipariş zamanındaki değişim tedarikçilerin faaliyetlerine yansır.",
+            "options": [
+              {
+                "id": "F05-04:o1",
+                "text": "Orman sağlığındaki bozulma doğrudan ortadan kalkar.",
+                "textEn": "The decline in forest health immediately disappears."
+              },
+              {
+                "id": "F05-04:o2",
+                "text": "Yerel tedarikçi ve lojistik işletmelerinin işleri değişebilir.",
+                "textEn": "Work for local suppliers and logistics businesses may change."
+              },
+              {
+                "id": "F05-04:o3",
+                "text": "Önceki kesim izinlerinin tarihleri değiştirilir.",
+                "textEn": "Dates on previous harvesting permits are changed."
+              }
+            ],
+            "eventEn": "Several facilities delay orders under a new raw-material plan.",
+            "reasonEn": "A change in order timing can affect suppliers’ operations."
+          },
+          {
+            "id": "F05-05",
+            "event": "Orman ürünleri üretimindeki düşüş uzun bir döneme yayıldı.",
+            "reason": "Uzayan üretim değişimi, bölgedeki gelir ve istihdamı etkileyebilir.",
+            "options": [
+              {
+                "id": "F05-05:o1",
+                "text": "Zararlı böcek sayısı üretim düşüşüyle hemen azalır.",
+                "textEn": "Pest numbers immediately fall because output declined."
+              },
+              {
+                "id": "F05-05:o2",
+                "text": "Kesime ayrılan bütün parseller yeniden çizilir.",
+                "textEn": "All plots set aside for harvesting are redrawn."
+              },
+              {
+                "id": "F05-05:o3",
+                "text": "Yerel ekonomik faaliyet ve çalışan gelirleri etkilenebilir.",
+                "textEn": "Local economic activity and workers’ income may be affected."
+              }
+            ],
+            "eventEn": "A decline in forest-product output continues over an extended period.",
+            "reasonEn": "A prolonged production change may affect regional income and employment."
+          }
+        ],
+        "nameEn": "Regional economy"
+      }
+    ]
+  },
+  "criteria": {
+    "pools": {
+      "A": {
+        "id": "A",
+        "name": "Kargo Şirketi",
+        "icon": "📦",
+        "tag": "Teslimat performansı",
+        "goal": "Paketlerin söz verilen sürede, doğru adrese ve hasarsız ulaşmasını sağlamak.",
+        "cards": [
+          {
+            "id": "A01",
+            "criterion": "Söz verilen günde teslim edilen paket oranı (%)",
+            "reason": "Zamanında teslimatı doğrudan gösterir.",
+            "concept": "Zamanında teslimat",
+            "criterionEn": "Percentage of packages delivered on the promised day (%)",
+            "reasonEn": "Directly measures on-time delivery.",
+            "conceptEn": "On-time delivery"
+          },
+          {
+            "id": "A02",
+            "criterion": "Teslimatı geciken paketlerde ortalama gecikme süresi (saat)",
+            "reason": "Kaç saat geç kalındığını ölçer; sadece geciken paket sayısını değil, gecikmenin büyüklüğünü de gösterir.",
+            "concept": "Gecikmenin şiddeti",
+            "criterionEn": "Average delay (hours) for late deliveries",
+            "reasonEn": "Measures how many hours late packages are, including the size of the delay rather than only the number of late packages.",
+            "conceptEn": "Delay severity"
+          },
+          {
+            "id": "A03",
+            "criterion": "Yanlış adrese teslim edilen paket oranı (%)",
+            "reason": "Doğru adrese ulaştırma hedefini doğrudan ölçer.",
+            "concept": "Doğru adres",
+            "criterionEn": "Percentage of packages delivered to the wrong address (%)",
+            "reasonEn": "Directly measures the goal of delivering to the correct address.",
+            "conceptEn": "Correct address"
+          },
+          {
+            "id": "A04",
+            "criterion": "Teslimatta hasarlı çıkan paket oranı (%)",
+            "reason": "Paketlerin hasarsız ulaşma hedefine ilişkin doğrudan bir sonuçtur.",
+            "concept": "Hasar oranı",
+            "criterionEn": "Percentage of packages found damaged at delivery (%)",
+            "reasonEn": "Directly reflects the goal of packages arriving undamaged.",
+            "conceptEn": "Damage rate"
+          },
+          {
+            "id": "A05",
+            "criterion": "Paketin teslim alınmasından alıcıya ulaşmasına kadar geçen süre (gün)",
+            "reason": "Teslimatın gerçek hızını ölçer.",
+            "concept": "Teslimat hızı",
+            "criterionEn": "Time from package pickup to arrival at the recipient (days)",
+            "reasonEn": "Measures the actual speed of delivery.",
+            "conceptEn": "Delivery speed"
+          },
+          {
+            "id": "A06",
+            "criterion": "Şirkette çalışan toplam kişi sayısı",
+            "reason": "Çalışan sayısı, paketlerin zamanında ve hasarsız teslim edildiğini tek başına göstermez.",
+            "concept": "Dolaylı veri",
+            "criterionEn": "Total number of people employed by the company",
+            "reasonEn": "The number of employees alone does not show whether packages are delivered on time and undamaged.",
+            "conceptEn": "Indirect data"
+          },
+          {
+            "id": "A07",
+            "criterion": "Şirketin sosyal medya takipçi sayısı",
+            "reason": "Takipçi sayısı, teslimat kalitesini ölçmez.",
+            "concept": "İlgisiz veri",
+            "criterionEn": "Number of the company’s social-media followers",
+            "reasonEn": "Follower count does not measure delivery quality.",
+            "conceptEn": "Irrelevant data"
+          },
+          {
+            "id": "A08",
+            "criterion": "Paketlerin “genellikle hızlı” ulaşıp ulaşmadığı",
+            "reason": "“Genellikle hızlı” ifadesinde net süre ve ölçüm yöntemi belirtilmemiştir.",
+            "concept": "Belirsiz ifade",
+            "criterionEn": "Whether packages arrive “usually quickly”",
+            "reasonEn": "“Usually quickly” specifies neither an exact time nor a measurement method.",
+            "conceptEn": "Vague wording"
+          },
+          {
+            "id": "A09",
+            "criterion": "Aylık toplam taşınan paket sayısı",
+            "reason": "Taşınan paket adedi iş hacmidir; zamanında, doğru ve hasarsız teslimat başarısını tek başına ölçmez.",
+            "concept": "Yanlış gösterge",
+            "criterionEn": "Total number of packages transported per month",
+            "reasonEn": "Package volume measures workload; alone, it does not measure successful, timely, correct, and undamaged delivery.",
+            "conceptEn": "Wrong indicator"
+          },
+          {
+            "id": "A10",
+            "criterion": "Listede bulunan “zamanında teslimat oranını” bir de binde olarak eklemek",
+            "reason": "Aynı oranı farklı birimle tekrar eklemek yeni bilgi üretmez.",
+            "concept": "Tekrarlanan ölçüt",
+            "criterionEn": "Add the listed “on-time delivery rate” again, this time per thousand",
+            "reasonEn": "Repeating the same rate in a different unit provides no new information.",
+            "conceptEn": "Duplicate criterion"
+          }
+        ],
+        "nameEn": "Parcel Carrier",
+        "tagEn": "Delivery performance",
+        "goalEn": "Deliver packages within the promised time, to the correct address, and without damage."
+      },
+      "B": {
+        "id": "B",
+        "name": "Üniversite Kütüphanesi",
+        "icon": "📚",
+        "tag": "Kitaba erişim",
+        "goal": "Öğrencilerin aradıkları kitabı hızlıca bulmasını ve ödünç alma işlemini kolayca tamamlamasını sağlamak.",
+        "cards": [
+          {
+            "id": "B01",
+            "criterion": "Öğrencinin aradığı kitabı rafta bulması için geçen süre (dakika)",
+            "reason": "Aranan kitaba erişim hızını doğrudan ölçer.",
+            "concept": "Bulma süresi",
+            "criterionEn": "Time for a student to find a requested book on the shelf (minutes)",
+            "reasonEn": "Directly measures how quickly students can access the requested book.",
+            "conceptEn": "Finding time"
+          },
+          {
+            "id": "B02",
+            "criterion": "Katalogda doğru raf numarası gösterilen kitap oranı (%)",
+            "reason": "Doğru konum bilgisi, öğrencinin kitabı kolay bulmasını destekler ve ölçülebilir.",
+            "concept": "Katalog doğruluğu",
+            "criterionEn": "Percentage of books for which the catalog shows the correct shelf number (%)",
+            "reasonEn": "Correct location information helps students find books easily and can be measured.",
+            "conceptEn": "Catalog accuracy"
+          },
+          {
+            "id": "B03",
+            "criterion": "Ödünç alma işleminin tamamlanma süresi (dakika)",
+            "reason": "İşlemin ne kadar sürdüğünü doğrudan gösterir.",
+            "concept": "İşlem süresi",
+            "criterionEn": "Time to complete the borrowing process (minutes)",
+            "reasonEn": "Directly shows how long the process takes.",
+            "conceptEn": "Transaction time"
+          },
+          {
+            "id": "B04",
+            "criterion": "Aranan kitabın ilk aramada bulunma oranı (%)",
+            "reason": "Öğrencinin kitap arama işlemini başarıyla sonuçlandırıp sonuçlandırmadığını ölçer.",
+            "concept": "Arama başarısı",
+            "criterionEn": "Percentage of requested books found on the first search (%)",
+            "reasonEn": "Measures whether the student’s book search succeeds.",
+            "conceptEn": "Search success"
+          },
+          {
+            "id": "B05",
+            "criterion": "Ödünç alma gişesinde ortalama sıra bekleme süresi (dakika)",
+            "reason": "Ödünç alma işlemi öncesindeki beklemeyi doğrudan ölçer.",
+            "concept": "Kuyruk süresi",
+            "criterionEn": "Average queue waiting time at the borrowing desk (minutes)",
+            "reasonEn": "Directly measures waiting before borrowing.",
+            "conceptEn": "Queue time"
+          },
+          {
+            "id": "B06",
+            "criterion": "Kütüphane binasının toplam kat sayısı",
+            "reason": "Kat sayısı kitabı bulma veya ödünç alma hızını doğrudan göstermez.",
+            "concept": "Dolaylı veri",
+            "criterionEn": "Total number of floors in the library building",
+            "reasonEn": "The number of floors does not directly show how quickly a book can be found or borrowed.",
+            "conceptEn": "Indirect data"
+          },
+          {
+            "id": "B07",
+            "criterion": "Üniversitenin kuruluş yılı",
+            "reason": "Kuruluş yılı aranan kitaba erişme kolaylığını ölçmez.",
+            "concept": "İlgisiz veri",
+            "criterionEn": "The year the university was founded",
+            "reasonEn": "The founding year does not measure how easily students can access a requested book.",
+            "conceptEn": "Irrelevant data"
+          },
+          {
+            "id": "B08",
+            "criterion": "Kütüphane sisteminin “çok kullanışlı” olup olmadığı",
+            "reason": "Neyin nasıl ölçüleceği belirtilmediği için karşılaştırılabilir bir ölçüt değildir.",
+            "concept": "Belirsiz ifade",
+            "criterionEn": "Whether the library system is “very user-friendly”",
+            "reasonEn": "Without specifying what and how to measure, this criterion cannot be compared.",
+            "conceptEn": "Vague wording"
+          },
+          {
+            "id": "B09",
+            "criterion": "Kütüphaneye bir ayda giren toplam öğrenci sayısı",
+            "reason": "Ziyaretçi sayısı, ziyaretçinin kitabını hızlı bulup bulamadığını tek başına göstermez.",
+            "concept": "Yanlış gösterge",
+            "criterionEn": "Total number of students entering the library in one month",
+            "reasonEn": "Visitor count alone does not show whether visitors find their books quickly.",
+            "conceptEn": "Wrong indicator"
+          },
+          {
+            "id": "B10",
+            "criterion": "Listede bulunan “ödünç alma süresini” saniye birimiyle yeniden eklemek",
+            "reason": "Aynı işlemin süresini farklı birimle ikinci kez saymak gereksiz tekrardır.",
+            "concept": "Tekrarlanan ölçüt",
+            "criterionEn": "Add the listed “borrowing time” again in seconds instead of minutes",
+            "reasonEn": "Counting the same process time a second time in a different unit is an unnecessary duplicate.",
+            "conceptEn": "Duplicate criterion"
+          }
+        ],
+        "nameEn": "University Library",
+        "tagEn": "Access to books",
+        "goalEn": "Help students find the books they need quickly and complete the borrowing process easily."
+      },
+      "C": {
+        "id": "C",
+        "name": "Fabrikada Kalite Kontrol",
+        "icon": "🏭",
+        "tag": "Üretim kalitesi",
+        "goal": "Hatalı ürün sayısını ve üretimde boşa harcanan malzemeyi azaltmak.",
+        "cards": [
+          {
+            "id": "C01",
+            "criterion": "Üretilen 1.000 ürün içindeki hatalı ürün sayısı",
+            "reason": "Hatalı ürün oranını üretim miktarına göre karşılaştırmayı sağlar.",
+            "concept": "Hata sıklığı",
+            "criterionEn": "Number of defective items per 1,000 products made",
+            "reasonEn": "Allows the number of defective items to be compared with production volume.",
+            "conceptEn": "Defect frequency"
+          },
+          {
+            "id": "C02",
+            "criterion": "Her 1.000 ürün için çöpe giden ham madde miktarı (kg)",
+            "reason": "Üretimde boşa giden malzemeyi doğrudan ölçer.",
+            "concept": "Malzeme kaybı",
+            "criterionEn": "Raw material discarded per 1,000 products (kg)",
+            "reasonEn": "Directly measures material wasted in production.",
+            "conceptEn": "Material waste"
+          },
+          {
+            "id": "C03",
+            "criterion": "Üretim hatası nedeniyle müşteri tarafından iade edilen ürün oranı (%)",
+            "reason": "Üretim kusurlarının müşteriye ulaşan etkisini ölçer.",
+            "concept": "Müşteriye yansıyan hata",
+            "criterionEn": "Percentage of products returned by customers because of a production defect (%)",
+            "reasonEn": "Measures the effect of production defects reaching customers.",
+            "conceptEn": "Customer-facing defects"
+          },
+          {
+            "id": "C04",
+            "criterion": "Yeniden işleme gönderilen ürün oranı (%)",
+            "reason": "İlk üretimde sorun çıktığı için ikinci işlem gerektiren ürünleri ölçer.",
+            "concept": "Yeniden işleme",
+            "criterionEn": "Percentage of products sent for rework (%)",
+            "reasonEn": "Measures products needing a second process because of a problem in initial production.",
+            "conceptEn": "Rework"
+          },
+          {
+            "id": "C05",
+            "criterion": "Kesim sırasında kullanılmadan atılan malzeme miktarı (kg/gün)",
+            "reason": "Belirli bir işlem basamağındaki malzeme israfını doğrudan gösterir.",
+            "concept": "Kesim firesi",
+            "criterionEn": "Material discarded unused during cutting (kg/day)",
+            "reasonEn": "Directly shows material waste at a defined process step.",
+            "conceptEn": "Cutting waste"
+          },
+          {
+            "id": "C06",
+            "criterion": "Fabrikadaki makine sayısı",
+            "reason": "Makine adedi ürünlerin hatalı olup olmadığını ölçmez.",
+            "concept": "Dolaylı veri",
+            "criterionEn": "Number of machines in the factory",
+            "reasonEn": "The number of machines does not measure whether products are defective.",
+            "conceptEn": "Indirect data"
+          },
+          {
+            "id": "C07",
+            "criterion": "Bir saatte üretilen toplam ürün sayısı",
+            "reason": "Üretim hızı, hatalı ürün veya israf miktarını tek başına göstermez.",
+            "concept": "Yanlış gösterge",
+            "criterionEn": "Total number of products made in one hour",
+            "reasonEn": "Production speed alone does not show defects or material waste.",
+            "conceptEn": "Wrong indicator"
+          },
+          {
+            "id": "C08",
+            "criterion": "Ürün kalitesinin “iyi” olması",
+            "reason": "“İyi” denmesinin ölçülecek sınırı ve yöntemi belirtilmemiştir.",
+            "concept": "Belirsiz ifade",
+            "criterionEn": "Whether product quality is “good”",
+            "reasonEn": "No threshold or method is given for deciding what “good” means.",
+            "conceptEn": "Vague wording"
+          },
+          {
+            "id": "C09",
+            "criterion": "Fabrika binasının toplam alanı (m²)",
+            "reason": "Bina alanı hata ve fire miktarına yönelik bir performans sonucu değildir.",
+            "concept": "İlgisiz veri",
+            "criterionEn": "Total floor area of the factory building (m²)",
+            "reasonEn": "Building area is not a performance result about defects or scrap.",
+            "conceptEn": "Irrelevant data"
+          },
+          {
+            "id": "C10",
+            "criterion": "Listede bulunan “hatalı ürün oranını” yüzde yerine ondalık sayı olarak tekrar eklemek",
+            "reason": "Aynı hata oranını ikinci kez puanlamak ölçüt listesini gereksiz uzatır.",
+            "concept": "Tekrarlanan ölçüt",
+            "criterionEn": "Add the listed “defect rate” again as a decimal instead of a percentage",
+            "reasonEn": "Scoring the same defect rate twice unnecessarily lengthens the criteria list.",
+            "conceptEn": "Duplicate criterion"
+          }
+        ],
+        "nameEn": "Factory Quality Control",
+        "tagEn": "Production quality",
+        "goalEn": "Reduce defective products and material wasted during production."
+      },
+      "D": {
+        "id": "D",
+        "name": "Hastane Randevuları",
+        "icon": "🏥",
+        "tag": "Bekleme ve zamanlama",
+        "goal": "Hastaların bekleme süresini azaltmak ve randevuların zamanında başlamasını sağlamak.",
+        "cards": [
+          {
+            "id": "D01",
+            "criterion": "Randevu saatinden muayene başlayana kadar geçen ortalama süre (dakika)",
+            "reason": "Hastanın randevusundan sonra ne kadar beklediğini doğrudan ölçer.",
+            "concept": "Ortalama bekleme",
+            "criterionEn": "Average time from the appointment time until the examination starts (minutes)",
+            "reasonEn": "Directly measures how long patients wait after their appointment time.",
+            "conceptEn": "Average waiting time"
+          },
+          {
+            "id": "D02",
+            "criterion": "Tam randevu saatinde başlayan muayenelerin oranı (%)",
+            "reason": "Randevuların zamanında başlama hedefini doğrudan ölçer.",
+            "concept": "Zamanında başlama",
+            "criterionEn": "Percentage of examinations that start exactly at the appointment time (%)",
+            "reasonEn": "Directly measures the goal of appointments starting on time.",
+            "conceptEn": "On-time starts"
+          },
+          {
+            "id": "D03",
+            "criterion": "30 dakikadan fazla geciken randevuların oranı (%)",
+            "reason": "Özellikle uzun gecikmelerin ne sıklıkta yaşandığını gösterir.",
+            "concept": "Uzun gecikmeler",
+            "criterionEn": "Percentage of appointments delayed by more than 30 minutes (%)",
+            "reasonEn": "Shows how often long delays occur.",
+            "conceptEn": "Long delays"
+          },
+          {
+            "id": "D04",
+            "criterion": "En yoğun saatlerde ortalama muayene başlangıç gecikmesi (dakika)",
+            "reason": "Yoğun saatlerdeki bekleme sorununu ayrıca görünür kılar.",
+            "concept": "Yoğun saatler",
+            "criterionEn": "Average examination start delay during the busiest hours (minutes)",
+            "reasonEn": "Makes waiting problems during peak hours visible.",
+            "conceptEn": "Peak-hour delays"
+          },
+          {
+            "id": "D05",
+            "criterion": "Her poliklinikte haftada toplam kaç randevunun 15 dakikadan fazla geciktiği",
+            "reason": "Birimlere göre geciken randevu sayısını somut olarak gösterir.",
+            "concept": "Poliklinik gecikmesi",
+            "criterionEn": "Number of appointments delayed by more than 15 minutes per week in each clinic",
+            "reasonEn": "Gives a concrete count of delayed appointments by clinic.",
+            "conceptEn": "Clinic-level delays"
+          },
+          {
+            "id": "D06",
+            "criterion": "Hastanede çalışan toplam doktor sayısı",
+            "reason": "Doktor sayısı gecikmeleri etkileyebilir ama randevuların zamanında başlayıp başlamadığını tek başına ölçmez.",
+            "concept": "Dolaylı veri",
+            "criterionEn": "Total number of doctors working at the hospital",
+            "reasonEn": "The number of doctors may affect delays but alone does not measure whether appointments start on time.",
+            "conceptEn": "Indirect data"
+          },
+          {
+            "id": "D07",
+            "criterion": "Hastanenin günlük toplam hasta sayısı",
+            "reason": "Hasta sayısı iş yükünü gösterir; bekleme süresini tek başına göstermez.",
+            "concept": "Yanlış gösterge",
+            "criterionEn": "Total number of patients at the hospital per day",
+            "reasonEn": "Patient count shows workload, not waiting time by itself.",
+            "conceptEn": "Wrong indicator"
+          },
+          {
+            "id": "D08",
+            "criterion": "Hastaların randevularının “genellikle zamanında” başlaması",
+            "reason": "“Genellikle” ifadesi için ölçülebilir bir oran veya süre tanımlanmamış.",
+            "concept": "Belirsiz ifade",
+            "criterionEn": "Whether patients’ appointments start “usually on time”",
+            "reasonEn": "“Usually” is not defined as a measurable rate or duration.",
+            "conceptEn": "Vague wording"
+          },
+          {
+            "id": "D09",
+            "criterion": "Bekleme salonundaki koltukların renkleri",
+            "reason": "Koltuk rengi randevu gecikmelerini ölçmez.",
+            "concept": "İlgisiz veri",
+            "criterionEn": "Colors of the chairs in the waiting room",
+            "reasonEn": "Chair color does not measure appointment delays.",
+            "conceptEn": "Irrelevant data"
+          },
+          {
+            "id": "D10",
+            "criterion": "Listede bulunan “ortalama bekleme süresini” dakika yerine saniye olarak tekrar eklemek",
+            "reason": "Birim değişimi aynı bekleme bilgisini ikinci kez saymak demektir.",
+            "concept": "Tekrarlanan ölçüt",
+            "criterionEn": "Add the listed “average waiting time” again in seconds instead of minutes",
+            "reasonEn": "Changing units counts the same waiting information a second time.",
+            "conceptEn": "Duplicate criterion"
+          }
+        ],
+        "nameEn": "Hospital Appointments",
+        "tagEn": "Appointment timeliness",
+        "goalEn": "Reduce patient waiting time and ensure appointments start on time."
+      },
+      "E": {
+        "id": "E",
+        "name": "Kampüste Enerji",
+        "icon": "⚡",
+        "tag": "Enerji verimliliği",
+        "goal": "Kampüste gereksiz elektrik tüketimini ve elektrik giderlerini azaltmak.",
+        "cards": [
+          {
+            "id": "E01",
+            "criterion": "Boş dersliklerde bir ayda tüketilen elektrik miktarı (kWh)",
+            "reason": "Kullanılmayan dersliklerdeki gereksiz tüketimi doğrudan gösterir.",
+            "concept": "Boş alan tüketimi",
+            "criterionEn": "Electricity used in empty classrooms in one month (kWh)",
+            "reasonEn": "Directly shows unnecessary consumption in unused classrooms.",
+            "conceptEn": "Unused-space consumption"
+          },
+          {
+            "id": "E02",
+            "criterion": "Kampüsün aylık elektrik faturası (TL)",
+            "reason": "Elektrik gideri hedefinin ne ölçüde gerçekleştiğini gösterir.",
+            "concept": "Elektrik maliyeti",
+            "criterionEn": "Campus monthly electricity bill (TRY)",
+            "reasonEn": "Shows how well the electricity-cost goal is being met.",
+            "conceptEn": "Electricity cost"
+          },
+          {
+            "id": "E03",
+            "criterion": "Ders saati dışında açık bırakılan aydınlatmaların toplam süresi (saat)",
+            "reason": "Gereksiz aydınlatma kullanımını sayısal olarak izler.",
+            "concept": "Gereksiz aydınlatma",
+            "criterionEn": "Total time lights are left on outside class hours (hours)",
+            "reasonEn": "Tracks unnecessary lighting numerically.",
+            "conceptEn": "Unnecessary lighting"
+          },
+          {
+            "id": "E04",
+            "criterion": "Derslik başına, kullanılan bir ders saati için elektrik tüketimi (kWh)",
+            "reason": "Kullanım miktarına göre normalleştirilmiş bir tüketim ölçütüdür.",
+            "concept": "Verimli kullanım",
+            "criterionEn": "Electricity used per classroom during one class hour of use (kWh)",
+            "reasonEn": "Measures consumption normalized by usage.",
+            "conceptEn": "Efficient use"
+          },
+          {
+            "id": "E05",
+            "criterion": "Gece kapalı olması gereken binaların gece elektrik tüketimi (kWh)",
+            "reason": "Bina kapalıyken oluşan gereksiz tüketimi gösterir.",
+            "concept": "Gece tüketimi",
+            "criterionEn": "Nighttime electricity used by buildings that should be closed at night (kWh)",
+            "reasonEn": "Shows unnecessary consumption while buildings are closed.",
+            "conceptEn": "Nighttime use"
+          },
+          {
+            "id": "E06",
+            "criterion": "Kampüsün toplam bina sayısı",
+            "reason": "Bina sayısı tasarrufun gerçekleşip gerçekleşmediğini tek başına göstermez.",
+            "concept": "Dolaylı veri",
+            "criterionEn": "Total number of buildings on campus",
+            "reasonEn": "The number of buildings alone does not show whether savings have been achieved.",
+            "conceptEn": "Indirect data"
+          },
+          {
+            "id": "E07",
+            "criterion": "Üniversitedeki toplam öğrenci sayısı",
+            "reason": "Öğrenci sayısı enerji kaybını veya elektrik giderini doğrudan ölçmez.",
+            "concept": "Yanlış gösterge",
+            "criterionEn": "Total number of students at the university",
+            "reasonEn": "Student count does not directly measure energy waste or electricity costs.",
+            "conceptEn": "Wrong indicator"
+          },
+          {
+            "id": "E08",
+            "criterion": "Kampüsün yeterince “çevreci” olup olmadığı",
+            "reason": "“Yeterince çevreci” için somut bir elektrik tüketimi veya maliyet ölçümü verilmemiştir.",
+            "concept": "Belirsiz ifade",
+            "criterionEn": "Whether the campus is “sufficiently green”",
+            "reasonEn": "No concrete measure of electricity use or cost is provided for “sufficiently green.”",
+            "conceptEn": "Vague wording"
+          },
+          {
+            "id": "E09",
+            "criterion": "Kampüsteki sınıf kapılarının renkleri",
+            "reason": "Kapı rengi elektrik tüketimi ya da gideriyle doğrudan ilgili değildir.",
+            "concept": "İlgisiz veri",
+            "criterionEn": "Colors of classroom doors on campus",
+            "reasonEn": "Door color is not directly related to electricity use or cost.",
+            "conceptEn": "Irrelevant data"
+          },
+          {
+            "id": "E10",
+            "criterion": "Listede bulunan “aylık elektrik tüketimini” kWh yerine MWh olarak tekrar eklemek",
+            "reason": "Birim değiştirmek yeni bir performans bilgisi sağlamaz.",
+            "concept": "Tekrarlanan ölçüt",
+            "criterionEn": "Add the listed “monthly electricity use” again in MWh instead of kWh",
+            "reasonEn": "Changing units adds no new performance information.",
+            "conceptEn": "Duplicate criterion"
+          }
+        ],
+        "nameEn": "Campus Energy",
+        "tagEn": "Energy efficiency",
+        "goalEn": "Reduce unnecessary electricity use and electricity costs on campus."
+      }
+    }
+  }
+}

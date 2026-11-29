@@ -17,7 +17,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
   if (!isSupabaseAdminConfigured) return errorResponse(503, "Güvenli veritabanı bağlantısı yapılandırılmamış.");
 
   const { sessionId } = await context.params;
-  const body = await request.json().catch(() => null) as { action?: unknown; moduleId?: unknown; expectedRunNumber?: unknown } | null;
+  const body = await request.json().catch(() => null) as { action?: unknown; moduleId?: unknown; expectedRunNumber?: unknown; contentVersion?: unknown } | null;
   const action = body?.action;
   if (action !== "start" && action !== "cancel" && action !== "finish") {
     return errorResponse(400, "Geçerli bir modül işlemi gerekli.");
@@ -37,7 +37,11 @@ export async function POST(request: NextRequest, context: RouteContext) {
       if (!Number.isInteger(moduleId) || moduleId < 1 || moduleId > 5) {
         return errorResponse(400, "Geçerli bir modül numarası gerekli.");
       }
-      ({ data, error } = await client.rpc("start_session_module", {
+      const requestV2 = body?.contentVersion === "v2";
+      if (requestV2 && (found.session.selected_week !== 9 || moduleId > 2)) {
+        return errorResponse(400, "Week 9 v2 sürümü yalnızca Hafta 9 modüllerinde kullanılabilir.");
+      }
+      ({ data, error } = await client.rpc(requestV2 ? "start_week9_v2_module" : "start_session_module", {
         target_session_id: sessionId,
         target_module_id: moduleId,
       }));

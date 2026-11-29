@@ -54,8 +54,8 @@ const weekEightModules: typeof weekOneModules = [
 ];
 
 const weekNineModules: typeof weekOneModules = [
-  { id: 1, title: "Orman Etkisi", subtitle: "5 soru · 25 senaryo kartı", description: "Orman sistemindeki ilk doğrudan etkiyi haritada izle.", Icon: Trees },
-  { id: 2, title: "Kriter Eleği", subtitle: "5 soru · 25 aday ölçüt", description: "Aday ölçütleri uygunluk, kapsam ve ölçülebilirlik açısından ele.", Icon: Funnel },
+  { id: 1, title: "Etki Zinciri", subtitle: "5 halka · 25 olay · 20 puan/doğru", description: "Olaydan doğrudan etkilenen ilk sonucu hedefe sürükle veya seç.", Icon: Trees },
+  { id: 2, title: "Kriter Eleği", subtitle: "10 kart · 5 havuz · 10 puan/doğru", description: "Atanan tek senaryo havuzundaki ölçütleri sağa kabul, sola ele.", Icon: Funnel },
 ];
 
 export function WeekSelector({ activeWeek, onChange, disabled }: { activeWeek: number; onChange: (week: number) => void; disabled?: boolean }) {

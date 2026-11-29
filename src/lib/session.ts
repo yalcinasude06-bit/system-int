@@ -87,6 +87,16 @@ export interface StudentGameState {
   classmates: Student[];
   feedback_keys: string[];
   draft?: ModuleDraft | null;
+  week9_contract?: Week9StudentContract | null;
+}
+
+export interface Week9StudentContract {
+  version: "v1" | "v2";
+  moduleId: 1 | 2;
+  runNumber: number;
+  poolId: string | null;
+  questionIds: string[];
+  optionIds: string[][];
 }
 
 export interface StudentSessionStatus {
@@ -106,7 +116,17 @@ export async function getStudentGameState(pin: string, studentId: string): Promi
       });
       if (error) throw error;
       if (!data) throw new Error("Oyun durumu yüklenemedi.");
-      return data as StudentGameState;
+      const state = data as StudentGameState;
+      if (state.session.selected_week === 9 && (state.session.current_module === 1 || state.session.current_module === 2)
+        && state.session.current_run_number > 0) {
+        const { data: contract, error: contractError } = await client.rpc("get_week9_student_contract", {
+          target_pin: pin,
+          target_student_id: studentId,
+        });
+        if (contractError) throw contractError;
+        state.week9_contract = contract as Week9StudentContract;
+      }
+      return state;
     } catch (caught) {
       lastError = caught;
       if (!isTransientDatabaseFailure(caught) || attempt === 3) break;

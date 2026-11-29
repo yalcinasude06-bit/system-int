@@ -31,6 +31,7 @@ import { Week7DrawTheCurve } from "@/components/modules/Week7_DrawTheCurve";
 import { Week8CrisisMeeting } from "@/components/modules/Week8_CrisisMeeting";
 import { Week8EvidenceMarket } from "@/components/modules/Week8_EvidenceMarket";
 import { Week9CriterionFilter, Week9ForestImpact } from "@/components/modules/Week9_ForestImpact";
+import { Week9V2Game } from "@/components/modules/Week9_ForestImpact/Week9V2";
 import { getRemainingCountdown } from "@/lib/moduleCountdown";
 import { MODULE_STARTED_EVENT, moduleStartedEventKey, moduleStartChannelTopic, parseModuleStartedPayload, shouldRefreshForModuleStart } from "@/lib/moduleStartRealtime";
 import { getStudentGameState, getStudentSessionStatus, saveModuleDraft, saveSubmission, submitModuleFeedback } from "@/lib/session";
@@ -47,6 +48,7 @@ export default function StudentPlayPage() {
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [draft, setDraft] = useState<ModuleDraft | null>(null);
+  const [week9Contract, setWeek9Contract] = useState<import("@/lib/session").Week9StudentContract | null>(null);
   const [classmates, setClassmates] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -92,6 +94,7 @@ export default function StudentPlayPage() {
         setStudent(gameState.student);
         setSubmissions(gameState.submissions);
         setDraft(gameState.draft || null);
+        setWeek9Contract(gameState.week9_contract || null);
         setClassmates(gameState.classmates);
         setProfile(gameState.profile);
         setFeedbackKeys(gameState.feedback_keys || []);
@@ -511,9 +514,13 @@ export default function StudentPlayPage() {
       : session.selected_week === 8 && session.current_module === 2
         ? <Week8EvidenceMarket key={activeModuleKey} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(2, draft)} onSubmit={(submission) => submit(2, submission)} />
       : session.selected_week === 9 && session.current_module === 1
-        ? <Week9ForestImpact key={activeModuleKey} seedKey={`${session.id}:${student.id}:${student.student_number}:9:1:${session.current_run_number}`} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(1, draft)} onSubmit={(submission) => submit(1, submission)} />
+        ? week9Contract?.version === "v2"
+          ? <Week9V2Game key={activeModuleKey} moduleId={1} contract={week9Contract} seedKey={`${session.id}:${student.id}:${student.student_number}:9:1:${session.current_run_number}`} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(1, draft)} onSubmit={(submission) => submit(1, submission)} />
+          : <Week9ForestImpact key={activeModuleKey} seedKey={`${session.id}:${student.id}:${student.student_number}:9:1:${session.current_run_number}`} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(1, draft)} onSubmit={(submission) => submit(1, submission)} />
       : session.selected_week === 9 && session.current_module === 2
-        ? <Week9CriterionFilter key={activeModuleKey} seedKey={`${session.id}:${student.id}:${student.student_number}:9:2:${session.current_run_number}`} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(2, draft)} onSubmit={(submission) => submit(2, submission)} />
+        ? week9Contract?.version === "v2"
+          ? <Week9V2Game key={activeModuleKey} moduleId={2} contract={week9Contract} seedKey={`${session.id}:${student.id}:${student.student_number}:9:2:${session.current_run_number}`} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(2, draft)} onSubmit={(submission) => submit(2, submission)} />
+          : <Week9CriterionFilter key={activeModuleKey} seedKey={`${session.id}:${student.id}:${student.student_number}:9:2:${session.current_run_number}`} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(2, draft)} onSubmit={(submission) => submit(2, submission)} />
       : modules[session.current_module];
 
   return <>{studentNav}<main className={`container student-module-page stack ${compactStudentGame ? "student-game-page" : ""}`}>

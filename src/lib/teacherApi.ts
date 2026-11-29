@@ -56,9 +56,9 @@ export async function patchTeacherSession(sessionId: string, patch: Record<strin
   })).session;
 }
 
-export async function runTeacherModuleAction(sessionId: string, action: "start" | "cancel" | "finish", moduleId?: number, expectedRunNumber?: number) {
+export async function runTeacherModuleAction(sessionId: string, action: "start" | "cancel" | "finish", moduleId?: number, expectedRunNumber?: number, contentVersion?: "v2") {
   return (await teacherRequest<{ session: Session }>(`/api/teacher/sessions/${sessionId}/module`, {
     method: "POST",
-    body: JSON.stringify({ action, moduleId, expectedRunNumber }),
+    body: JSON.stringify({ action, moduleId, expectedRunNumber, contentVersion }),
   })).session;
 }

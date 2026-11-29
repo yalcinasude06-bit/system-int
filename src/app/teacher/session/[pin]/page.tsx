@@ -131,7 +131,13 @@ export default function TeacherSessionPage() {
     if (!session || (session.selected_week !== 1 && !(session.selected_week === 3 && currentModule <= 3) && !(session.selected_week === 4 && currentModule <= 3) && !(session.selected_week === 5 && currentModule <= 3) && !(session.selected_week === 6 && currentModule <= 3) && !(session.selected_week === 7 && currentModule <= 3) && !(session.selected_week === 8 && currentModule <= 2) && !(session.selected_week === 9 && currentModule <= 2))) return;
     setBusy(true); setError(""); setResultsViewOpen(false);
     try {
-      setSession(await runTeacherModuleAction(session.id, "start", currentModule));
+      setSession(await runTeacherModuleAction(
+        session.id,
+        "start",
+        currentModule,
+        undefined,
+        session.selected_week === 9 && currentModule <= 2 ? "v2" : undefined,
+      ));
       setCurrentSubmittedCount(0);
       setSubmissions([]);
       setBriefingModule(currentModule);
