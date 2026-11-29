@@ -8,6 +8,16 @@ export type DraftSaveResult = {
   reason?: "already-submitted" | "module-closed-or-stale" | string;
 };
 
+export function recordWeek9Performance(metric: string, startedAt: number, details: Record<string, string | number | boolean> = {}) {
+  if (typeof window === "undefined" || typeof performance === "undefined") return;
+  const endedAt = performance.now();
+  const durationMs = Math.round((endedAt - startedAt) * 10) / 10;
+  performance.measure(metric, { start: startedAt, end: endedAt });
+  window.dispatchEvent(new CustomEvent("week9:performance", {
+    detail: { metric, durationMs, ...details },
+  }));
+}
+
 const transientDatabaseCodes = new Set([
   "08000", "08003", "08006", "40001", "40P01", "53300", "55P03", "57014",
   "PGRST000", "PGRST001", "PGRST002",
@@ -193,7 +203,10 @@ export async function saveModuleDraft(input: {
 }): Promise<DraftSaveResult> {
   const client = requireSupabase();
   let lastError: unknown;
+  const measureWeek9V2 = input.weekId === 9 && input.payload.contentVersion === "v2";
   for (let attempt = 0; attempt < 3; attempt += 1) {
+    const rpcStartedAt = measureWeek9V2 && typeof performance !== "undefined" ? performance.now() : 0;
+    let rpcOutcome = "success";
     try {
       const { data, error } = await client.rpc("save_module_draft", {
         target_session_id: input.sessionId,
@@ -211,10 +224,18 @@ export async function saveModuleDraft(input: {
       const result = data as DraftSaveResult | null;
       return { saved: Boolean(result?.saved), reason: result?.reason };
     } catch (caught) {
+      rpcOutcome = "error";
       lastError = caught;
-      if (!isTransientDatabaseFailure(caught) || attempt === 2) break;
-      await retryDelay(attempt);
+    } finally {
+      if (measureWeek9V2 && rpcStartedAt > 0) {
+        recordWeek9Performance("week9:save_module_draft_rpc", rpcStartedAt, {
+          attempt: attempt + 1,
+          outcome: rpcOutcome,
+        });
+      }
     }
+    if (!isTransientDatabaseFailure(lastError) || attempt === 2) break;
+    await retryDelay(attempt);
   }
   logDatabaseFailure("save_module_draft", lastError);
   throw readableDatabaseError(lastError, "Taslak ilerleme kaydedilemedi.");
