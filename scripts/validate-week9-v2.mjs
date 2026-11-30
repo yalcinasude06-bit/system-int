@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const [clientContent, migration, game, sessionLib, studentPage, sharedWeek9Migration, runReplayMigration, teacherRoute, teacherPage, teacherApi, hotfixMigration, globalStyles, forestSceneAssets] = await Promise.all([
+const [clientContent, migration, game, sessionLib, studentPage, sharedWeek9Migration, runReplayMigration, teacherRoute, teacherPage, teacherApi, hotfixMigration, globalStyles, forestSceneAssets, countdown, gameplayDemos, moduleCountdown] = await Promise.all([
   readFile(path.join(root, "src/components/modules/Week9_ForestImpact/week9V2Content.json"), "utf8").then(JSON.parse),
   readFile(path.join(root, "supabase/migrations/202611290001_week_nine_v2_contracts.sql"), "utf8"),
   readFile(path.join(root, "src/components/modules/Week9_ForestImpact/Week9V2.tsx"), "utf8"),
@@ -19,6 +19,9 @@ const [clientContent, migration, game, sessionLib, studentPage, sharedWeek9Migra
   readFile(path.join(root, "supabase/migrations/202611290002_week9_v2_runtime_hotfix.sql"), "utf8"),
   readFile(path.join(root, "src/app/globals.css"), "utf8"),
   Promise.all([1, 2, 3, 4, 5].map((stage) => readFile(path.join(root, `public/week9/forest-impact/stage-${stage}.webp`)))),
+  readFile(path.join(root, "src/components/common/ModuleStartCountdown.tsx"), "utf8"),
+  readFile(path.join(root, "src/components/common/ModuleGameplayDemo.tsx"), "utf8"),
+  readFile(path.join(root, "src/lib/moduleCountdown.ts"), "utf8"),
 ]);
 const seedSection = migration.split("insert into public.week9_v2_answer_keys", 2)[1]?.split(";", 1)[0] || "";
 const keyRows = [...seedSection.matchAll(/\((1|2), '([^']+)', (null|'[A-E]'), (null|[1-5]), '([^']+)'\)/g)].map((match) => ({
@@ -347,6 +350,52 @@ test("forest hotspot opens a candidate panel; only its explicit button saves the
   assert.match(globalStyles, /aspect-ratio:16\/9/);
   assert.match(globalStyles, /max-height:calc\(100% - 22px\)/);
   assert.match(globalStyles, /@media\(prefers-reduced-motion:reduce\)\{\.w9-forest-hotspot\{animation:none\}\}/);
+});
+
+test("Week 9 countdown selects v2 guidance only for v2 contracts and preserves v1 intros", () => {
+  assert.match(studentPage, /weekNineVersion=\{week9Contract\?\.version === "v2" \? "v2" : "v1"\}/);
+  assert.match(countdown, /weekNineVersion === "v2" \? weekNineV2ModuleOneBrief : weekNineV1ModuleOneBrief/);
+  assert.match(countdown, /weekNineVersion === "v2" \? weekNineV2ModuleTwoBrief : weekNineV1ModuleTwoBrief/);
+  assert.match(gameplayDemos, /weekNineVersion === "v2"/);
+  assert.match(gameplayDemos, /function WeekNineForestV1Demo\(\)/);
+  assert.match(gameplayDemos, /function WeekNineCriteriaV1Demo\(\)/);
+  assert.match(moduleCountdown, /MODULE_COUNTDOWN_SECONDS\s*=\s*10/);
+});
+
+test("Week 9 v2 intro gives the requested bilingual instructions without revealing answers", () => {
+  for (const text of [
+    "Orman görselindeki numaralara dokun ve açıklamaları oku. Uygun etkiyi “Bu cevabı seç” ile onayla. 5 aşamayı tamamla.",
+    "Tap numbered points in the forest scene and read their descriptions. Confirm the suitable impact with “Choose this answer”. Complete 5 stages.",
+    "Mavi çantaya dokunup aç, içindeki ölçütü oku. Çantayı mavi “Kabul Et” ya da kırmızı “Ele” alanına sürükle. 10 kartı tamamla.",
+    "Tap the blue case to open it and read the criterion. Drag it to the blue “Accept” or red “Reject” area. Complete 10 cards.",
+  ]) assert.ok(countdown.includes(text), `missing exact Week 9 guidance: ${text}`);
+  assert.match(gameplayDemos, /"Nokta açıklaması"/);
+  assert.match(gameplayDemos, /"Point description"/);
+  assert.match(gameplayDemos, /"Örnek ölçüt"/);
+  assert.match(gameplayDemos, /"Sample criterion"/);
+  assert.doesNotMatch(gameplayDemos.slice(gameplayDemos.indexOf("const weekNineDemoCopy"), gameplayDemos.indexOf("function WeekNineForestV1Demo")), /doğru cevap|answer key|correct answer|yanlış cevap/i);
+});
+
+test("Week 9 v2 intro demos are decorative, animated action examples with reduced-motion support", () => {
+  const forestDemo = gameplayDemos.slice(gameplayDemos.indexOf("function WeekNineForestDemo"), gameplayDemos.indexOf("function WeekNineCriteriaDemo"));
+  const criteriaDemo = gameplayDemos.slice(gameplayDemos.indexOf("function WeekNineCriteriaDemo"), gameplayDemos.indexOf("function WeekNineForestV1Demo"));
+  assert.match(forestDemo, /aria-hidden="true"/);
+  assert.match(forestDemo, /\/week9\/forest-impact\/stage-1\.webp/);
+  assert.match(forestDemo, /point-one/);
+  assert.match(forestDemo, /point-two/);
+  assert.match(forestDemo, /point-three/);
+  assert.match(forestDemo, /week-nine-forest-demo-panel/);
+  assert.match(forestDemo, /copy\.choose/);
+  assert.match(forestDemo, /copy\.next/);
+  assert.match(criteriaDemo, /aria-hidden="true"/);
+  assert.match(criteriaDemo, /week-nine-demo-case-lid/);
+  assert.match(criteriaDemo, /copy\.accept/);
+  assert.match(criteriaDemo, /copy\.reject/);
+  assert.match(criteriaDemo, /weekNineDemoLoop/);
+  assert.match(gameplayDemos, /MotionConfig reducedMotion="user"/);
+  for (const className of ["module-demo-week9-forest-v2", "module-demo-week9-criteria-v2", "week-nine-demo-hand"]) assert.ok(globalStyles.includes(className));
+  assert.match(globalStyles, /@media\(max-width:360px\)\{\.week-nine-forest-demo-panel/);
+  assert.match(globalStyles, /@media\(prefers-reduced-motion:reduce\)\{\.week-nine-demo-hand/);
 });
 
 process.stdout.write(`\n${passed} Week 9 v2 validation checks passed.\n`);

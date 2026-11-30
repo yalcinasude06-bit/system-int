@@ -1,6 +1,7 @@
 "use client";
 
 import { MotionConfig, motion } from "framer-motion";
+import Image from "next/image";
 import { Box, Calculator, GitBranch, MousePointer2, Waves } from "lucide-react";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { BossPortrait } from "@/components/modules/Week4_BossApproach/BossPortrait";
@@ -279,11 +280,69 @@ function ModuleFiveDemo() {
   </div>;
 }
 
+const weekNineDemoCopy = {
+  tr: {
+    point: "Nokta açıklaması",
+    choose: "Bu cevabı seç",
+    next: "Sonraki aşama",
+    criterion: "Örnek ölçüt",
+    accept: "KABUL ET",
+    reject: "ELE",
+    caseNumber: "04",
+  },
+  en: {
+    point: "Point description",
+    choose: "Choose this answer",
+    next: "Next stage",
+    criterion: "Sample criterion",
+    accept: "ACCEPT",
+    reject: "REJECT",
+    caseNumber: "04",
+  },
+} as const;
+
+const weekNineDemoLoop = { duration: 6.4, repeat: Infinity, ease: "easeInOut" as const, times: [0, .13, .27, .43, .61, .78, 1] };
+
 function WeekNineForestDemo() {
-  return <div className="module-demo module-demo-week9-forest" aria-hidden="true"><span>🐛</span><i>→</i><b>🌲 Orman sağlığı</b><small>İlk doğrudan etki</small></div>;
+  const { locale } = useI18n();
+  const copy = weekNineDemoCopy[locale];
+  return <div className="module-demo module-demo-week9-forest-v2" aria-hidden="true">
+    <Image className="week-nine-forest-demo-image" src="/week9/forest-impact/stage-1.webp" alt="" fill sizes="(max-width: 620px) 90vw, 460px" priority />
+    <span className="week-nine-forest-demo-shade" />
+    <span className="week-nine-forest-demo-point point-one">1</span>
+    <motion.span className="week-nine-forest-demo-point point-two" animate={{ scale: [1, 1, 1.18, 1, 1, 1, 1] }} transition={weekNineDemoLoop}>2</motion.span>
+    <span className="week-nine-forest-demo-point point-three">3</span>
+    <motion.div className="week-nine-forest-demo-panel" animate={{ opacity: [0, 0, 1, 1, 1, 0, 0], y: [8, 8, 0, 0, 0, 5, 8] }} transition={weekNineDemoLoop}>
+      <span>{copy.point}</span>
+      <b>{copy.choose}</b>
+    </motion.div>
+    <motion.span className="week-nine-demo-hand forest" animate={{ left: ["18%", "48%", "48%", "48%", "74%", "74%", "18%"], top: ["44%", "31%", "31%", "31%", "83%", "83%", "44%"], scale: [1, .82, 1, 1, .82, 1, 1] }} transition={weekNineDemoLoop}>👆</motion.span>
+    <motion.strong className="week-nine-forest-demo-next" animate={{ opacity: [0, 0, 0, 0, 0, 1, 0], scale: [.94, .94, .94, .94, .94, 1, .96] }} transition={weekNineDemoLoop}>{copy.next} →</motion.strong>
+  </div>;
 }
 
 function WeekNineCriteriaDemo() {
+  const { locale } = useI18n();
+  const copy = weekNineDemoCopy[locale];
+  return <div className="module-demo module-demo-week9-criteria-v2" aria-hidden="true">
+    <div className="week-nine-criteria-demo-targets">
+      <motion.span className="accept" animate={{ scale: [1, 1, 1, 1.06, 1.06, 1, 1] }} transition={weekNineDemoLoop}>✓ {copy.accept}</motion.span>
+      <span className="reject">× {copy.reject}</span>
+    </div>
+    <motion.div className="week-nine-demo-case" animate={{ y: [0, 0, 0, -48, -48, 0, 0], x: [0, 0, 0, -48, -48, 0, 0], scale: [1, 1, 1, .92, .92, 1, 1] }} transition={weekNineDemoLoop}>
+      <span className="week-nine-demo-case-interior"><small>{copy.criterion}</small><b>{locale === "tr" ? "Ölçüt metni" : "Criterion text"}</b></span>
+      <span className="week-nine-demo-case-body"><i>{copy.caseNumber}</i><b>🏆</b></span>
+      <motion.span className="week-nine-demo-case-lid" animate={{ rotateX: [0, 0, -112, -112, -112, 0, 0] }} transition={weekNineDemoLoop}><b>{copy.caseNumber}</b></motion.span>
+    </motion.div>
+    <motion.span className="week-nine-demo-hand criteria" animate={{ left: ["58%", "58%", "58%", "42%", "42%", "58%", "58%"], top: ["76%", "76%", "76%", "31%", "31%", "76%", "76%"], scale: [1, .82, 1, .82, 1, 1, 1] }} transition={weekNineDemoLoop}>👆</motion.span>
+  </div>;
+}
+
+function WeekNineForestV1Demo() {
+  return <div className="module-demo module-demo-week9-forest" aria-hidden="true"><span>🐛</span><i>→</i><b>🌲 Orman sağlığı</b><small>İlk doğrudan etki</small></div>;
+}
+
+function WeekNineCriteriaV1Demo() {
   return <div className="module-demo module-demo-week9-criteria" aria-hidden="true"><span>Ağırlıklı bekleme süresi (dk)</span><div><b>✓ KABUL ET</b><b>× ELE</b></div></div>;
 }
 
@@ -665,11 +724,15 @@ const demos: Record<ModuleId, () => ReactNode> = {
   5: ModuleFiveDemo,
 };
 
-export function ModuleGameplayDemo({ moduleId, weekId = 1 }: { moduleId: ModuleId; weekId?: number }) {
-  const Demo = weekId === 9 && moduleId === 1
+export function ModuleGameplayDemo({ moduleId, weekId = 1, weekNineVersion = "v1" }: { moduleId: ModuleId; weekId?: number; weekNineVersion?: "v1" | "v2" }) {
+  const Demo = weekId === 9 && moduleId === 1 && weekNineVersion === "v2"
     ? WeekNineForestDemo
-    : weekId === 9 && moduleId === 2
+    : weekId === 9 && moduleId === 2 && weekNineVersion === "v2"
       ? WeekNineCriteriaDemo
+      : weekId === 9 && moduleId === 1
+        ? WeekNineForestV1Demo
+        : weekId === 9 && moduleId === 2
+          ? WeekNineCriteriaV1Demo
       : weekId === 3 && moduleId === 1
     ? WeekThreeHierarchyDemo
     : weekId === 3 && moduleId === 2

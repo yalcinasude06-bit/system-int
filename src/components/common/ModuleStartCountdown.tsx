@@ -194,26 +194,37 @@ const weekEightModuleTwoBrief: Record<"tr" | "en", ModuleBrief> = {
   en: { icon: "🔎", title: "Module 2: Evidence Market", description: "Spend credits on evidence, then lock the best solution." },
 };
 
-const weekNineModuleOneBrief: Record<"tr" | "en", ModuleBrief> = {
+const weekNineV1ModuleOneBrief: Record<"tr" | "en", ModuleBrief> = {
   tr: { icon: "🌲", title: "Modül 1: Etki Zinciri", description: "Olayın ilk doğrudan etkisini üç sonuç kartından bul." },
   en: { icon: "🌲", title: "Module 1: Impact Chain", description: "Find the event’s first direct effect among three outcome cards." },
 };
 
-const weekNineModuleTwoBrief: Record<"tr" | "en", ModuleBrief> = {
+const weekNineV1ModuleTwoBrief: Record<"tr" | "en", ModuleBrief> = {
   tr: { icon: "🧺", title: "Modül 2: Kriter Eleği", description: "Atanan senaryonun amacına göre ölçüt kartlarını kabul et veya ele." },
   en: { icon: "🧺", title: "Module 2: Criterion Filter", description: "Accept or reject the assigned scenario’s criterion cards against its goal." },
+};
+
+const weekNineV2ModuleOneBrief: Record<"tr" | "en", ModuleBrief> = {
+  tr: { icon: "🌲", title: "Modül 1: Etki Zinciri", description: "Orman görselindeki numaralara dokun ve açıklamaları oku. Uygun etkiyi “Bu cevabı seç” ile onayla. 5 aşamayı tamamla." },
+  en: { icon: "🌲", title: "Module 1: Impact Chain", description: "Tap numbered points in the forest scene and read their descriptions. Confirm the suitable impact with “Choose this answer”. Complete 5 stages." },
+};
+
+const weekNineV2ModuleTwoBrief: Record<"tr" | "en", ModuleBrief> = {
+  tr: { icon: "🧳", title: "Modül 2: Kriter Eleği", description: "Mavi çantaya dokunup aç, içindeki ölçütü oku. Çantayı mavi “Kabul Et” ya da kırmızı “Ele” alanına sürükle. 10 kartı tamamla." },
+  en: { icon: "🧳", title: "Module 2: Criterion Filter", description: "Tap the blue case to open it and read the criterion. Drag it to the blue “Accept” or red “Reject” area. Complete 10 cards." },
 };
 
 type ModuleStartCountdownProps = {
   weekId?: number;
   moduleId: ModuleId;
+  weekNineVersion?: "v1" | "v2";
   startedAt: string;
   onComplete: () => void;
   onCancel?: () => void;
   canceling?: boolean;
 };
 
-export function ModuleStartCountdown({ weekId = 1, moduleId, startedAt, onComplete, onCancel, canceling = false }: ModuleStartCountdownProps) {
+export function ModuleStartCountdown({ weekId = 1, moduleId, weekNineVersion = "v1", startedAt, onComplete, onCancel, canceling = false }: ModuleStartCountdownProps) {
   const { locale } = useI18n();
   const [timeLeft, setTimeLeft] = useState(() => getRemainingCountdown(startedAt));
   const [visible, setVisible] = useState(() => getRemainingCountdown(startedAt) > 0);
@@ -252,9 +263,9 @@ export function ModuleStartCountdown({ weekId = 1, moduleId, startedAt, onComple
       : weekId === 8 && moduleId === 2
         ? weekEightModuleTwoBrief[locale]
       : weekId === 9 && moduleId === 1
-        ? weekNineModuleOneBrief[locale]
+        ? (weekNineVersion === "v2" ? weekNineV2ModuleOneBrief : weekNineV1ModuleOneBrief)[locale]
       : weekId === 9 && moduleId === 2
-        ? weekNineModuleTwoBrief[locale]
+        ? (weekNineVersion === "v2" ? weekNineV2ModuleTwoBrief : weekNineV1ModuleTwoBrief)[locale]
       : moduleBriefs[moduleId];
 
   useEffect(() => {
@@ -287,22 +298,22 @@ export function ModuleStartCountdown({ weekId = 1, moduleId, startedAt, onComple
         exit={{ opacity: 0, scale: .94, y: -12 }}
         transition={{ type: "spring", stiffness: 230, damping: 24 }}
       >
-        <span className="module-start-eyebrow">Nasıl oynanır? · {MODULE_COUNTDOWN_SECONDS} saniye</span>
+        <span className="module-start-eyebrow">{weekId === 9 ? (locale === "tr" ? `Nasıl oynanır? · ${MODULE_COUNTDOWN_SECONDS} saniye` : `How to play · ${MODULE_COUNTDOWN_SECONDS} seconds`) : `Nasıl oynanır? · ${MODULE_COUNTDOWN_SECONDS} saniye`}</span>
         <div className="module-start-heading">
           <motion.span className="module-start-icon" aria-hidden="true" animate={{ rotate: [0, -5, 5, 0], scale: [1, 1.06, 1] }} transition={{ duration: 2.2, repeat: Infinity }}>{current.icon}</motion.span>
           <h1 id="module-start-title">{current.title}</h1>
         </div>
         {current.description && <p className="module-start-description">{current.description}</p>}
-        <ModuleGameplayDemo weekId={weekId} moduleId={moduleId} />
+        <ModuleGameplayDemo weekId={weekId} moduleId={moduleId} weekNineVersion={weekNineVersion} />
         <div
           className="module-start-counter"
           style={{ "--countdown-progress": `${timeLeft * (360 / MODULE_COUNTDOWN_SECONDS)}deg` } as CSSProperties}
           aria-live="assertive"
-          aria-label={`${timeLeft} saniye kaldı`}
+          aria-label={weekId === 9 && locale === "en" ? `${timeLeft} seconds remaining` : `${timeLeft} saniye kaldı`}
         >
           <span key={timeLeft}>{timeLeft}</span>
         </div>
-        <strong className="module-start-status">Hazır olun, başlıyor…</strong>
+        <strong className="module-start-status">{weekId === 9 && locale === "en" ? "Get ready, starting…" : "Hazır olun, başlıyor…"}</strong>
         {onCancel && <button type="button" className="module-start-cancel" disabled={canceling} onClick={onCancel}>
           {canceling ? <LoaderCircle size={18} className="animate-spin" /> : <CircleStop size={18} />}
           Başlatmayı İptal Et
