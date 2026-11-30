@@ -329,12 +329,12 @@ function WeekNineCriteriaDemo() {
       <motion.span className="accept" animate={{ scale: [1, 1, 1, 1.06, 1.06, 1, 1] }} transition={weekNineDemoLoop}>✓ {copy.accept}</motion.span>
       <span className="reject">× {copy.reject}</span>
     </div>
-    <motion.div className="week-nine-demo-case" animate={{ y: [0, 0, 0, -48, -48, 0, 0], x: [0, 0, 0, -48, -48, 0, 0], scale: [1, 1, 1, .92, .92, 1, 1] }} transition={weekNineDemoLoop}>
+    <motion.div className="week-nine-demo-case" animate={{ left: ["calc(50% - 45px)", "calc(50% - 45px)", "calc(50% - 45px)", "calc(25% - 41px)", "calc(25% - 41px)", "calc(50% - 45px)", "calc(50% - 45px)"], y: [0, 0, 0, -58, -58, 0, 0], scale: [1, 1, 1, .92, .92, 1, 1] }} transition={weekNineDemoLoop}>
       <span className="week-nine-demo-case-interior"><small>{copy.criterion}</small><b>{locale === "tr" ? "Ölçüt metni" : "Criterion text"}</b></span>
       <span className="week-nine-demo-case-body"><i>{copy.caseNumber}</i><b>🏆</b></span>
       <motion.span className="week-nine-demo-case-lid" animate={{ rotateX: [0, 0, -112, -112, -112, 0, 0] }} transition={weekNineDemoLoop}><b>{copy.caseNumber}</b></motion.span>
     </motion.div>
-    <motion.span className="week-nine-demo-hand criteria" animate={{ left: ["58%", "58%", "58%", "42%", "42%", "58%", "58%"], top: ["76%", "76%", "76%", "31%", "31%", "76%", "76%"], scale: [1, .82, 1, .82, 1, 1, 1] }} transition={weekNineDemoLoop}>👆</motion.span>
+    <motion.span className="week-nine-demo-hand criteria" animate={{ left: ["58%", "58%", "58%", "26%", "26%", "58%", "58%"], top: ["76%", "76%", "76%", "16%", "16%", "76%", "76%"], scale: [1, .82, 1, .82, 1, 1, 1] }} transition={weekNineDemoLoop}>👆</motion.span>
   </div>;
 }
 
