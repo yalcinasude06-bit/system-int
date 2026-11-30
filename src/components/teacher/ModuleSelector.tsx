@@ -1,6 +1,7 @@
 import { BarChart3, Boxes, CheckCircle2, Factory, FileSearch, Gauge, Gavel, History, Layers3, ListChecks, Network, Play, RefreshCw, RotateCcw, ScanSearch, Shapes, Square, Target, Trees, Funnel, UsersRound, Workflow, Wrench } from "lucide-react";
 import type { ComponentType } from "react";
 import type { ModuleId } from "@/types";
+import { useI18n } from "@/lib/i18n/I18nContext";
 
 const weeks = Array.from({ length: 14 }, (_, index) => index + 1);
 
@@ -54,8 +55,8 @@ const weekEightModules: typeof weekOneModules = [
 ];
 
 const weekNineModules: typeof weekOneModules = [
-  { id: 1, title: "Etki Zinciri", subtitle: "5 halka · 25 olay · 20 puan/doğru", description: "Olaydan doğrudan etkilenen ilk sonucu hedefe sürükle veya seç.", Icon: Trees },
-  { id: 2, title: "Kriter Eleği", subtitle: "10 kart · 5 havuz · 10 puan/doğru", description: "Atanan tek senaryo havuzundaki ölçütleri sağa kabul, sola ele.", Icon: Funnel },
+  { id: 1, title: "Etki Zinciri", subtitle: "5 halka · 25 olay · 20 puan/doğru", description: "Orman sahnesindeki numaralara dokun, açıklamayı oku ve “Bu cevabı seç” ile yanıtla. Beş aşamayı tamamla.", Icon: Trees },
+  { id: 2, title: "Kriter Eleği", subtitle: "10 kart · 5 havuz · 10 puan/doğru", description: "Numaralı mavi çantayı aç, ölçütü oku ve çantayı mavi Kabul Et ya da kırmızı Ele alanına sürükle. On kartı tamamla.", Icon: Funnel },
 ];
 
 export function WeekSelector({ activeWeek, onChange, disabled }: { activeWeek: number; onChange: (week: number) => void; disabled?: boolean }) {
@@ -94,6 +95,7 @@ type ModuleSelectorProps = {
 };
 
 export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModuleStarted, currentModuleTurn, moduleTurnCounters, submittedCount, totalStudents, disabled, onStart, onFinish, onViewResults }: ModuleSelectorProps) {
+  const { locale } = useI18n();
   if (activeWeek !== 1 && activeWeek !== 3 && activeWeek !== 4 && activeWeek !== 5 && activeWeek !== 6 && activeWeek !== 7 && activeWeek !== 8 && activeWeek !== 9) {
     return (
       <div className="coming-soon-card" role="status">
@@ -107,7 +109,13 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
 
   return (
     <div className="dashboard-module-list" role="list" aria-label={`Hafta ${activeWeek} modülleri`}>
-      {modules.map(({ id, title, Icon }) => {
+      {modules.map(({ id, title, description, Icon }) => {
+        const displayTitle = activeWeek === 9 && locale === "en" ? (id === 1 ? "Impact Chain" : "Criterion Filter") : title;
+        const week9Description = activeWeek === 9 && locale === "en"
+          ? id === 1
+            ? "Tap a numbered point in the forest scene, read its description, and answer with “Choose this answer”. Complete five stages."
+            : "Open a numbered blue case, read the criterion, then drag it to the blue Accept or red Reject area. Complete ten cards."
+          : description;
         const isActive = activeModule === id;
         const isLive = isActive && isModuleStarted;
         const isFinished = isActive && !isModuleStarted && moduleStage >= 3;
@@ -115,10 +123,11 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
         const hasPlayed = moduleTurn > 0;
         const everyoneCompleted = isLive && totalStudents > 0 && submittedCount >= totalStudents;
         return (
-          <article className={`dashboard-module-row ${isActive ? "active" : ""} ${isLive ? "live" : ""}`} key={id} role="listitem">
+          <article className={`dashboard-module-row ${activeWeek === 9 ? "week9-module-row" : ""} ${isActive ? "active" : ""} ${isLive ? "live" : ""}`} key={id} role="listitem">
             <span className="dashboard-module-number">{String(id).padStart(2, "0")}</span>
             <span className="dashboard-module-icon"><Icon size={25} /></span>
-            <h2>{title}</h2>
+            <h2>{displayTitle}</h2>
+            {activeWeek === 9 && <p className="week9-module-description">{week9Description}</p>}
             {isLive && <span className={`module-progress-badge ${everyoneCompleted ? "complete" : ""}`} aria-live="polite">
               {everyoneCompleted ? <><CheckCircle2 size={17} /> {currentModuleTurn}. Oynanış: Herkes Tamamladı!</> : <><UsersRound size={17} /> {currentModuleTurn}. Oynanış: {submittedCount} / {totalStudents}</>}
             </span>}

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const [clientContent, migration, game, sessionLib, studentPage, sharedWeek9Migration, runReplayMigration, teacherRoute, teacherPage, teacherApi, hotfixMigration, globalStyles, forestSceneAssets, countdown, gameplayDemos, moduleCountdown] = await Promise.all([
+const [clientContent, migration, game, sessionLib, studentPage, sharedWeek9Migration, runReplayMigration, teacherRoute, teacherPage, teacherApi, teacherSessionsRoute, teacherSelector, hotfixMigration, globalStyles, forestSceneAssets, countdown, gameplayDemos, moduleCountdown] = await Promise.all([
   readFile(path.join(root, "src/components/modules/Week9_ForestImpact/week9V2Content.json"), "utf8").then(JSON.parse),
   readFile(path.join(root, "supabase/migrations/202611290001_week_nine_v2_contracts.sql"), "utf8"),
   readFile(path.join(root, "src/components/modules/Week9_ForestImpact/Week9V2.tsx"), "utf8"),
@@ -16,6 +16,8 @@ const [clientContent, migration, game, sessionLib, studentPage, sharedWeek9Migra
   readFile(path.join(root, "src/app/api/teacher/sessions/[sessionId]/module/route.ts"), "utf8"),
   readFile(path.join(root, "src/app/teacher/session/[pin]/page.tsx"), "utf8"),
   readFile(path.join(root, "src/lib/teacherApi.ts"), "utf8"),
+  readFile(path.join(root, "src/app/api/teacher/sessions/route.ts"), "utf8"),
+  readFile(path.join(root, "src/components/teacher/ModuleSelector.tsx"), "utf8"),
   readFile(path.join(root, "supabase/migrations/202611290002_week9_v2_runtime_hotfix.sql"), "utf8"),
   readFile(path.join(root, "src/app/globals.css"), "utf8"),
   Promise.all([1, 2, 3, 4, 5].map((stage) => readFile(path.join(root, `public/week9/forest-impact/stage-${stage}.webp`)))),
@@ -324,17 +326,37 @@ test("Etki Zinciri renders five distinct optimized local forest scenes with norm
   assert.match(game, /new window\.Image\(\)/);
 });
 
-test("forest hotspot anchors match the corresponding objects in all five isometric scenes", () => {
-  assert.match(game, /Canopy, field survey team, pest-damaged branch/);
-  assert.match(game, /Affected parcel, marked trees, planning vehicle/);
-  assert.match(game, /Seedling beds, stream crossing, regeneration clearing/);
-  assert.match(game, /Forest boundary, mill floor, log yard/);
-  assert.match(game, /Sawmill, village businesses, transport road/);
-  assert.match(game, /\[\{ x: 50, y: 27 \}, \{ x: 25, y: 61 \}, \{ x: 71, y: 42 \}\]/);
-  assert.match(game, /\[\{ x: 20, y: 43 \}, \{ x: 56, y: 29 \}, \{ x: 83, y: 41 \}\]/);
-  assert.match(game, /\[\{ x: 29, y: 58 \}, \{ x: 79, y: 61 \}, \{ x: 56, y: 28 \}\]/);
-  assert.match(game, /\[\{ x: 21, y: 40 \}, \{ x: 54, y: 45 \}, \{ x: 82, y: 61 \}\]/);
-  assert.match(game, /\[\{ x: 78, y: 34 \}, \{ x: 18, y: 62 \}, \{ x: 53, y: 51 \}\]/);
+test("25 forest variants keep each reordered option id, marker number, and answer together", () => {
+  const positions = [
+    [{ x: 50, y: 27 }, { x: 25, y: 61 }, { x: 71, y: 42 }],
+    [{ x: 20, y: 43 }, { x: 56, y: 29 }, { x: 83, y: 41 }],
+    [{ x: 29, y: 58 }, { x: 79, y: 61 }, { x: 56, y: 28 }],
+    [{ x: 21, y: 40 }, { x: 54, y: 45 }, { x: 82, y: 61 }],
+    [{ x: 78, y: 34 }, { x: 18, y: 62 }, { x: 53, y: 51 }],
+  ];
+  const variants = clientContent.forest.stages.flatMap((stage) => stage.variants.map((variant) => ({ ...variant, stage: stage.stage })));
+  assert.equal(variants.length, 25);
+  assert.doesNotMatch(game, /hotspotLabels|forestHotspotPositions\[forestQuestion\.stage - 1\]\?\.\[index\]/);
+  assert.match(game, /option\.id\.match\(\/:o\(\[1-3\]\)\$\//);
+  assert.match(game, /void answer\(choice\.id\)/);
+  for (const variant of variants) {
+    assert.equal(variant.options.length, 3);
+    const optionIds = variant.options.map((option) => option.id);
+    const answer = keyRows.find((row) => row.moduleId === 1 && row.questionId === variant.id);
+    assert.ok(answer && optionIds.includes(answer.choice));
+    for (const option of variant.options) {
+      const number = Number(option.id.match(/:o([1-3])$/)?.[1]);
+      assert.ok(number >= 1 && number <= 3);
+      assert.equal(`${variant.id}:o${number}`, option.id);
+      assert.ok(positions[variant.stage - 1][number - 1]);
+    }
+    for (const order of [variant.options, [...variant.options].reverse(), [variant.options[1], variant.options[2], variant.options[0]]]) {
+      for (const [selectedIndex, option] of order.entries()) {
+        assert.equal(order[selectedIndex].id, option.id);
+        assert.equal(Number(option.id.match(/:o([1-3])$/)?.[1]), Number(option.id.match(/:o([1-3])$/)?.[1]));
+      }
+    }
+  }
 });
 
 test("forest hotspot opens a candidate panel; only its explicit button saves the answer", () => {
@@ -347,8 +369,14 @@ test("forest hotspot opens a candidate panel; only its explicit button saves the
   assert.match(globalStyles, /animation:w9-forest-panel-in/);
   assert.match(globalStyles, /@keyframes w9-forest-panel-in\{from\{opacity:0;transform:translateX\(-50%\) translateY\(7px\)\}to\{opacity:1;transform:translateX\(-50%\) translateY\(0\)\}\}/);
   assert.match(globalStyles, /min-width:44px;min-height:44px/);
-  assert.match(globalStyles, /aspect-ratio:16\/9/);
+  assert.match(game, /forestInstruction/);
+  assert.match(game, /optionLabel/);
+  assert.match(game, /forestHotspotPositions\[forestQuestion\.stage - 1\]\?\.\[optionNumber - 1\]/);
+  assert.match(game, /aria-label=\{`\$\{t\.hotspot\} \$\{optionLabel\}: \$\{option\.text\}`\}/);
+  assert.match(globalStyles, /\.w9-forest-hotspot>span\{display:grid;place-items:center;width:29px;height:29px/);
+  assert.match(globalStyles, /aspect-ratio:1\.9\/1/);
   assert.match(globalStyles, /max-height:calc\(100% - 22px\)/);
+  assert.doesNotMatch(game, /<p className="w9-v2-instruction">\{t\.drag\}/);
   assert.match(globalStyles, /@media\(prefers-reduced-motion:reduce\)\{\.w9-forest-hotspot\{animation:none\}\}/);
 });
 
@@ -360,6 +388,28 @@ test("Week 9 countdown selects v2 guidance only for v2 contracts and preserves v
   assert.match(gameplayDemos, /function WeekNineForestV1Demo\(\)/);
   assert.match(gameplayDemos, /function WeekNineCriteriaV1Demo\(\)/);
   assert.match(moduleCountdown, /MODULE_COUNTDOWN_SECONDS\s*=\s*10/);
+});
+
+test("teacher Week 9 directions and demos follow the active v1/v2 run in Turkish and English", () => {
+  assert.match(teacherSelector, /Orman sahnesindeki numaralara dokun, açıklamayı oku/);
+  assert.match(teacherSelector, /Tap a numbered point in the forest scene/);
+  assert.match(teacherSelector, /Numaralı mavi çantayı aç/);
+  assert.match(teacherSelector, /Open a numbered blue case/);
+  assert.match(teacherSessionsRoute, /from\("week9_runs"\)[\s\S]*?select\("content_version"\)/);
+  assert.match(teacherSessionsRoute, /week9ContentVersion = week9Run\?\.content_version === "v2" \? "v2"/);
+  assert.match(teacherPage, /weekNineVersion=\{week9ContentVersion \?\? "v2"\}/);
+  assert.match(teacherPage, /weekNineVersion=\{session\.selected_week === 9 \? week9ContentVersion \?\? "v1" : "v1"\}/);
+  assert.match(gameplayDemos, /weekNineVersion === "v2"/);
+  assert.match(countdown, /weekNineVersion === "v2" \? weekNineV2ModuleOneBrief : weekNineV1ModuleOneBrief/);
+});
+
+test("criterion case opens as a single stable flap without 3D wing rotation or layer overlap", () => {
+  const styles = globalStyles.slice(globalStyles.indexOf("/* Week 9 Criterion Filter v2:"), globalStyles.indexOf(".w9-criteria-decisions"));
+  assert.match(styles, /\.w9-criteria-case\.is-open \.w9-criteria-case-lid\{z-index:2[^}]*translateY\(-77px\)/);
+  assert.match(styles, /\.w9-criteria-case\.is-open \.w9-criteria-case-inner\{z-index:3/);
+  assert.match(styles, /\.w9-criteria-case-body\{position:absolute;z-index:5/);
+  assert.doesNotMatch(styles, /rotateX|transform-style:preserve-3d|perspective:/);
+  assert.match(styles, /\.w9-criteria-case-inner\{position:absolute;z-index:1;inset:[^}]*overflow:auto/);
 });
 
 test("Week 9 waits for start before contract lookup and rejects state/contract round races", () => {

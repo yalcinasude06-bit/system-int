@@ -10,6 +10,7 @@ export type TeacherSessionSummary = Pick<
 
 export type TeacherSessionDetails = {
   session: Session;
+  week9ContentVersion: "v1" | "v2" | null;
   students: Student[];
   profiles: StudentProfile[];
   submissions: Submission[];

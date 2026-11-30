@@ -31,7 +31,8 @@ const copy = {
     criteriaSlot: "Boş yer", criteriaDropAccept: "Kabul et alanına bırak", criteriaDropReject: "Ele alanına bırak",
     selectThis: "Bu cevabı seç", closePanel: "Açıklama panelini kapat", hotspot: "Etki noktası",
     sceneAlts: ["Orman sağlık taraması: ağaç örtüsü, saha ekoloğu ve zararlı izi", "Kesim planı: parseller, işaretli ağaçlar ve saha aracı", "Orman yenileme alanı: fidan sıraları, dere ve dikim ekibi", "Orman kenarındaki kereste tesisi ve tomruk alanı", "Dağ vadisindeki yerleşim, kereste tesisi ve taşıma yolu"],
-    hotspotLabels: [["Ağaç örtüsü", "Saha gözlemi", "Zararlı izi"], ["Etkilenen parsel", "İşaretli ağaçlar", "Planlama aracı"], ["Fidan sıraları", "Dere ve toprak", "Orman açıklığı"], ["Orman sınırı", "Kereste tesisi", "Tomruk alanı"], ["Kereste atölyesi", "Yerleşim", "Taşıma yolu"]],
+    optionLabel: "Etki seçeneği",
+    forestInstruction: "Sahnedeki 1, 2 veya 3 numaraya dokun. Açıklamayı oku ve seçimini onayla.",
     module: "HAFTA 9 · MODÜL", points: "puan / doğru yanıt", nextStage: "Sonraki halka →", nextCard: "Sonraki kart →",
   },
   en: {
@@ -50,7 +51,8 @@ const copy = {
     criteriaSlot: "Empty slot", criteriaDropAccept: "Drop in Accept area", criteriaDropReject: "Drop in Reject area",
     selectThis: "Choose this answer", closePanel: "Close description panel", hotspot: "Impact point",
     sceneAlts: ["Forest health survey with canopy, field ecologist and pest damage", "Harvest plan with forest plots, marked trees and field vehicle", "Forest regeneration clearing with seedlings, stream and planting crew", "Timber mill at the forest edge with a log yard", "Valley settlement, timber mill and transport road"],
-    hotspotLabels: [["Canopy", "Field survey", "Pest damage"], ["Affected plot", "Marked trees", "Planning vehicle"], ["Seedling beds", "Stream and soil", "Forest clearing"], ["Forest edge", "Timber mill", "Log yard"], ["Sawmill", "Village", "Transport road"]],
+    optionLabel: "Impact option",
+    forestInstruction: "Tap point 1, 2, or 3 in the scene. Read its description and confirm your choice.",
     module: "WEEK 9 · MODULE", points: "points per correct answer", nextStage: "Next stage →", nextCard: "Next card →",
   },
 } as const;
@@ -113,7 +115,7 @@ export function Week9V2Game({ moduleId, seedKey, contract, onSubmit, onDraft, ex
   const criteriaDragOffset = criteriaDragState?.questionId === activeQuestionId ? criteriaDragState : null;
   const selectedHotspot = selectedHotspotState?.questionId === activeQuestionId ? selectedHotspotState.index : null;
   const forestHotspotPositions = [
-    // Canopy, field survey team, pest-damaged branch.
+    // Neutral option markers: scene details provide shared context, not choice labels.
     [{ x: 50, y: 27 }, { x: 25, y: 61 }, { x: 71, y: 42 }],
     // Affected parcel, marked trees, planning vehicle.
     [{ x: 20, y: 43 }, { x: 56, y: 29 }, { x: 83, y: 41 }],
@@ -490,15 +492,16 @@ export function Week9V2Game({ moduleId, seedKey, contract, onSubmit, onDraft, ex
             }}
           />
           {(forestQuestion.options || []).map((option, index) => {
-            const position = forestHotspotPositions[forestQuestion.stage - 1]?.[index];
+            const optionNumber = Number(option.id.match(/:o([1-3])$/)?.[1]);
+            const position = forestHotspotPositions[forestQuestion.stage - 1]?.[optionNumber - 1];
             if (!position) return null;
-            const label = t.hotspotLabels[forestQuestion.stage - 1]?.[index] || `${t.hotspot} ${index + 1}`;
+            const optionLabel = `${t.optionLabel} ${optionNumber}`;
             return <button
               key={option.id}
               type="button"
               className={`w9-forest-hotspot ${selectedHotspot === index ? "is-selected" : ""}`}
               style={{ left: `${position.x}%`, top: `${position.y}%` }}
-              aria-label={`${t.hotspot} ${index + 1}: ${label}`}
+              aria-label={`${t.hotspot} ${optionLabel}: ${option.text}`}
               aria-pressed={selectedHotspot === index}
               disabled={busy || Boolean(retryMode) || answerSaved || transitioning || forceSubmit || answersComplete}
               onPointerDown={() => { hotspotPointerStart.current = window.performance.now(); }}
@@ -507,17 +510,17 @@ export function Week9V2Game({ moduleId, seedKey, contract, onSubmit, onDraft, ex
                 hotspotPointerStart.current = null;
                 selectForestHotspot(index, startedAt);
               }}
-            ><span>{index + 1}</span><small>{label}</small></button>;
+            ><span>{optionNumber}</span></button>;
           })}
-          {selectedHotspot !== null && forestQuestion.options?.[selectedHotspot] && <aside className="w9-forest-choice-panel" aria-label={t.hotspotLabels[forestQuestion.stage - 1]?.[selectedHotspot]}>
+          {selectedHotspot !== null && forestQuestion.options?.[selectedHotspot] && <aside className="w9-forest-choice-panel" aria-label={`${t.optionLabel} ${forestQuestion.options[selectedHotspot].id}`}>
             <button type="button" className="w9-forest-panel-close" aria-label={t.closePanel} onClick={() => setSelectedHotspotState(null)}>×</button>
-            <span>{t.hotspotLabels[forestQuestion.stage - 1]?.[selectedHotspot] || `${t.hotspot} ${selectedHotspot + 1}`}</span>
+            <span>{t.optionLabel} {forestQuestion.options[selectedHotspot].id.match(/:o([1-3])$/)?.[1]}</span>
             <p>{forestQuestion.options[selectedHotspot].text}</p>
             <button type="button" className="w9-forest-confirm" disabled={busy || Boolean(retryMode)} onClick={confirmForestHotspot}>{t.selectThis}</button>
           </aside>}
         </div>
       </div>
-      <p className="w9-v2-instruction">{t.drag}</p>
+      <p className="w9-v2-instruction">{t.forestInstruction}</p>
       {answerSaved && <aside className={`w9-v2-reason ${feedbackClass}`} role="status" aria-live="polite"><b>{t.saved}</b></aside>}
     </> : criterionQuestion ? <>
       <section className="w9-v2-goal"><span>{t.objective} · {contract.poolId} · {contract.poolId ? (lang === "en" ? content.criteria.pools[contract.poolId as keyof typeof content.criteria.pools]?.nameEn : content.criteria.pools[contract.poolId as keyof typeof content.criteria.pools]?.name) : ""}</span><p>{criterionQuestion.goal}</p></section>

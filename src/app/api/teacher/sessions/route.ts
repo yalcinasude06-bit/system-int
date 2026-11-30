@@ -55,6 +55,19 @@ export async function GET(request: NextRequest) {
     if (studentsError) throw studentsError;
     if (submissionCount.error) throw submissionCount.error;
 
+    let week9ContentVersion: "v1" | "v2" | null = null;
+    if (found.session.selected_week === 9 && found.session.current_module <= 2 && found.session.current_run_number > 0) {
+      const { data: week9Run, error: week9RunError } = await client
+        .from("week9_runs")
+        .select("content_version")
+        .eq("session_id", found.session.id)
+        .eq("module_id", found.session.current_module)
+        .eq("run_number", found.session.current_run_number)
+        .maybeSingle();
+      if (week9RunError) throw week9RunError;
+      week9ContentVersion = week9Run?.content_version === "v2" ? "v2" : week9Run?.content_version === "v1" ? "v1" : null;
+    }
+
     let profiles: unknown[] = [];
     let submissions: unknown[] = [];
     if (includeDetails) {
@@ -79,6 +92,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       session: found.session,
+      week9ContentVersion,
       students: students || [],
       profiles,
       submissions,
