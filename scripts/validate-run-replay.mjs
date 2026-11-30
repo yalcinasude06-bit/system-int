@@ -7,7 +7,9 @@ import {
   moduleStartChannelTopic,
   parseModuleStartedPayload,
   shouldRefreshForModuleStart,
+  isStaleWeek9SessionRead,
 } from "../src/lib/moduleStartRealtime.ts";
+import { shouldLoadWeek9StudentContract, week9ContractMatchesSession } from "../src/lib/week9StudentContract.ts";
 
 const migration = await readFile(new URL("../supabase/migrations/202610130018_session_run_replays.sql", import.meta.url), "utf8");
 const studentPage = await readFile(new URL("../src/app/student/play/[pin]/page.tsx", import.meta.url), "utf8");
@@ -94,6 +96,19 @@ assert.equal(shouldRefreshForModuleStart(broadcastPayload, { current_run_number:
 assert.equal(shouldRefreshForModuleStart(broadcastPayload, { current_run_number: 9, is_module_started: false, module_started_at: null }, ""), false, "An old run event must be ignored");
 assert.equal(shouldRefreshForModuleStart(broadcastPayload, { current_run_number: 8, is_module_started: true, module_started_at: startedAt }, ""), false, "An already-synchronized event must not refetch status");
 assert.equal(shouldRefreshForModuleStart(broadcastPayload, { current_run_number: 7, is_module_started: false, module_started_at: null }, moduleStartedEventKey(broadcastPayload)), false, "A repeated Broadcast event must be idempotent");
+
+const waitingWeek9 = { selected_week: 9, current_module: 1, current_run_number: 4, is_module_started: false };
+const startedWeek9 = { ...waitingWeek9, is_module_started: true };
+assert.equal(shouldLoadWeek9StudentContract(waitingWeek9), false, "An unstarted Week 9 module must not request a run contract, even if an old run number remains");
+assert.equal(shouldLoadWeek9StudentContract({ ...startedWeek9, current_module: 2 }), true, "A started Week 9 module 2 must request its contract");
+assert.equal(shouldLoadWeek9StudentContract({ ...startedWeek9, selected_week: 8 }), false, "Weeks 1–8 must never request a Week 9 contract");
+assert.equal(week9ContractMatchesSession({ version: "v2", moduleId: 1, runNumber: 4 }, startedWeek9), true, "A matching v1/v2 contract must be accepted for the started run");
+assert.equal(week9ContractMatchesSession({ version: "v2", moduleId: 1, runNumber: 3 }, startedWeek9), false, "A contract from an older run must not be paired with current state");
+assert.equal(week9ContractMatchesSession({ version: "v2", moduleId: 2, runNumber: 4 }, startedWeek9), false, "A contract from another module must not be paired with current state");
+assert.equal(week9ContractMatchesSession({ version: "unknown", moduleId: 1, runNumber: 4 }, startedWeek9), false, "Unknown versions must not silently fall back to v1");
+assert.equal(isStaleWeek9SessionRead(4, 5, 9, 9), true, "An older Week 9 read must not overwrite newer Week 9 state");
+assert.equal(isStaleWeek9SessionRead(4, 5, 8, 9), true, "An older Week 8 read must not overwrite a transition into Week 9");
+assert.equal(isStaleWeek9SessionRead(4, 5, 8, 8), false, "Week 1–8 reads retain their existing sync behavior");
 
 assert.equal(60 + 85 + 90, 235, "Scores from repeated rounds must add rather than select a best score");
 

@@ -362,6 +362,25 @@ test("Week 9 countdown selects v2 guidance only for v2 contracts and preserves v
   assert.match(moduleCountdown, /MODULE_COUNTDOWN_SECONDS\s*=\s*10/);
 });
 
+test("Week 9 waits for start before contract lookup and rejects state/contract round races", () => {
+  assert.match(sessionLib, /shouldLoadWeek9StudentContract\(state\.session\)/);
+  assert.match(sessionLib, /week9ContractMatchesSession\(parsedContract, state\.session\)/);
+  assert.match(sessionLib, /await retryDelay\(attempt\);\s*continue;/);
+  assert.match(migration, /create trigger week9_register_new_run_v2[\s\S]*after update of current_run_number on public\.sessions/);
+  assert.match(migration, /started := public\.start_session_module\(target_session_id, target_module_id\)/);
+  assert.match(migration, /run_number = started\.current_run_number and content_version = 'v1'/);
+  assert.match(teacherRoute, /requestV2 \? "start_week9_v2_module" : "start_session_module"/);
+  assert.match(teacherPage, /patch\(\{ selected_week: selectedWeek, current_module: 1, module_stage: 1/);
+  assert.doesNotMatch(migration.slice(migration.indexOf("create trigger week9_register_new_run_v2"), migration.indexOf("-- Any run that was already current")), /after update of selected_week/);
+});
+
+test("Week 9 student refreshes discard stale reads and force a current full load after round changes", () => {
+  assert.match(studentPage, /const studentStateReadRevision = useRef\(0\)/);
+  assert.match(studentPage, /isStaleWeek9SessionRead\(requestRevision, studentStateReadRevision\.current/);
+  assert.match(studentPage, /load\(status\.session\.selected_week === 9 \|\| previous\?\.selected_week === 9\)/);
+  assert.match(studentPage, /if \(fullLoadInFlight\.current && !forceRefresh\)/);
+});
+
 test("Week 9 v2 intro gives the requested bilingual instructions without revealing answers", () => {
   for (const text of [
     "Orman görselindeki numaralara dokun ve açıklamaları oku. Uygun etkiyi “Bu cevabı seç” ile onayla. 5 aşamayı tamamla.",

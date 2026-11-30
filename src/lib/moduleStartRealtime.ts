@@ -12,6 +12,15 @@ export type ModuleStartSessionSnapshot = {
   module_started_at: string | null;
 };
 
+export function isStaleWeek9SessionRead(
+  requestRevision: number,
+  latestRevision: number,
+  responseWeek: number,
+  currentWeek: number | null,
+) {
+  return requestRevision !== latestRevision && (responseWeek === 9 || currentWeek === 9);
+}
+
 export function moduleStartChannelTopic(sessionId: string) {
   return `session-module-start:${sessionId}`;
 }

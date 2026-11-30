@@ -1,5 +1,6 @@
 import type { ModuleDraft, ModuleId, Session, Student, StudentProfile, Submission } from "@/types";
 import { requireSupabase } from "./supabase";
+import { shouldLoadWeek9StudentContract, week9ContractMatchesSession } from "./week9StudentContract";
 
 type DatabaseFailure = { code?: string; message?: string };
 
@@ -127,14 +128,21 @@ export async function getStudentGameState(pin: string, studentId: string): Promi
       if (error) throw error;
       if (!data) throw new Error("Oyun durumu yüklenemedi.");
       const state = data as StudentGameState;
-      if (state.session.selected_week === 9 && (state.session.current_module === 1 || state.session.current_module === 2)
-        && state.session.current_run_number > 0) {
+      if (shouldLoadWeek9StudentContract(state.session)) {
         const { data: contract, error: contractError } = await client.rpc("get_week9_student_contract", {
           target_pin: pin,
           target_student_id: studentId,
         });
         if (contractError) throw contractError;
-        state.week9_contract = contract as Week9StudentContract;
+        const parsedContract = contract as Week9StudentContract;
+        if (!week9ContractMatchesSession(parsedContract, state.session)) {
+          if (attempt < 3) {
+            await retryDelay(attempt);
+            continue;
+          }
+          throw new Error("Oturum durumu yüklenemedi.");
+        }
+        state.week9_contract = parsedContract;
       }
       return state;
     } catch (caught) {

@@ -33,7 +33,7 @@ import { Week8EvidenceMarket } from "@/components/modules/Week8_EvidenceMarket";
 import { Week9CriterionFilter, Week9ForestImpact } from "@/components/modules/Week9_ForestImpact";
 import { Week9V2Game } from "@/components/modules/Week9_ForestImpact/Week9V2";
 import { getRemainingCountdown } from "@/lib/moduleCountdown";
-import { MODULE_STARTED_EVENT, moduleStartedEventKey, moduleStartChannelTopic, parseModuleStartedPayload, shouldRefreshForModuleStart } from "@/lib/moduleStartRealtime";
+import { isStaleWeek9SessionRead, MODULE_STARTED_EVENT, moduleStartedEventKey, moduleStartChannelTopic, parseModuleStartedPayload, shouldRefreshForModuleStart } from "@/lib/moduleStartRealtime";
 import { getStudentGameState, getStudentSessionStatus, saveModuleDraft, saveSubmission, submitModuleFeedback } from "@/lib/session";
 import { requireSupabase } from "@/lib/supabase";
 import type { ModuleDraft, ModuleId, ModuleSubmission, Session, Student, StudentProfile, Submission } from "@/types";
@@ -65,6 +65,7 @@ export default function StudentPlayPage() {
   const sessionSnapshot = useRef<Session | null>(null);
   const fullLoadInFlight = useRef<Promise<void> | null>(null);
   const statusLoadInFlight = useRef<Promise<void> | null>(null);
+  const studentStateReadRevision = useRef(0);
   const lastModuleStartEventKey = useRef("");
 
   useEffect(() => {
@@ -72,13 +73,15 @@ export default function StudentPlayPage() {
     draftRevision.current = Date.now() * 1000;
   }, []);
 
-  const load = useCallback(() => {
-    if (fullLoadInFlight.current) return fullLoadInFlight.current;
+  const load = useCallback((forceRefresh = false) => {
+    if (fullLoadInFlight.current && !forceRefresh) return fullLoadInFlight.current;
     const task = (async () => {
       try {
         const studentId = localStorage.getItem(`system-lab:${pin}:student`);
         if (!studentId) { router.replace(`/student?pin=${pin}`); return; }
+        const requestRevision = ++studentStateReadRevision.current;
         const gameState = await getStudentGameState(pin, studentId);
+        if (isStaleWeek9SessionRead(requestRevision, studentStateReadRevision.current, gameState.session.selected_week, sessionSnapshot.current?.selected_week ?? null)) return;
         const previous = sessionSnapshot.current;
         if (previous && (previous.selected_week !== gameState.session.selected_week || previous.current_module !== gameState.session.current_module || previous.current_run_number !== gameState.session.current_run_number)) {
           setReadyModuleKey("");
@@ -124,7 +127,9 @@ export default function StudentPlayPage() {
       const studentId = localStorage.getItem(`system-lab:${pin}:student`);
       if (!studentId) { router.replace(`/student?pin=${pin}`); return; }
       try {
+        const requestRevision = ++studentStateReadRevision.current;
         const status = await getStudentSessionStatus(pin, studentId);
+        if (isStaleWeek9SessionRead(requestRevision, studentStateReadRevision.current, status.session.selected_week, sessionSnapshot.current?.selected_week ?? null)) return;
         const previous = sessionSnapshot.current;
         const roundChanged = !previous
           || previous.selected_week !== status.session.selected_week
@@ -146,7 +151,7 @@ export default function StudentPlayPage() {
         sessionSnapshot.current = status.session;
         setSession(status.session);
         setStudent((current) => current ? { ...current, ...status.student } : current);
-        if (roundChanged) await load();
+        if (roundChanged) await load(status.session.selected_week === 9 || previous?.selected_week === 9);
       } catch (caught) {
         setError(caught instanceof Error ? caught.message : "Oturum durumu yüklenemedi.");
       }
