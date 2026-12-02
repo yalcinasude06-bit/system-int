@@ -721,9 +721,13 @@ function WeekElevenInvestmentDemo() {
   const cycle = { duration: 10, repeat: Infinity, ease: "easeInOut" as const, times: [0, .15, .28, .46, .64, .8, .92, 1] };
   return <div className="module-demo week-eleven-investment-demo" aria-hidden="true">
     <div className="week-eleven-demo-year">{locale === "tr" ? "Yıl" : "Year"} <motion.b animate={{ opacity: [0, 1, 1, 1, 1, 1, 0, 0] }} transition={cycle}>6</motion.b></div>
-    <motion.div className="week-eleven-demo-beam" animate={{ rotate: [-7, -7, -4, -1, 3, 6, 6, -7] }} transition={cycle}><span><small>{locale === "tr" ? "Maliyet" : "Cost"}</small><b>100K</b></span><span><small>{locale === "tr" ? "Fayda" : "Benefit"}</small><motion.b animate={{ opacity: [.45, .55, .7, .8, 1, 1, 1, .45] }} transition={cycle}>108K</motion.b></span></motion.div>
-    <i className="week-eleven-demo-pivot" />
-    <div className="week-eleven-demo-coins">{[0,1,2,3,4,5].map((coin)=><motion.i key={coin} animate={{ y: [-18,-18,0,0,0,-18], opacity: [0,0,1,1,0,0] }} transition={{ duration:10,repeat:Infinity,delay:coin*.18 }}>₺</motion.i>)}</div>
+    <motion.div className="week-eleven-demo-beam" animate={{ rotate: [-7, -7, -4, -1, 3, 6, 6, -7] }} transition={cycle}>
+      <span className="week-eleven-demo-pan demo-left"><i /><i /><b>{locale === "tr" ? "Maliyet" : "Cost"}</b></span>
+      <span className="week-eleven-demo-pan demo-right"><i /><i /><b>{locale === "tr" ? "Birikmiş" : "Accumulated"}</b><strong><motion.em animate={{ opacity: [.3, .45, .6, .8, 1, 1, 1, .3] }} transition={cycle}>108K</motion.em></strong>
+        <span className="week-eleven-demo-coins">{[0,1,2,3,4,5].map((coin)=><motion.i key={coin} animate={{ y: [-14,-14,0,0,0,-14], opacity: [0,0,1,1,0,0] }} transition={{ duration:10,repeat:Infinity,delay:coin*.18 }}>₺</motion.i>)}</span>
+      </span>
+    </motion.div>
+    <i className="week-eleven-demo-pivot" /><i className="week-eleven-demo-stand" />
     <motion.strong className="week-eleven-demo-ok" animate={{ opacity:[0,0,0,0,0,1,1,0], scale:[.8,.8,.8,.8,.8,1,1,.8] }} transition={cycle}>✓</motion.strong>
   </div>;
 }
@@ -732,7 +736,7 @@ function WeekElevenQualityDemo() {
   const { locale } = useI18n();
   const cycle = { duration: 10, repeat: Infinity, ease: "easeInOut" as const, times: [0, .14, .3, .5, .66, .8, .92, 1] };
   return <div className="module-demo week-eleven-quality-demo" aria-hidden="true">
-    {[{id:"A",rate:"75%",good:3},{id:"B",rate:"80%",good:4}].map((line,index)=><motion.div className={`week-eleven-demo-line line-${line.id}`} key={line.id} animate={index===1?{boxShadow:["0 4px 12px #36547518","0 4px 12px #36547518","0 4px 12px #36547518","0 0 0 5px #58b99630","0 0 0 5px #58b99630","0 4px 12px #36547518","0 4px 12px #36547518","0 4px 12px #36547518"]}:undefined} transition={cycle}><b>{line.id}</b><span>{[0,1,2,3,4].map(item=><motion.i key={item} animate={{x:[-24,-24,0,24,24,24,-24,-24],backgroundColor:["#f2bd64","#f2bd64","#f2bd64",item<line.good?"#89d1af":"#ec9d97",item<line.good?"#89d1af":"#ec9d97",item<line.good?"#89d1af":"#ec9d97","#f2bd64","#f2bd64"]}} transition={cycle}/>)}</span><motion.strong animate={{opacity:[0,0,0,0,1,1,0,0]}} transition={cycle}>{line.rate}</motion.strong></motion.div>)}
+    {[{id:"A",rate:"75%",good:3},{id:"B",rate:"80%",good:4}].map((line,index)=><motion.div className={`week-eleven-demo-line line-${line.id}`} key={line.id} animate={index===1?{boxShadow:["0 4px 12px #36547518","0 4px 12px #36547518","0 4px 12px #36547518","0 0 0 4px #58b99630","0 0 0 4px #58b99630","0 4px 12px #36547518","0 4px 12px #36547518","0 4px 12px #36547518"]}:undefined} transition={cycle}><b>{line.id}</b><span className="week-eleven-demo-belt"><i className="week-eleven-demo-gate">QC</i>{[0,1,2,3,4].map(item=><motion.i className={item<line.good?"demo-good":"demo-bad"} key={item} animate={{x:["0vw","0vw","12vw","20vw","20vw","0vw","0vw","0vw"],y:[0,0,0,item<line.good?-8:8,item<line.good?-8:8,0,0,0]}} transition={cycle}/>)}</span><motion.strong animate={{opacity:[0,0,0,0,1,1,0,0]}} transition={cycle}>{line.rate}</motion.strong></motion.div>)}
     <small>{locale === "tr" ? "Sağlam ürün oranını karşılaştır" : "Compare good-product rates"}</small>
   </div>;
 }
