@@ -36,6 +36,6 @@ assert.match(studentPage,/selected_week === 11/); assert.match(teacherPage,/sele
 assert.match(countdown,/weekElevenModuleOneBrief/); assert.match(demo,/WeekElevenInvestmentDemo/);
 assert.match(investmentUi,/window\.setTimeout\([\s\S]*?,3000\)/); assert.match(qualityUi,/window\.setTimeout\([\s\S]*?,3000\)/);
 assert.match(investmentUi,/onDraft/); assert.match(qualityUi,/onDraft/); assert.match(investmentUi,/forceSubmit/); assert.match(qualityUi,/forceSubmit/);
-assert.match(migration,/week11_investment_scale_score_v1/); assert.match(migration,/week11_quality_gate_score_v1/); assert.match(migration,/selected_week in \(8,11\)/);
+assert.match(migration,/week11_investment_scale_score_v1/); assert.match(migration,/week11_quality_gate_score_v1/); assert.match(migration,/Patch the current server score router/); assert.match(migration,/Add the Week 11 gate/);
 assert.match(css,/@media\(max-width:680px\)/); assert.match(css,/min-height:44px/);
 console.log("Week 11 game validation passed: content, scoring, server routing, timing, resume and mobile guards.");

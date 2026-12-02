@@ -26,6 +26,7 @@ const [clientContent, migration, game, sessionLib, studentPage, sharedWeek9Migra
   readFile(path.join(root, "src/lib/moduleCountdown.ts"), "utf8"),
 ]);
 const seedSection = migration.split("insert into public.week9_v2_answer_keys", 2)[1]?.split(";", 1)[0] || "";
+const normalizedHotfixMigration = hotfixMigration.replace(/\r\n/g, "\n");
 const keyRows = [...seedSection.matchAll(/\((1|2), '([^']+)', (null|'[A-E]'), (null|[1-5]), '([^']+)'\)/g)].map((match) => ({
   moduleId: Number(match[1]), questionId: match[2], poolId: match[3] === "null" ? null : match[3].slice(1, -1),
   stage: match[4] === "null" ? null : Number(match[4]), choice: match[5],
@@ -198,9 +199,9 @@ test("mevcut Week 9 v1 puanlayıcı gövdesi aynen korunur; v2 yalnızca ayrı g
   const nextBody = migration.match(functionPattern)?.[1];
   assert.ok(legacyBody && nextBody);
   const v2Branch = "\nbegin\n  if game_id in ('week-9-forest-impact-v2', 'week-9-criterion-filter-v2') then\n    return public.week9_module_score_v2(payload);\n  end if;";
-  assert.ok(nextBody.includes(v2Branch));
-  const normalize = (value) => value.replace(/\s+/g, " ").trim();
-  assert.equal(normalize(nextBody.replace(v2Branch, "\nbegin")), normalize(legacyBody));
+  assert.ok(nextBody.replace(/\r\n/g, "\n").includes(v2Branch));
+  const normalize = (value) => value.replace(/\r\n/g, "\n").replace(/\s+/g, " ").trim();
+  assert.equal(normalize(nextBody.replace(/\r\n/g, "\n").replace(v2Branch, "\nbegin")), normalize(legacyBody));
   assert.doesNotMatch(migration, /update public\.(submissions|module_drafts|students)\b/i);
 });
 
@@ -220,7 +221,7 @@ test("ileri migration dosyası yeni numaralıdır ve uygulanmış v1 migration a
 });
 
 test("v2 soru sözleşmesi SQL'indeki question_id referansları açıkça nitelendirilmiş", () => {
-  const body = hotfixMigration.match(/create or replace function public\.week9_prepare_student_contract\([\s\S]*?\)\nreturns[\s\S]*?as \$\$([\s\S]*?)\n\$\$;/)?.[1];
+  const body = normalizedHotfixMigration.match(/create or replace function public\.week9_prepare_student_contract\([\s\S]*?\)\nreturns[\s\S]*?as \$\$([\s\S]*?)\n\$\$;/)?.[1];
   assert.ok(body, "hotfix must replace the existing contract preparation function");
   assert.doesNotMatch(body, /(?<![\w.])question_id\b/, "no bare question_id reference may collide with PL/pgSQL variables");
   assert.match(body, /select array_agg\(chosen\.question_id order by chosen\.stage_number\)/);
@@ -231,27 +232,27 @@ test("v2 soru sözleşmesi SQL'indeki question_id referansları açıkça nitele
 });
 
 test("teacher auto-finish adds matching gameId only to empty Week 9 submissions", () => {
-  const oldPayloadPattern = hotfixMigration.match(/old_payload_pattern constant text := \$pattern\$([\s\S]*?)\$pattern\$;/)?.[1];
+  const oldPayloadPattern = normalizedHotfixMigration.match(/old_payload_pattern constant text := \$pattern\$([\s\S]*?)\$pattern\$;/)?.[1];
   assert.ok(oldPayloadPattern);
   assert.match(oldPayloadPattern, /\\s\*/);
-  assert.match(hotfixMigration, /regexp_matches\(current_definition, old_payload_pattern, 'g'\)/);
-  assert.match(hotfixMigration, /regexp_replace\(current_definition, old_payload_pattern, new_payload_expression, 'g'\)/);
-  assert.match(hotfixMigration, /replacement_count <> 1/);
-  assert.match(hotfixMigration, /week9_finish_payload_gameid_hotfix/);
-  assert.match(hotfixMigration, /target_session\.selected_week = 9 and target_session\.current_module = 1/);
-  assert.match(hotfixMigration, /target_session\.selected_week = 9 and target_session\.current_module = 2/);
-  assert.match(hotfixMigration, /run_contract\.content_version = 'v2'/);
-  assert.match(hotfixMigration, /week-9-forest-impact-v2' else 'week-9-forest-impact-v1'/);
-  assert.match(hotfixMigration, /week-9-criterion-filter-v2' else 'week-9-criterion-filter-v1'/);
-  assert.match(hotfixMigration, /else '\{\}'::jsonb/);
+  assert.match(normalizedHotfixMigration, /regexp_matches\(current_definition, old_payload_pattern, 'g'\)/);
+  assert.match(normalizedHotfixMigration, /regexp_replace\(current_definition, old_payload_pattern, new_payload_expression, 'g'\)/);
+  assert.match(normalizedHotfixMigration, /replacement_count <> 1/);
+  assert.match(normalizedHotfixMigration, /week9_finish_payload_gameid_hotfix/);
+  assert.match(normalizedHotfixMigration, /target_session\.selected_week = 9 and target_session\.current_module = 1/);
+  assert.match(normalizedHotfixMigration, /target_session\.selected_week = 9 and target_session\.current_module = 2/);
+  assert.match(normalizedHotfixMigration, /run_contract\.content_version = 'v2'/);
+  assert.match(normalizedHotfixMigration, /week-9-forest-impact-v2' else 'week-9-forest-impact-v1'/);
+  assert.match(normalizedHotfixMigration, /week-9-criterion-filter-v2' else 'week-9-criterion-filter-v1'/);
+  assert.match(normalizedHotfixMigration, /else '\{\}'::jsonb/);
 });
 
 test("hotfix is forward-only and does not change v1 scoring or student data", () => {
-  assert.match(hotfixMigration, /create or replace function public\.week9_prepare_student_contract/);
-  assert.doesNotMatch(hotfixMigration, /create or replace function public\.week9_module_score_(v1|v2)/i);
-  assert.doesNotMatch(hotfixMigration, /insert into public\.(submissions|module_drafts|students|sessions)|update public\.(submissions|module_drafts|students|sessions)|delete from public\./i);
-  assert.match(hotfixMigration, /pg_get_functiondef\('public\.finish_session_module\(uuid,bigint\)'::regprocedure\)/);
-  assert.match(hotfixMigration, /execute updated_definition/);
+  assert.match(normalizedHotfixMigration, /create or replace function public\.week9_prepare_student_contract/);
+  assert.doesNotMatch(normalizedHotfixMigration, /create or replace function public\.week9_module_score_(v1|v2)/i);
+  assert.doesNotMatch(normalizedHotfixMigration, /insert into public\.(submissions|module_drafts|students|sessions)|update public\.(submissions|module_drafts|students|sessions)|delete from public\./i);
+  assert.match(normalizedHotfixMigration, /pg_get_functiondef\('public\.finish_session_module\(uuid,bigint\)'::regprocedure\)/);
+  assert.match(normalizedHotfixMigration, /execute updated_definition/);
 });
 
 test("v2 uses the existing saved-draft path and never returns correctness to the client", () => {
