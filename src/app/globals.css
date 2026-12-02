@@ -2844,3 +2844,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .week-nine-demo-hand.criteria{transform:translate(-14%,-16%)}
 @media(max-width:360px){.week-nine-forest-demo-panel{right:5px;left:5px;padding-right:5px}.week-nine-forest-demo-panel>span{font-size:9px}.week-nine-forest-demo-panel>b{padding:6px 7px;font-size:8px}.week-nine-criteria-demo-targets{right:8px;left:8px;gap:6px}.week-nine-criteria-demo-targets>span{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.week-nine-demo-hand{filter:none}}
+
+/* Week 11 previews reuse the same SVG scenes and coordinates as the playable games. */
+.week-eleven-investment-demo,.week-eleven-quality-demo{display:grid;min-height:0;height:auto;grid-template-columns:minmax(0,1fr);gap:8px;padding:8px;overflow:hidden}
+.week-eleven-scale-visual{display:block;width:min(100%,620px);height:auto;margin:0 auto;overflow:visible}
+.week-eleven-scale-demo-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:min(100%,620px);margin:0 auto}
+.week-eleven-scale-demo-controls label{display:grid;gap:3px;color:#5a7084;font-size:clamp(9px,1.4vw,13px);font-weight:800}
+.week-eleven-scale-demo-controls input{width:100%;accent-color:#598fe4}
+.week-eleven-demo-confirm{display:grid;min-height:31px;place-items:center;padding:0 10px;border-radius:9px;font-size:clamp(9px,1.4vw,12px);font-weight:850}
+.week-eleven-demo-line{display:grid;width:100%;height:auto;min-width:0;gap:3px;padding:5px 7px;border:1px solid #dce7ef;border-radius:11px;background:#fff}
+.week-eleven-demo-line-head{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#576d82;font-size:clamp(8px,1.25vw,11px);font-weight:750}
+.week-eleven-demo-line-head>b{display:grid;width:20px;height:20px;flex:0 0 auto;place-items:center;border-radius:7px;background:#e9f2ff;color:#4f78b4;font-size:12px}
+.week-eleven-quality-svg{display:block;width:100%;height:auto;overflow:visible}
+.week-eleven-quality-demo>small{color:#5b7082;font-size:clamp(9px,1.3vw,12px);font-weight:750;text-align:center}
+@media(max-width:680px){.week-eleven-investment-demo,.week-eleven-quality-demo{gap:6px;padding:6px}.week-eleven-scale-demo-controls{grid-template-columns:minmax(0,1fr) auto;gap:6px}.week-eleven-demo-line{gap:2px;padding:4px 5px}.week-eleven-demo-line-head{font-size:8px}.week-eleven-demo-line-head>b{width:18px;height:18px}.week-eleven-quality-demo>small{font-size:9px}}

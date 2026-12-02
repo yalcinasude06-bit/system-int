@@ -5,44 +5,85 @@ import { paybackYear, scoreInvestmentAttempts } from "../src/components/modules/
 import { qualityCases, QUALITY_GATE_GAME_ID } from "../src/components/modules/Week11_QualityGate/qualityGateContent.ts";
 import { correctQualityLine, scoreQualityAttempts, yieldRate } from "../src/components/modules/Week11_QualityGate/qualityGateEngine.ts";
 
-assert.equal(investmentCases.length,5,"Investment Scale must contain five cases");
-assert.equal(qualityCases.length,5,"Quality Gate must contain five cases");
-assert.equal(INVESTMENT_SCALE_GAME_ID,"week-11-investment-scale-v1");
-assert.equal(QUALITY_GATE_GAME_ID,"week-11-quality-gate-v1");
+assert.equal(investmentCases.length, 5, "Investment Scale must contain five cases");
+assert.equal(qualityCases.length, 5, "Quality Gate must contain five cases");
+assert.equal(INVESTMENT_SCALE_GAME_ID, "week-11-investment-scale-v1");
+assert.equal(QUALITY_GATE_GAME_ID, "week-11-quality-gate-v1");
 
-const investmentPerfect=investmentCases.map(item=>({caseId:item.id,selectedYear:paybackYear(item.cost,item.annualBenefit)}));
-assert.equal(scoreInvestmentAttempts(investmentPerfect),100,"five correct investment answers must score 100");
-assert.equal(paybackYear(72_000,12_000),7,"equal benefit and cost must not count as exceeding cost");
-assert.ok(investmentCases.every(item=>paybackYear(item.cost,item.annualBenefit)*item.annualBenefit>item.cost));
-assert.ok(investmentCases.every(item=>(paybackYear(item.cost,item.annualBenefit)-1)*item.annualBenefit<=item.cost));
+const investmentPerfect = investmentCases.map(item => ({ caseId: item.id, selectedYear: paybackYear(item.cost, item.annualBenefit) }));
+assert.equal(scoreInvestmentAttempts(investmentPerfect), 100, "five correct investment answers must score 100");
+assert.equal(paybackYear(72_000, 12_000), 7, "equal benefit and cost must not count as exceeding cost");
+assert.ok(investmentCases.every(item => paybackYear(item.cost, item.annualBenefit) * item.annualBenefit > item.cost));
+assert.ok(investmentCases.every(item => (paybackYear(item.cost, item.annualBenefit) - 1) * item.annualBenefit <= item.cost));
 
-const qualityPerfect=qualityCases.map((item,index)=>({caseId:item.id,selectedLine:correctQualityLine(index)}));
-assert.equal(scoreQualityAttempts(qualityPerfect),100,"five correct quality answers must score 100");
-assert.deepEqual(qualityPerfect.map(item=>item.selectedLine),["B","A","A","B","A"],"correct answers must be balanced");
-assert.ok(qualityCases.every(item=>item.lineA.good<=item.lineA.total&&item.lineB.good<=item.lineB.total));
-assert.ok(qualityCases.every(item=>yieldRate(item.lineA)!==yieldRate(item.lineB)),"quality cases may not tie");
+const qualityPerfect = qualityCases.map((item, index) => ({ caseId: item.id, selectedLine: correctQualityLine(index) }));
+assert.equal(scoreQualityAttempts(qualityPerfect), 100, "five correct quality answers must score 100");
+assert.deepEqual(qualityPerfect.map(item => item.selectedLine), ["B", "A", "A", "B", "A"], "correct answers must be balanced");
+assert.ok(qualityCases.every(item => item.lineA.good <= item.lineA.total && item.lineB.good <= item.lineB.total));
+assert.ok(qualityCases.every(item => yieldRate(item.lineA) !== yieldRate(item.lineB)), "quality cases may not tie");
 
-const [studentPage,teacherPage,countdown,demo,investmentUi,qualityUi,migration,css]=await Promise.all([
-  readFile(new URL("../src/app/student/play/[pin]/page.tsx",import.meta.url),"utf8"),
-  readFile(new URL("../src/app/teacher/session/[pin]/page.tsx",import.meta.url),"utf8"),
-  readFile(new URL("../src/components/common/ModuleStartCountdown.tsx",import.meta.url),"utf8"),
-  readFile(new URL("../src/components/common/ModuleGameplayDemo.tsx",import.meta.url),"utf8"),
-  readFile(new URL("../src/components/modules/Week11_InvestmentScale/index.tsx",import.meta.url),"utf8"),
-  readFile(new URL("../src/components/modules/Week11_QualityGate/index.tsx",import.meta.url),"utf8"),
-  readFile(new URL("../supabase/migrations/202612020042_week_eleven_evaluation_tools.sql",import.meta.url),"utf8"),
-  readFile(new URL("../src/components/modules/week11Games.module.css",import.meta.url),"utf8"),
+const [studentPage, teacherPage, countdown, demo, investmentUi, qualityUi, visual, migration, css] = await Promise.all([
+  readFile(new URL("../src/app/student/play/[pin]/page.tsx", import.meta.url), "utf8"),
+  readFile(new URL("../src/app/teacher/session/[pin]/page.tsx", import.meta.url), "utf8"),
+  readFile(new URL("../src/components/common/ModuleStartCountdown.tsx", import.meta.url), "utf8"),
+  readFile(new URL("../src/components/common/ModuleGameplayDemo.tsx", import.meta.url), "utf8"),
+  readFile(new URL("../src/components/modules/Week11_InvestmentScale/index.tsx", import.meta.url), "utf8"),
+  readFile(new URL("../src/components/modules/Week11_QualityGate/index.tsx", import.meta.url), "utf8"),
+  readFile(new URL("../src/components/modules/Week11_Visuals.tsx", import.meta.url), "utf8"),
+  readFile(new URL("../supabase/migrations/202612020042_week_eleven_evaluation_tools.sql", import.meta.url), "utf8"),
+  readFile(new URL("../src/components/modules/week11Games.module.css", import.meta.url), "utf8"),
 ]);
-assert.match(studentPage,/selected_week === 11/); assert.match(teacherPage,/selected_week === 11/);
-assert.match(countdown,/weekElevenModuleOneBrief/); assert.match(demo,/WeekElevenInvestmentDemo/);
-assert.match(investmentUi,/window\.setTimeout\([\s\S]*?,2000\)/); assert.match(qualityUi,/window\.setTimeout\([\s\S]*?,2000\)/);
-assert.match(investmentUi,/onDraft/); assert.match(qualityUi,/onDraft/); assert.match(investmentUi,/forceSubmit/); assert.match(qualityUi,/forceSubmit/);
-assert.match(css,/\.chooser\{grid-template-columns:minmax\(0,1fr\)/,"investment slider and confirmation must be vertically stacked");
-assert.match(qualityUi,/const sampleCount=6;const goodSampleCount=Math\.round\(line\.good\/line\.total\*sampleCount\)/,"quality belts must render a bounded representative sample");
-assert.match(qualityUi,/left:\[`\$\{start\}%`,"62%","62%","82%"\]/,"products must pass the QC gate and branch into separate chutes");
-assert.match(qualityUi,/top:\[centerTop,centerTop,sortTop,sortTop\]/,"products must align with their respective quality chute");
-assert.match(css,/\.productStream\{inset:0;width:auto;display:block;overflow:hidden/,"quality products must be positioned inside the full belt, not a narrow overflowing grid");
-assert.match(css,/\.gateArena\{flex:1;align-content:stretch/); assert.match(css,/@media\(max-width:380px\)/);
-for(const viewportWidth of [320,360,375,390,430]){const beltWidth=viewportWidth<=380?viewportWidth-42:(viewportWidth-54)/2;const productWidth=Math.max(12,Math.min(16,viewportWidth*.04));assert.ok(beltWidth*.095>=productWidth,`representative products must not overlap at ${viewportWidth}px`);assert.ok(beltWidth*.82+productWidth/2<beltWidth*.95-9,`sorted product must clear the chute icon at ${viewportWidth}px`);}
-assert.match(migration,/week11_investment_scale_score_v1/); assert.match(migration,/week11_quality_gate_score_v1/); assert.match(migration,/Patch the current server score router/); assert.match(migration,/Add the Week 11 gate/);
-assert.match(css,/@media\(max-width:680px\)/); assert.match(css,/min-height:44px/);
-console.log("Week 11 game validation passed: content, scoring, server routing, timing, resume and mobile guards.");
+
+assert.match(studentPage, /selected_week === 11/);
+assert.match(teacherPage, /selected_week === 11/);
+assert.match(countdown, /weekElevenModuleOneBrief/);
+assert.match(demo, /WeekElevenInvestmentScaleVisual/);
+assert.match(demo, /qualityCases\[0\]/);
+assert.match(demo, /WeekElevenQualityLineVisual/);
+assert.match(investmentUi, /window\.setTimeout\([\s\S]*?, 1500\)/, "investment results must stay visible before advancing");
+assert.match(qualityUi, /window\.setTimeout\([\s\S]*?, 1500\)/, "quality results must stay visible before advancing");
+assert.match(investmentUi, /reduced \? 0 : 500/, "investment review animation plus result reveal is about 1.5 seconds");
+assert.match(qualityUi, /reduced \? 0 : 1500/, "quality line animation completes before its result reveal");
+assert.match(investmentUi, /restoredCompleteRef\.current/);
+assert.match(qualityUi, /restoredCompleteRef\.current/);
+assert.match(investmentUi, /onDraft/);
+assert.match(qualityUi, /onDraft/);
+assert.match(investmentUi, /forceSubmit/);
+assert.match(qualityUi, /forceSubmit/);
+assert.match(investmentUi, /WeekElevenInvestmentScaleVisual/);
+assert.match(qualityUi, /WeekElevenQualityLineVisual/);
+assert.match(qualityUi, /completedProductsRef\.current\.has\(key\)/, "product exit counters must deduplicate animation-complete events");
+assert.match(css, /\.chooser\{display:grid;grid-template-columns:minmax\(0,1fr\)/, "investment slider and confirm must stack");
+assert.match(css, /\.primary\{display:inline-flex;width:100%;/);
+assert.match(css, /\.qualityShell\{max-width:920px;min-height:0\}/, "quality module must not retain tall empty mobile cards");
+assert.match(css, /@media\(max-width:680px\)\{[\s\S]*?\.gateArena\{grid-template-columns:minmax\(0,1fr\)/, "mobile quality lines must stack");
+assert.match(css, /\.qualitySvg\{display:block;width:100%;height:auto/);
+assert.match(visual, /Array\.from\(\{ length: total \}/, "every actual product must be drawn");
+assert.match(visual, /beltGap = 18/);
+assert.match(visual, /exitX: 444 \+ column \* 16/);
+assert.doesNotMatch(visual, /\b\d+vw\b/, "quality animation must remain in its SVG coordinate space");
+assert.match(migration, /week11_investment_scale_score_v1/);
+assert.match(migration, /week11_quality_gate_score_v1/);
+assert.match(migration, /Patch the current server score router/);
+assert.match(migration, /Add the Week 11 gate/);
+
+// Check that all 5 real data sets fit without stacking products or reusing exit slots.
+for (const item of qualityCases) {
+  for (const [lineId, line] of [["A", item.lineA], ["B", item.lineB]]) {
+    const beltGap = 18;
+    const productWidth = 14;
+    const starts = Array.from({ length: line.total }, (_, index) => 27 + index * beltGap);
+    assert.ok(starts.every((x, index) => index === 0 || x - starts[index - 1] >= productWidth), `${item.id} line ${lineId} must not pile up products`);
+    const slots = Array.from({ length: line.total }, (_, index) => {
+      const good = index < line.good;
+      const slotIndex = good ? index : index - line.good;
+      const column = slotIndex % 6;
+      const row = Math.floor(slotIndex / 6);
+      return `${good ? "good" : "reject"}-${column}-${row}`;
+    });
+    assert.equal(new Set(slots).size, line.total, `${item.id} line ${lineId} must route every product to a unique chute slot`);
+    assert.ok(line.total <= 20, `${item.id} line ${lineId} fits its supplied belt capacity`);
+  }
+}
+
+console.log("Week 11 game validation passed: five-stage scoring, SVG geometry, actual output counts, timing, draft/resume and mobile layout.");

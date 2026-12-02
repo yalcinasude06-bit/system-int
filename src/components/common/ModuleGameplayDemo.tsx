@@ -9,6 +9,8 @@ import { FlowSymbolShape } from "@/components/modules/Week3_FlowchartSymbols/Flo
 import type { FlowSymbol } from "@/components/modules/Week3_FlowchartSymbols/flowchartContent";
 import { useI18n } from "@/lib/i18n/I18nContext";
 import type { ModuleId } from "@/types";
+import { WeekElevenInvestmentScaleVisual, WeekElevenQualityLineVisual } from "@/components/modules/Week11_Visuals";
+import { qualityCases } from "@/components/modules/Week11_QualityGate/qualityGateContent";
 
 const loop = { duration: 3.2, repeat: Infinity, repeatDelay: .35, ease: "easeInOut" as const };
 
@@ -718,26 +720,48 @@ function WeekEightEvidenceDemo() {
 
 function WeekElevenInvestmentDemo() {
   const { locale } = useI18n();
-  const cycle = { duration: 10, repeat: Infinity, ease: "easeInOut" as const, times: [0, .15, .28, .46, .64, .8, .92, 1] };
+  const [year, setYear] = useState(1);
+  useEffect(() => {
+    const advance = window.setInterval(() => setYear(value => value >= 6 ? 1 : value + 1), 1500);
+    return () => window.clearInterval(advance);
+  }, []);
+  const cost = 100_000;
+  const annualBenefit = 18_000;
+  const accumulated = annualBenefit * year;
+  const tilt = Math.max(-8, Math.min(8, (accumulated - cost) / cost * 8));
+  const formatMoney = (value: number) => new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US", { maximumFractionDigits: 0 }).format(value) + (locale === "tr" ? " TL" : "");
+  const yearText = locale === "tr" ? `${year}. yıl` : `Year ${year}`;
   return <div className="module-demo week-eleven-investment-demo" aria-hidden="true">
-    <div className="week-eleven-demo-year">{locale === "tr" ? "Yıl" : "Year"} <motion.b animate={{ opacity: [0, 1, 1, 1, 1, 1, 0, 0] }} transition={cycle}>6</motion.b></div>
-    <motion.div className="week-eleven-demo-beam" animate={{ rotate: [-7, -7, -4, -1, 3, 6, 6, -7] }} transition={cycle}>
-      <span className="week-eleven-demo-pan demo-left"><i /><i /><b>{locale === "tr" ? "Maliyet" : "Cost"}</b></span>
-      <span className="week-eleven-demo-pan demo-right"><i /><i /><b>{locale === "tr" ? "Birikmiş" : "Accumulated"}</b><strong><motion.em animate={{ opacity: [.3, .45, .6, .8, 1, 1, 1, .3] }} transition={cycle}>108K</motion.em></strong>
-        <span className="week-eleven-demo-coins">{[0,1,2,3,4,5].map((coin)=><motion.i key={coin} animate={{ y: [-14,-14,0,0,0,-14], opacity: [0,0,1,1,0,0] }} transition={{ duration:10,repeat:Infinity,delay:coin*.18 }}>₺</motion.i>)}</span>
-      </span>
-    </motion.div>
-    <i className="week-eleven-demo-pivot" /><i className="week-eleven-demo-stand" />
-    <motion.strong className="week-eleven-demo-ok" animate={{ opacity:[0,0,0,0,0,1,1,0], scale:[.8,.8,.8,.8,.8,1,1,.8] }} transition={cycle}>✓</motion.strong>
+    <WeekElevenInvestmentScaleVisual year={year} cost={formatMoney(cost)} annualBenefit={`${formatMoney(annualBenefit)} / ${locale === "tr" ? "yıl" : "year"}`} accumulatedBenefit={formatMoney(accumulated)} tilt={tilt} coinCount={year} yearLabel={yearText} costLabel={locale === "tr" ? "Maliyet" : "Cost"} accumulatedLabel={locale === "tr" ? "Birikmiş fayda" : "Accumulated"} className="week-eleven-scale-visual" />
+    <div className="week-eleven-scale-demo-controls"><label><span>{locale === "tr" ? "Yılı seç" : "Select a year"}</span><input type="range" min="1" max="6" value={year} readOnly /></label><motion.strong className="week-eleven-demo-confirm" animate={{backgroundColor:year===6?"#65bd98":"#dce7ef",color:year===6?"#fff":"#6a7d8e",scale:year===6?[1,1.035,1]:1}} transition={{duration:.35}}>{locale === "tr" ? "Yılı Onayla" : "Confirm Year"}{year===6?" ✓":""}</motion.strong></div>
   </div>;
 }
 
 function WeekElevenQualityDemo() {
   const { locale } = useI18n();
-  const cycle = { duration: 10, repeat: Infinity, ease: "easeInOut" as const, times: [0, .14, .3, .5, .66, .8, .92, 1] };
+  const [active, setActive] = useState(true);
+  const [resultReady, setResultReady] = useState(false);
+  useEffect(() => {
+    let resultTimer = 0;
+    let cycleTimer = 0;
+    const startCycle = () => {
+      setActive(true);
+      setResultReady(false);
+      resultTimer = window.setTimeout(() => setResultReady(true), 1500);
+      cycleTimer = window.setTimeout(() => {
+        setActive(false);
+        setResultReady(false);
+        window.clearTimeout(resultTimer);
+        cycleTimer = window.setTimeout(startCycle, 650);
+      }, 5200);
+    };
+    startCycle();
+    return () => { window.clearTimeout(resultTimer); window.clearTimeout(cycleTimer); };
+  }, []);
+  const sample = qualityCases[0]!;
   return <div className="module-demo week-eleven-quality-demo" aria-hidden="true">
-    {[{id:"A",rate:"75%",good:3},{id:"B",rate:"80%",good:4}].map((line,index)=><motion.div className={`week-eleven-demo-line line-${line.id}`} key={line.id} animate={index===1?{boxShadow:["0 4px 12px #36547518","0 4px 12px #36547518","0 4px 12px #36547518","0 0 0 4px #58b99630","0 0 0 4px #58b99630","0 4px 12px #36547518","0 4px 12px #36547518","0 4px 12px #36547518"]}:undefined} transition={cycle}><b>{line.id}</b><span className="week-eleven-demo-belt"><i className="week-eleven-demo-gate">QC</i>{[0,1,2,3,4].map(item=><motion.i className={item<line.good?"demo-good":"demo-bad"} key={item} animate={{x:["0vw","0vw","12vw","20vw","20vw","0vw","0vw","0vw"],y:[0,0,0,item<line.good?-8:8,item<line.good?-8:8,0,0,0]}} transition={cycle}/>)}</span><motion.strong animate={{opacity:[0,0,0,0,1,1,0,0]}} transition={cycle}>{line.rate}</motion.strong></motion.div>)}
-    <small>{locale === "tr" ? "Sağlam ürün oranını karşılaştır" : "Compare good-product rates"}</small>
+    {(["A", "B"] as const).map(lineId => { const line = lineId === "A" ? sample.lineA : sample.lineB; const rate = `${Math.round(line.good / line.total * 1000) / 10}%`; return <div className={`week-eleven-demo-line line-${lineId}`} key={lineId}><div className="week-eleven-demo-line-head"><b>{lineId}</b><span>{rate} · {locale === "tr" ? "Üretim" : "Produced"} {line.total} · {locale === "tr" ? "Sağlam" : "Good"} {line.good} · {locale === "tr" ? "Hatalı" : "Defective"} {line.total-line.good}</span></div><WeekElevenQualityLineVisual lineId={lineId} total={line.total} good={line.good} active={active} resultReady={resultReady} reducedMotion={false} goodLabel={locale === "tr" ? "Sağlam" : "Good"} rejectLabel={locale === "tr" ? "Hatalı" : "Reject"} className="week-eleven-quality-svg" /></div>;})}
+    <small>{locale === "tr" ? "İki hattın sağlam ürün oranını karşılaştır." : "Compare good-product rates across both lines."}</small>
   </div>;
 }
 
