@@ -767,6 +767,12 @@ Object.assign(dictionaries.en, {
   "Kanıt Pazarı": "Evidence Market",
   "5 vaka · 100 kredi": "5 cases · 100 credits",
   "Kanıtları aç, sonra en iyi çözümü seç.": "Open evidence, then choose the best solution.",
+  "Yatırım Terazisi": "Investment Scale",
+  "5 yatırım · geri ödeme yılı": "5 investments · payback year",
+  "Yatırım maliyeti ile yıllık faydayı karşılaştır; net faydaya geçilen ilk tam yılı bul.": "Compare investment cost with annual benefit and find the first full year that moves into net benefit.",
+  "Kalite Kapısı": "Quality Gate",
+  "5 vaka · sağlam ürün oranı": "5 cases · good-product rate",
+  "İki üretim hattının sağlam ürün oranlarını karşılaştır ve daha verimli hattı seç.": "Compare the good-product rates of two production lines and choose the more efficient line.",
   "5 davranış · parmakla gelecek tahmini": "5 behaviors · draw a future prediction",
   "Geçmiş eğrisini incele, geleceği çiz ve gerçek sistem davranışıyla karşılaştır.": "Study the past curve, draw the future, and compare it with the actual system behavior.",
 });

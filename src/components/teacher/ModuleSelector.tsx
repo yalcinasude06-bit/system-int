@@ -1,4 +1,4 @@
-import { BarChart3, Boxes, CheckCircle2, Factory, FileSearch, Gauge, Gavel, History, Layers3, ListChecks, Network, Play, RefreshCw, RotateCcw, ScanSearch, Shapes, Square, Target, Trees, Funnel, UsersRound, Workflow, Wrench } from "lucide-react";
+import { BarChart3, Boxes, CheckCircle2, Factory, FileSearch, Funnel, Gauge, Gavel, History, Layers3, ListChecks, Network, Play, RefreshCw, RotateCcw, Scale, ScanSearch, ShieldCheck, Shapes, Square, Target, Trees, UsersRound, Workflow, Wrench } from "lucide-react";
 import type { ComponentType } from "react";
 import type { ModuleId } from "@/types";
 import { useI18n } from "@/lib/i18n/I18nContext";
@@ -59,6 +59,11 @@ const weekNineModules: typeof weekOneModules = [
   { id: 2, title: "Kriter Eleği", subtitle: "10 kart · 5 havuz · 10 puan/doğru", description: "Numaralı mavi çantayı aç, ölçütü oku ve çantayı mavi Kabul Et ya da kırmızı Ele alanına sürükle. On kartı tamamla.", Icon: Funnel },
 ];
 
+const weekElevenModules: typeof weekOneModules = [
+  { id: 1, title: "Yatırım Terazisi", subtitle: "5 yatırım · geri ödeme yılı", description: "Yatırım maliyeti ile yıllık faydayı karşılaştır; net faydaya geçilen ilk tam yılı bul.", Icon: Scale },
+  { id: 2, title: "Kalite Kapısı", subtitle: "5 vaka · sağlam ürün oranı", description: "İki üretim hattının sağlam ürün oranlarını karşılaştır ve daha verimli hattı seç.", Icon: ShieldCheck },
+];
+
 export function WeekSelector({ activeWeek, onChange, disabled }: { activeWeek: number; onChange: (week: number) => void; disabled?: boolean }) {
   return (
     <div className="week-tabs dashboard-week-tabs" role="tablist" aria-label="Ders haftası">
@@ -96,7 +101,7 @@ type ModuleSelectorProps = {
 
 export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModuleStarted, currentModuleTurn, moduleTurnCounters, submittedCount, totalStudents, disabled, onStart, onFinish, onViewResults }: ModuleSelectorProps) {
   const { locale } = useI18n();
-  if (activeWeek !== 1 && activeWeek !== 3 && activeWeek !== 4 && activeWeek !== 5 && activeWeek !== 6 && activeWeek !== 7 && activeWeek !== 8 && activeWeek !== 9) {
+  if (activeWeek !== 1 && activeWeek !== 3 && activeWeek !== 4 && activeWeek !== 5 && activeWeek !== 6 && activeWeek !== 7 && activeWeek !== 8 && activeWeek !== 9 && activeWeek !== 11) {
     return (
       <div className="coming-soon-card" role="status">
         <span aria-hidden="true">🚧</span>
@@ -105,7 +110,7 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
     );
   }
 
-  const modules = activeWeek === 1 ? weekOneModules : activeWeek === 3 ? weekThreeModules : activeWeek === 4 ? weekFourModules : activeWeek === 5 ? weekFiveModules : activeWeek === 6 ? weekSixModules : activeWeek === 7 ? weekSevenModules : activeWeek === 8 ? weekEightModules : weekNineModules;
+  const modules = activeWeek === 1 ? weekOneModules : activeWeek === 3 ? weekThreeModules : activeWeek === 4 ? weekFourModules : activeWeek === 5 ? weekFiveModules : activeWeek === 6 ? weekSixModules : activeWeek === 7 ? weekSevenModules : activeWeek === 8 ? weekEightModules : activeWeek === 9 ? weekNineModules : weekElevenModules;
 
   return (
     <div className="dashboard-module-list" role="list" aria-label={`Hafta ${activeWeek} modülleri`}>

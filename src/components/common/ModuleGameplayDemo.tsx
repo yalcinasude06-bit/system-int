@@ -716,6 +716,27 @@ function WeekEightEvidenceDemo() {
   </div>;
 }
 
+function WeekElevenInvestmentDemo() {
+  const { locale } = useI18n();
+  const cycle = { duration: 10, repeat: Infinity, ease: "easeInOut" as const, times: [0, .15, .28, .46, .64, .8, .92, 1] };
+  return <div className="module-demo week-eleven-investment-demo" aria-hidden="true">
+    <div className="week-eleven-demo-year">{locale === "tr" ? "Yıl" : "Year"} <motion.b animate={{ opacity: [0, 1, 1, 1, 1, 1, 0, 0] }} transition={cycle}>6</motion.b></div>
+    <motion.div className="week-eleven-demo-beam" animate={{ rotate: [-7, -7, -4, -1, 3, 6, 6, -7] }} transition={cycle}><span><small>{locale === "tr" ? "Maliyet" : "Cost"}</small><b>100K</b></span><span><small>{locale === "tr" ? "Fayda" : "Benefit"}</small><motion.b animate={{ opacity: [.45, .55, .7, .8, 1, 1, 1, .45] }} transition={cycle}>108K</motion.b></span></motion.div>
+    <i className="week-eleven-demo-pivot" />
+    <div className="week-eleven-demo-coins">{[0,1,2,3,4,5].map((coin)=><motion.i key={coin} animate={{ y: [-18,-18,0,0,0,-18], opacity: [0,0,1,1,0,0] }} transition={{ duration:10,repeat:Infinity,delay:coin*.18 }}>₺</motion.i>)}</div>
+    <motion.strong className="week-eleven-demo-ok" animate={{ opacity:[0,0,0,0,0,1,1,0], scale:[.8,.8,.8,.8,.8,1,1,.8] }} transition={cycle}>✓</motion.strong>
+  </div>;
+}
+
+function WeekElevenQualityDemo() {
+  const { locale } = useI18n();
+  const cycle = { duration: 10, repeat: Infinity, ease: "easeInOut" as const, times: [0, .14, .3, .5, .66, .8, .92, 1] };
+  return <div className="module-demo week-eleven-quality-demo" aria-hidden="true">
+    {[{id:"A",rate:"75%",good:3},{id:"B",rate:"80%",good:4}].map((line,index)=><motion.div className={`week-eleven-demo-line line-${line.id}`} key={line.id} animate={index===1?{boxShadow:["0 4px 12px #36547518","0 4px 12px #36547518","0 4px 12px #36547518","0 0 0 5px #58b99630","0 0 0 5px #58b99630","0 4px 12px #36547518","0 4px 12px #36547518","0 4px 12px #36547518"]}:undefined} transition={cycle}><b>{line.id}</b><span>{[0,1,2,3,4].map(item=><motion.i key={item} animate={{x:[-24,-24,0,24,24,24,-24,-24],backgroundColor:["#f2bd64","#f2bd64","#f2bd64",item<line.good?"#89d1af":"#ec9d97",item<line.good?"#89d1af":"#ec9d97",item<line.good?"#89d1af":"#ec9d97","#f2bd64","#f2bd64"]}} transition={cycle}/>)}</span><motion.strong animate={{opacity:[0,0,0,0,1,1,0,0]}} transition={cycle}>{line.rate}</motion.strong></motion.div>)}
+    <small>{locale === "tr" ? "Sağlam ürün oranını karşılaştır" : "Compare good-product rates"}</small>
+  </div>;
+}
+
 const demos: Record<ModuleId, () => ReactNode> = {
   1: ModuleOneDemo,
   2: ModuleTwoDemo,
@@ -767,6 +788,10 @@ export function ModuleGameplayDemo({ moduleId, weekId = 1, weekNineVersion = "v1
         ? WeekEightCrisisDemo
       : weekId === 8 && moduleId === 2
         ? WeekEightEvidenceDemo
+      : weekId === 11 && moduleId === 1
+        ? WeekElevenInvestmentDemo
+      : weekId === 11 && moduleId === 2
+        ? WeekElevenQualityDemo
       : demos[moduleId];
   return <MotionConfig reducedMotion="user"><Demo /></MotionConfig>;
 }

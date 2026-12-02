@@ -214,6 +214,16 @@ const weekNineV2ModuleTwoBrief: Record<"tr" | "en", ModuleBrief> = {
   en: { icon: "🧳", title: "Module 2: Criterion Filter", description: "Tap the blue case to open it and read the criterion. Drag it to the blue “Accept” or red “Reject” area. Complete 10 cards." },
 };
 
+const weekElevenModuleOneBrief: Record<"tr" | "en", ModuleBrief> = {
+  tr: { icon: "⚖️", title: "Modül 1: Yatırım Terazisi", description: "Maliyet ile biriken faydayı karşılaştır, yatırımın kendini aştığı ilk tam yılı seç." },
+  en: { icon: "⚖️", title: "Module 1: Investment Scale", description: "Compare cost with accumulated benefit and choose the first full year that moves into net benefit." },
+};
+
+const weekElevenModuleTwoBrief: Record<"tr" | "en", ModuleBrief> = {
+  tr: { icon: "🛡️", title: "Modül 2: Kalite Kapısı", description: "İki hattın sağlam ürün oranını karşılaştır ve daha verimli hattı seç." },
+  en: { icon: "🛡️", title: "Module 2: Quality Gate", description: "Compare the good-product rates of two lines and choose the more efficient line." },
+};
+
 type ModuleStartCountdownProps = {
   weekId?: number;
   moduleId: ModuleId;
@@ -266,6 +276,10 @@ export function ModuleStartCountdown({ weekId = 1, moduleId, weekNineVersion = "
         ? (weekNineVersion === "v2" ? weekNineV2ModuleOneBrief : weekNineV1ModuleOneBrief)[locale]
       : weekId === 9 && moduleId === 2
         ? (weekNineVersion === "v2" ? weekNineV2ModuleTwoBrief : weekNineV1ModuleTwoBrief)[locale]
+      : weekId === 11 && moduleId === 1
+        ? weekElevenModuleOneBrief[locale]
+      : weekId === 11 && moduleId === 2
+        ? weekElevenModuleTwoBrief[locale]
       : moduleBriefs[moduleId];
 
   useEffect(() => {
