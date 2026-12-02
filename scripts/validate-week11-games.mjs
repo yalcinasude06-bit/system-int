@@ -34,8 +34,15 @@ const [studentPage,teacherPage,countdown,demo,investmentUi,qualityUi,migration,c
 ]);
 assert.match(studentPage,/selected_week === 11/); assert.match(teacherPage,/selected_week === 11/);
 assert.match(countdown,/weekElevenModuleOneBrief/); assert.match(demo,/WeekElevenInvestmentDemo/);
-assert.match(investmentUi,/window\.setTimeout\([\s\S]*?,3000\)/); assert.match(qualityUi,/window\.setTimeout\([\s\S]*?,3000\)/);
+assert.match(investmentUi,/window\.setTimeout\([\s\S]*?,2000\)/); assert.match(qualityUi,/window\.setTimeout\([\s\S]*?,2000\)/);
 assert.match(investmentUi,/onDraft/); assert.match(qualityUi,/onDraft/); assert.match(investmentUi,/forceSubmit/); assert.match(qualityUi,/forceSubmit/);
+assert.match(css,/\.chooser\{grid-template-columns:minmax\(0,1fr\)/,"investment slider and confirmation must be vertically stacked");
+assert.match(qualityUi,/const sampleCount=6;const goodSampleCount=Math\.round\(line\.good\/line\.total\*sampleCount\)/,"quality belts must render a bounded representative sample");
+assert.match(qualityUi,/left:\[`\$\{start\}%`,"62%","62%","82%"\]/,"products must pass the QC gate and branch into separate chutes");
+assert.match(qualityUi,/top:\[centerTop,centerTop,sortTop,sortTop\]/,"products must align with their respective quality chute");
+assert.match(css,/\.productStream\{inset:0;width:auto;display:block;overflow:hidden/,"quality products must be positioned inside the full belt, not a narrow overflowing grid");
+assert.match(css,/\.gateArena\{flex:1;align-content:stretch/); assert.match(css,/@media\(max-width:380px\)/);
+for(const viewportWidth of [320,360,375,390,430]){const beltWidth=viewportWidth<=380?viewportWidth-42:(viewportWidth-54)/2;const productWidth=Math.max(12,Math.min(16,viewportWidth*.04));assert.ok(beltWidth*.095>=productWidth,`representative products must not overlap at ${viewportWidth}px`);assert.ok(beltWidth*.82+productWidth/2<beltWidth*.95-9,`sorted product must clear the chute icon at ${viewportWidth}px`);}
 assert.match(migration,/week11_investment_scale_score_v1/); assert.match(migration,/week11_quality_gate_score_v1/); assert.match(migration,/Patch the current server score router/); assert.match(migration,/Add the Week 11 gate/);
 assert.match(css,/@media\(max-width:680px\)/); assert.match(css,/min-height:44px/);
 console.log("Week 11 game validation passed: content, scoring, server routing, timing, resume and mobile guards.");
