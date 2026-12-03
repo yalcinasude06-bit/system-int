@@ -23,6 +23,7 @@ const [migration, studentPage, sessionLib, selector, teacherPage, countdown, dem
   read("supabase/migrations/202610190041_week_eight_crisis_evidence.sql"),
   read("supabase/migrations/202611240001_week_nine_forest_criteria.sql"),
 ]);
+const fishboneComponent = await read("src/components/modules/Week10_CompleteTheFishbone/Week10Fishbone.tsx");
 
 let passed = 0;
 function test(name, fn) { fn(); passed += 1; process.stdout.write(`PASS ${name}\n`); }
@@ -86,7 +87,21 @@ test("Balık kılçığı yeniden yerleştirme ve geçersiz kart/kol temizleme g
   const next = setFishbonePlacement({}, scenario.causes[0].id, "machine");
   assert.equal(next[scenario.causes[0].id], "machine");
   assert.deepEqual(validFishbonePlacements(scenario, { ...next, fake: "human", [scenario.causes[1].id]: "not-a-group" }, fishboneGroups.map((group) => group.id)), next);
+  const moved = setFishbonePlacement(next, scenario.causes[0].id, "human");
+  assert.equal(moved[scenario.causes[0].id], "human");
+  assert.equal(scenario.causes.filter((cause) => moved[cause.id] === "human").length, 1);
+  assert.equal(scenario.causes.filter((cause) => !moved[cause.id]).length, scenario.causes.length - 1);
   assert.deepEqual(setFishbonePlacement(next, scenario.causes[0].id, null), {});
+});
+
+test("Kılçık dalları diyagramın kendisinde etkileşimli; havuzda yalnız yerleştirilmemiş nedenler var", () => {
+  assert.doesNotMatch(fishboneComponent, /groupGrid|groupTarget/, "The detached category answer boxes must stay removed");
+  assert.match(fishboneComponent, /styles\.fishboneBranchCard/);
+  assert.match(fishboneComponent, /selectedCauseId && onPlace\(selectedCauseId, group\.id\)/, "Keyboard/tap placement targets the diagram branches");
+  assert.match(fishboneComponent, /onDrop=\{\(event\).*onPlace\(causeId, group\.id\)/s, "Drag-and-drop targets the same diagram branches");
+  assert.match(fishboneComponent, /scenario\.causes\.filter\(\(cause\) => !placements\[cause\.id\]\)/, "Placed causes must not be duplicated in the pool");
+  assert.match(fishboneComponent, /aria-label=\{`\$\{text\.remove\}: \$\{cause\.text\[locale\]\}`\}/, "Placed causes have an accessible remove control");
+  assert.match(styles, /\.fishboneBranches\{[^}]*grid-template-columns/s, "Branch layout is responsive CSS grid");
 });
 
 test("Balık kılçığı sunucu anahtarıyla mükemmel, kısmi ve yanlış cevap puanlarını üretir", () => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { DragEvent } from "react";
 import { useReducedMotion } from "framer-motion";
 import { Check, RotateCcw, Sparkles, Undo2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nContext";
@@ -55,36 +56,57 @@ function payloadFor(contract: Week10StudentContract, answers: FishboneAnswer[], 
   return { payload: { gameId, selectedQuestionIds: contract.questionIds, answers: rows, currentIndex: index, currentPlacements: placements, completionReason }, score: 0, stage: index + 1 } satisfies ModuleSubmission;
 }
 
-function FishboneDiagram({ locale, scenario, placements, selectedCauseId }: { locale: "tr" | "en"; scenario: FishboneScenario; placements: FishbonePlacement; selectedCauseId: string | null }) {
+function FishboneDiagram({ locale, scenario, placements, selectedCauseId, disabled, onPlace, onRemove, onSelectCause, onDragStart, onDragEnd }: {
+  locale: "tr" | "en";
+  scenario: FishboneScenario;
+  placements: FishbonePlacement;
+  selectedCauseId: string | null;
+  disabled: boolean;
+  onPlace: (causeId: string, groupId: string) => void;
+  onRemove: (causeId: string) => void;
+  onSelectCause: (causeId: string) => void;
+  onDragStart: (event: DragEvent<HTMLLIElement>, causeId: string) => void;
+  onDragEnd: () => void;
+}) {
   const reduce = useReducedMotion();
-  const branchPoints = [
-    { x: 195, y: 70, side: "top" }, { x: 355, y: 70, side: "top" },
-    { x: 195, y: 330, side: "bottom" }, { x: 355, y: 330, side: "bottom" },
-  ];
-  return <svg className={styles.fishboneDiagram} viewBox="0 0 760 400" role="img" aria-label={`${scenario.problem[locale]} · ${locale === "tr" ? "Balık kılçığı neden diyagramı" : "Fishbone cause diagram"}`}>
-    <path d="M92 200H635" className={styles.spine} />
-    {branchPoints.map((point, index) => {
-      const group = fishboneGroups[index]!;
-      const isTop = point.side === "top";
-      const assigned = scenario.causes.filter((cause) => placements[cause.id] === group.id);
-      return <g key={group.id} className={styles.diagramBranch}>
-        <path d={`M${point.x} ${isTop ? 200 : 200} L${point.x + 72} ${point.y}`} className={styles.branchBone} />
-        <circle cx={point.x + 72} cy={point.y} r="19" className={styles.branchJoint} />
-        <text x={point.x + 72} y={point.y + 5} textAnchor="middle" className={styles.branchCount}>{assigned.length}</text>
-        <text x={point.x + 72} y={isTop ? point.y - 28 : point.y + 42} textAnchor="middle" className={styles.branchLabel}>{group.name[locale]}</text>
-        {assigned.map((cause, causeIndex) => <g key={cause.id} className={styles.boneCause}>
-          <path d={isTop ? `M${point.x + 5 + causeIndex * 12} ${200 - causeIndex * 4} L${point.x + 5 + causeIndex * 12} ${111 + causeIndex * 7}` : `M${point.x + 5 + causeIndex * 12} ${200 + causeIndex * 4} L${point.x + 5 + causeIndex * 12} ${289 - causeIndex * 7}`} />
-          <circle cx={point.x + 5 + causeIndex * 12} cy={isTop ? 111 + causeIndex * 7 : 289 - causeIndex * 7} r="5" />
-          <title>{cause.text[locale]}</title>
-        </g>)}
-      </g>;
-    })}
-    <path d="M635 166Q710 166 724 200Q710 234 635 234Z" className={styles.fishHead} />
-    <circle cx="680" cy="188" r="4" className={styles.fishEye} />
-    <text x="680" y="255" textAnchor="middle" className={styles.problemLabel}>{locale === "tr" ? "PROBLEM" : "PROBLEM"}</text>
-    <path d="M85 180Q54 200 85 220" className={styles.fishTail} />
-    {!reduce && selectedCauseId && <circle cx="92" cy="200" r="10" className={styles.selectedPulse} />}
-  </svg>;
+  const topCount = Math.ceil(fishboneGroups.length / 2);
+  const branchPoints = fishboneGroups.map((_, index) => {
+    const isTop = index < topCount;
+    const position = isTop ? index : index - topCount;
+    const countOnSide = isTop ? topCount : fishboneGroups.length - topCount;
+    return { x: 170 + ((position + 1) * 430) / (countOnSide + 1), y: isTop ? 70 : 330 };
+  });
+  const text = copy[locale];
+  const branchName = locale === "tr" ? "dalına dokunarak yerleştir" : "tap this branch to place";
+  const emptyLabel = locale === "tr" ? "Neden bekliyor" : "Waiting for a cause";
+  return <div className={styles.fishboneBoard} role="group" aria-label={`${scenario.problem[locale]} · ${locale === "tr" ? "Balık kılçığı neden diyagramı" : "Fishbone cause diagram"}`}>
+    <svg className={styles.fishboneDiagram} viewBox="0 0 760 400" aria-hidden="true" focusable="false">
+      <path d="M92 200H635" className={styles.spine} />
+      {branchPoints.map((point) => <path key={`${point.x}-${point.y}`} d={`M${point.x} 200L${point.x + 72} ${point.y}`} className={styles.branchBone} />)}
+      <path d="M635 166Q710 166 724 200Q710 234 635 234Z" className={styles.fishHead} />
+      <circle cx="680" cy="188" r="4" className={styles.fishEye} />
+      <path d="M85 180Q54 200 85 220" className={styles.fishTail} />
+      {!reduce && selectedCauseId && <circle cx="92" cy="200" r="10" className={styles.selectedPulse} />}
+    </svg>
+    <div className={styles.fishboneBranches} style={{ gridTemplateColumns: `repeat(${topCount}, minmax(0, 1fr))` }}>
+      {fishboneGroups.map((group, index) => {
+        const isTop = index < topCount;
+        const gridColumn = isTop ? index + 1 : index - topCount + 1;
+        const assigned = scenario.causes.filter((cause) => placements[cause.id] === group.id);
+        return <section key={group.id} data-branch-id={group.id} className={`${styles.fishboneBranchCard} ${selectedCauseId ? styles.branchReady : ""}`} style={{ gridColumn, gridRow: isTop ? 1 : 2 }} onDragOver={(event) => { if (!disabled) event.preventDefault(); }} onDrop={(event) => { event.preventDefault(); const causeId = event.dataTransfer.getData("text/plain") || undefined; if (causeId) onPlace(causeId, group.id); }} aria-label={`${group.name[locale]}, ${assigned.length} ${text.assigned}`}>
+          <button type="button" data-branch-target className={styles.branchTarget} disabled={disabled || !selectedCauseId} onClick={() => selectedCauseId && onPlace(selectedCauseId, group.id)} aria-label={`${group.name[locale]} · ${assigned.length} ${text.assigned}${selectedCauseId ? ` · ${text.select}` : ""}`}>
+            <span>{group.name[locale]}</span><b>{assigned.length}</b>
+          </button>
+          {assigned.length > 0 ? <ul className={styles.branchCauses}>
+            {assigned.map((cause) => <li key={cause.id} data-placed-cause={cause.id} className={`${styles.branchCause} ${selectedCauseId === cause.id ? styles.selectedCard : ""}`} draggable={!disabled} onDragStart={(event) => onDragStart(event, cause.id)} onDragEnd={onDragEnd}>
+              <button type="button" className={styles.branchCauseText} disabled={disabled} onClick={() => onSelectCause(cause.id)} aria-pressed={selectedCauseId === cause.id}>{cause.text[locale]}</button>
+              <button type="button" className={styles.branchRemove} aria-label={`${text.remove}: ${cause.text[locale]}`} disabled={disabled} onClick={() => onRemove(cause.id)}><Undo2 size={16} /></button>
+            </li>)}
+          </ul> : <p className={styles.emptyBranch}>{selectedCauseId ? branchName : emptyLabel}</p>}
+        </section>;
+      })}
+    </div>
+  </div>;
 }
 
 export function Week10Fishbone({ contract, existingDraft, existingSubmission, forceSubmit, onDraft, onSubmit }: LearningModuleProps & { contract: Week10StudentContract }) {
@@ -172,32 +194,24 @@ export function Week10Fishbone({ contract, existingDraft, existingSubmission, fo
   if (!scenario) return <section className={styles.shell} role="alert">{text.keyMissing}</section>;
 
   const assignedCount = Object.keys(placements).length;
-  const placedGroupCount = (groupId: string) => Object.values(placements).filter((value) => value === groupId).length;
 
   return <section className={styles.shell} data-week10-game="fishbone">
     <header className={styles.header}><b>{text.title}</b><span>{text.progress} <strong>{index + 1}/{questionIds.length}</strong></span></header>
     <div className={styles.progress}>{questionIds.map((id, item) => <i key={id} className={item < index ? styles.done : item === index ? styles.active : ""} />)}</div>
     <div className={styles.brief}><span>{text.event}</span><h1>{scenario.event[locale]}</h1><p><b>{text.problem}</b> · {scenario.problem[locale]}</p></div>
     <p className={styles.instruction}>{text.instruction}</p>
-    <FishboneDiagram locale={locale} scenario={scenario} placements={placements} selectedCauseId={selectedCauseId} />
-    <div className={styles.groupGrid} aria-label={locale === "tr" ? "Balık kılçığı dalları" : "Fishbone branches"}>
-      {fishboneGroups.map((group, groupIndex) => <button key={group.id} type="button" className={`${styles.groupTarget} ${styles[`group${groupIndex}`]} ${selectedCauseId ? styles.targetReady : ""}`} disabled={busy || locked || forceSubmit} onClick={() => selectedCauseId && void place(selectedCauseId, group.id)} onDragOver={(event) => { if (!busy && !forceSubmit) event.preventDefault(); }} onDrop={(event) => { event.preventDefault(); const causeId = event.dataTransfer.getData("text/plain") || dragCause.current; if (causeId) void place(causeId, group.id); }} aria-label={`${group.name[locale]}, ${placedGroupCount(group.id)} ${text.assigned}`}>
-        <span>{group.name[locale]}</span><b>{placedGroupCount(group.id)}</b>
-        {scenario.causes.filter((cause) => placements[cause.id] === group.id).map((cause) => <small key={cause.id} onClick={(event) => { event.stopPropagation(); void remove(cause.id); }}>{cause.text[locale]} <i aria-hidden="true">×</i></small>)}
-      </button>)}
+    <FishboneDiagram locale={locale} scenario={scenario} placements={placements} selectedCauseId={selectedCauseId} disabled={Boolean(busy || locked || forceSubmit)} onPlace={(causeId, groupId) => void place(causeId, groupId)} onRemove={(causeId) => void remove(causeId)} onSelectCause={(causeId) => setSelectedCauseId((current) => current === causeId ? null : causeId)} onDragStart={(event, causeId) => { dragCause.current = causeId; event.dataTransfer.setData("text/plain", causeId); }} onDragEnd={() => { dragCause.current = null; }} />
+    <div className={styles.causePool} data-cause-pool>
+      <h2>{locale === "tr" ? "Yerleştirilecek nedenler" : "Causes to place"}</h2>
+      <div className={styles.causeList} aria-label={locale === "tr" ? "Yerleştirilecek neden kartları" : "Cause cards to place"}>
+      {scenario.causes.filter((cause) => !placements[cause.id]).map((cause) => <div key={cause.id} data-cause-card={cause.id} className={`${styles.causeCard} ${selectedCauseId === cause.id ? styles.selectedCard : ""}`} draggable={!busy && !locked && !forceSubmit} onDragStart={(event) => { dragCause.current = cause.id; event.dataTransfer.setData("text/plain", cause.id); }} onDragEnd={() => { dragCause.current = null; }}>
+        <button type="button" data-cause-id={cause.id} disabled={busy || locked || forceSubmit} onClick={() => setSelectedCauseId((current) => current === cause.id ? null : cause.id)} aria-pressed={selectedCauseId === cause.id}>
+          <span>{cause.text[locale]}</span><small>{text.select}</small>
+        </button>
+      </div>)}
+      </div>
     </div>
-    <div className={styles.causeList} aria-label={locale === "tr" ? "Olası neden kartları" : "Possible-cause cards"}>
-      {scenario.causes.map((cause) => {
-        const groupId = placements[cause.id];
-        return <div key={cause.id} className={`${styles.causeCard} ${selectedCauseId === cause.id ? styles.selectedCard : ""} ${groupId ? styles.placedCard : ""}`} draggable={!busy && !forceSubmit} onDragStart={(event) => { dragCause.current = cause.id; event.dataTransfer.setData("text/plain", cause.id); }} onDragEnd={() => { dragCause.current = null; }}>
-          <button type="button" disabled={busy || forceSubmit} onClick={() => { if (groupId) void remove(cause.id); else setSelectedCauseId((current) => current === cause.id ? null : cause.id); }} aria-pressed={selectedCauseId === cause.id}>
-            <span>{cause.text[locale]}</span><small>{groupId ? fishboneGroups.find((group) => group.id === groupId)?.name[locale] : text.select}</small>
-          </button>
-          {groupId && <button type="button" className={styles.removeCard} aria-label={`${text.remove}: ${cause.text[locale]}`} disabled={busy || forceSubmit} onClick={() => void remove(cause.id)}><Undo2 size={17} /></button>}
-        </div>;
-      })}
-    </div>
-    <div className={styles.footer}><span>{assignedCount}/5 {locale === "tr" ? "neden yerleştirildi" : "causes placed"}</span><button type="button" disabled={busy || assignedCount !== 5 || failed} onClick={() => void advance()}>{index === 4 ? text.finish : text.next} <Check size={17} /></button></div>
+    <div className={styles.footer}><span>{assignedCount}/{scenario.causes.length} {locale === "tr" ? "neden yerleştirildi" : "causes placed"}</span><button type="button" disabled={busy || assignedCount !== scenario.causes.length || failed} onClick={() => void advance()}>{index === 4 ? text.finish : text.next} <Check size={17} /></button></div>
     {failed && <div className={styles.saveError} role="alert"><span>{text.saveError}</span><button type="button" disabled={busy} onClick={() => void save(refs.current.answers, refs.current.index, refs.current.placements).then(() => setFailed(false)).catch(() => setFailed(true))}><RotateCcw size={16} />{text.retry}</button></div>}
     {busy && <span className={styles.saving} role="status">{text.saved}</span>}
   </section>;
