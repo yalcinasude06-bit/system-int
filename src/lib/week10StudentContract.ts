@@ -1,0 +1,30 @@
+type Week10SessionContext = {
+  selected_week: number;
+  current_module: number;
+  current_run_number: number;
+  is_module_started: boolean;
+  module_stage: number;
+};
+
+export type Week10ContractIdentity = {
+  version?: unknown;
+  moduleId?: unknown;
+  runNumber?: unknown;
+  questionIds?: unknown;
+  correctGroups?: unknown;
+};
+
+export function shouldLoadWeek10StudentContract(session: Week10SessionContext) {
+  return session.selected_week === 10
+    && (session.current_module === 1 || session.current_module === 2)
+    && session.current_run_number > 0
+    && (session.is_module_started || session.module_stage >= 3);
+}
+
+export function week10ContractMatchesSession(contract: Week10ContractIdentity | null | undefined, session: Week10SessionContext) {
+  if (!contract || contract.version !== "v1" || contract.moduleId !== session.current_module || contract.runNumber !== session.current_run_number) return false;
+  return Array.isArray(contract.questionIds)
+    && contract.questionIds.length === 5
+    && contract.questionIds.every((id) => typeof id === "string")
+    && new Set(contract.questionIds).size === 5;
+}

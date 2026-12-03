@@ -64,6 +64,11 @@ const weekElevenModules: typeof weekOneModules = [
   { id: 2, title: "Kalite Kapısı", subtitle: "5 vaka · sağlam ürün oranı", description: "İki üretim hattının sağlam ürün oranlarını karşılaştır ve daha verimli hattı seç.", Icon: ShieldCheck },
 ];
 
+const weekTenModules: typeof weekOneModules = [
+  { id: 1, title: "Kılçığı Tamamla", subtitle: "5 senaryo · 5 neden · 100 puan", description: "Beş olası nedeni Makine/Ekipman, İnsan, Metot veya Malzeme dallarına yerleştir.", Icon: Workflow },
+  { id: 2, title: "Pareto Yapbozu", subtitle: "5 senaryo · frekans sıralaması · 100 puan", description: "Frekans kartlarını büyükten küçüğe sırala, kümülatif eğriyi izle ve öncelik bölgesini seç.", Icon: BarChart3 },
+];
+
 export function WeekSelector({ activeWeek, onChange, disabled }: { activeWeek: number; onChange: (week: number) => void; disabled?: boolean }) {
   return (
     <div className="week-tabs dashboard-week-tabs" role="tablist" aria-label="Ders haftası">
@@ -101,7 +106,7 @@ type ModuleSelectorProps = {
 
 export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModuleStarted, currentModuleTurn, moduleTurnCounters, submittedCount, totalStudents, disabled, onStart, onFinish, onViewResults }: ModuleSelectorProps) {
   const { locale } = useI18n();
-  if (activeWeek !== 1 && activeWeek !== 3 && activeWeek !== 4 && activeWeek !== 5 && activeWeek !== 6 && activeWeek !== 7 && activeWeek !== 8 && activeWeek !== 9 && activeWeek !== 11) {
+  if (activeWeek !== 1 && activeWeek !== 3 && activeWeek !== 4 && activeWeek !== 5 && activeWeek !== 6 && activeWeek !== 7 && activeWeek !== 8 && activeWeek !== 9 && activeWeek !== 10 && activeWeek !== 11) {
     return (
       <div className="coming-soon-card" role="status">
         <span aria-hidden="true">🚧</span>
@@ -110,7 +115,7 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
     );
   }
 
-  const modules = activeWeek === 1 ? weekOneModules : activeWeek === 3 ? weekThreeModules : activeWeek === 4 ? weekFourModules : activeWeek === 5 ? weekFiveModules : activeWeek === 6 ? weekSixModules : activeWeek === 7 ? weekSevenModules : activeWeek === 8 ? weekEightModules : activeWeek === 9 ? weekNineModules : weekElevenModules;
+  const modules = activeWeek === 1 ? weekOneModules : activeWeek === 3 ? weekThreeModules : activeWeek === 4 ? weekFourModules : activeWeek === 5 ? weekFiveModules : activeWeek === 6 ? weekSixModules : activeWeek === 7 ? weekSevenModules : activeWeek === 8 ? weekEightModules : activeWeek === 9 ? weekNineModules : activeWeek === 10 ? weekTenModules : weekElevenModules;
 
   return (
     <div className="dashboard-module-list" role="list" aria-label={`Hafta ${activeWeek} modülleri`}>
@@ -121,6 +126,12 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
             ? "Tap a numbered point in the forest scene, read its description, and answer with “Choose this answer”. Complete five stages."
             : "Open a numbered blue case, read the criterion, then drag it to the blue Accept or red Reject area. Complete ten cards."
           : description;
+        const week10Title = activeWeek === 10 && locale === "en" ? (id === 1 ? "Complete the Fishbone" : "Pareto Puzzle") : title;
+        const week10Description = activeWeek === 10 && locale === "en"
+          ? id === 1
+            ? "Place five possible causes under Machine/Equipment, People, Method, or Material."
+            : "Order frequency cards from highest to lowest, follow the cumulative curve, and choose the priority zone."
+          : description;
         const isActive = activeModule === id;
         const isLive = isActive && isModuleStarted;
         const isFinished = isActive && !isModuleStarted && moduleStage >= 3;
@@ -128,11 +139,12 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
         const hasPlayed = moduleTurn > 0;
         const everyoneCompleted = isLive && totalStudents > 0 && submittedCount >= totalStudents;
         return (
-          <article className={`dashboard-module-row ${activeWeek === 9 ? "week9-module-row" : ""} ${isActive ? "active" : ""} ${isLive ? "live" : ""}`} key={id} role="listitem">
+          <article className={`dashboard-module-row ${activeWeek === 9 ? "week9-module-row" : activeWeek === 10 ? "week10-module-row" : ""} ${isActive ? "active" : ""} ${isLive ? "live" : ""}`} key={id} role="listitem">
             <span className="dashboard-module-number">{String(id).padStart(2, "0")}</span>
             <span className="dashboard-module-icon"><Icon size={25} /></span>
-            <h2>{displayTitle}</h2>
+            <h2>{activeWeek === 10 ? week10Title : displayTitle}</h2>
             {activeWeek === 9 && <p className="week9-module-description">{week9Description}</p>}
+            {activeWeek === 10 && <p className="week10-module-description">{week10Description}</p>}
             {isLive && <span className={`module-progress-badge ${everyoneCompleted ? "complete" : ""}`} aria-live="polite">
               {everyoneCompleted ? <><CheckCircle2 size={17} /> {currentModuleTurn}. Oynanış: Herkes Tamamladı!</> : <><UsersRound size={17} /> {currentModuleTurn}. Oynanış: {submittedCount} / {totalStudents}</>}
             </span>}

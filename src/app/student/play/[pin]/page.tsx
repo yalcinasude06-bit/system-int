@@ -34,6 +34,8 @@ import { Week9CriterionFilter, Week9ForestImpact } from "@/components/modules/We
 import { Week9V2Game } from "@/components/modules/Week9_ForestImpact/Week9V2";
 import { Week11InvestmentScale } from "@/components/modules/Week11_InvestmentScale";
 import { Week11QualityGate } from "@/components/modules/Week11_QualityGate";
+import { Week10Fishbone } from "@/components/modules/Week10_CompleteTheFishbone/Week10Fishbone";
+import { Week10Pareto } from "@/components/modules/Week10_CompleteTheFishbone/Week10Pareto";
 import { getRemainingCountdown } from "@/lib/moduleCountdown";
 import { isStaleWeek9SessionRead, MODULE_STARTED_EVENT, moduleStartedEventKey, moduleStartChannelTopic, parseModuleStartedPayload, shouldRefreshForModuleStart } from "@/lib/moduleStartRealtime";
 import { getStudentGameState, getStudentSessionStatus, saveModuleDraft, saveSubmission, submitModuleFeedback } from "@/lib/session";
@@ -51,6 +53,7 @@ export default function StudentPlayPage() {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [draft, setDraft] = useState<ModuleDraft | null>(null);
   const [week9Contract, setWeek9Contract] = useState<import("@/lib/session").Week9StudentContract | null>(null);
+  const [week10Contract, setWeek10Contract] = useState<import("@/lib/session").Week10StudentContract | null>(null);
   const [classmates, setClassmates] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -100,6 +103,7 @@ export default function StudentPlayPage() {
         setSubmissions(gameState.submissions);
         setDraft(gameState.draft || null);
         setWeek9Contract(gameState.week9_contract || null);
+        setWeek10Contract(gameState.week10_contract || null);
         setClassmates(gameState.classmates);
         setProfile(gameState.profile);
         setFeedbackKeys(gameState.feedback_keys || []);
@@ -153,7 +157,7 @@ export default function StudentPlayPage() {
         sessionSnapshot.current = status.session;
         setSession(status.session);
         setStudent((current) => current ? { ...current, ...status.student } : current);
-        if (roundChanged) await load(status.session.selected_week === 9 || previous?.selected_week === 9);
+        if (roundChanged) await load(status.session.selected_week === 9 || previous?.selected_week === 9 || status.session.selected_week === 10 || previous?.selected_week === 10);
       } catch (caught) {
         setError(caught instanceof Error ? caught.message : "Oturum durumu yüklenemedi.");
       }
@@ -340,7 +344,7 @@ export default function StudentPlayPage() {
       score: submission.score,
       updated_at: new Date().toISOString(),
     };
-    const requireConfirmedDraft = session.selected_week === 9;
+    const requireConfirmedDraft = session.selected_week === 9 || session.selected_week === 10;
     if (!requireConfirmedDraft) setDraft(nextDraft);
     const task = saveModuleDraft({
         sessionId: session.id,
@@ -416,8 +420,8 @@ export default function StudentPlayPage() {
     : 8;
   const ranking = [...classmates].sort((a, b) => b.session_score - a.session_score || a.joined_at.localeCompare(b.joined_at));
   const ownRank = ranking.findIndex((item) => item.id === student.id) + 1;
-  const compactStudentGame = ((session.selected_week === 5 && session.current_module <= 3) || (session.selected_week === 6 && session.current_module <= 3) || (session.selected_week === 7 && session.current_module <= 3) || (session.selected_week === 8 && session.current_module <= 2) || (session.selected_week === 9 && session.current_module <= 2) || (session.selected_week === 11 && session.current_module <= 2)) && session.is_module_started && !activeSubmission && !isAnswerReviewing;
-  const visibleSessionScore = session.selected_week === 9 && session.is_module_started && activeSubmission
+  const compactStudentGame = ((session.selected_week === 5 && session.current_module <= 3) || (session.selected_week === 6 && session.current_module <= 3) || (session.selected_week === 7 && session.current_module <= 3) || (session.selected_week === 8 && session.current_module <= 2) || (session.selected_week === 9 && session.current_module <= 2) || (session.selected_week === 10 && session.current_module <= 2) || (session.selected_week === 11 && session.current_module <= 2)) && session.is_module_started && !activeSubmission && !isAnswerReviewing;
+  const visibleSessionScore = (session.selected_week === 9 || session.selected_week === 10) && session.is_module_started && activeSubmission
     ? Math.max(0, student.session_score - scoreEarned)
     : student.session_score;
   const studentNav = <Navbar compactStudentGame={compactStudentGame} studentContext={{ sessionTitle: session.title, week: session.selected_week, studentName: student.nickname, studentNumber: student.student_number, score: visibleSessionScore, onLeave: () => { localStorage.removeItem(`system-lab:${pin}:student`); router.push("/"); } }} />;
@@ -436,7 +440,8 @@ export default function StudentPlayPage() {
     || (session.selected_week === 7 && session.current_module <= 3)
     || (session.selected_week === 8 && session.current_module <= 2)
     || (session.selected_week === 9 && session.current_module <= 2)
-    || (session.selected_week === 11 && session.current_module <= 2);
+    || (session.selected_week === 11 && session.current_module <= 2)
+    || (session.selected_week === 10 && session.current_module <= 2);
   if (!isSupportedModule) return <>{studentNav}<main className="container page"><div className="student-waiting-card panel"><span className="waiting-illustration">🚧</span><span className="eyebrow">Hafta {session.selected_week}</span><h1>Yeni içerikler hazırlanıyor</h1><p>Bu haftanın modülleri ve interaktif içerikleri yakında eklenecektir.</p><div className="waiting-pulse"><i /> Öğretmenin yönlendirmesini bekleyin</div></div></main></>;
 
   if (!isAnswerReviewing && resultsRevealed && !activeSubmission) return <>{studentNav}<main className="container page"><section className="student-waiting-card panel"><span className="waiting-illustration">⏳</span><span className="eyebrow">Sonuç hazırlanıyor</span><h1>Puanın hesaplanıyor…</h1><div className="waiting-pulse"><i /> Sonuç kaydı alınıyor</div></section></main></>;
@@ -529,6 +534,14 @@ export default function StudentPlayPage() {
         ? week9Contract?.version === "v2"
           ? <Week9V2Game key={activeModuleKey} moduleId={2} contract={week9Contract} seedKey={`${session.id}:${student.id}:${student.student_number}:9:2:${session.current_run_number}`} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(2, draft)} onSubmit={(submission) => submit(2, submission)} />
           : <Week9CriterionFilter key={activeModuleKey} seedKey={`${session.id}:${student.id}:${student.student_number}:9:2:${session.current_run_number}`} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(2, draft)} onSubmit={(submission) => submit(2, submission)} />
+      : session.selected_week === 10 && session.current_module === 1
+        ? week10Contract
+          ? <Week10Fishbone key={activeModuleKey} contract={week10Contract} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(1, draft)} onSubmit={(submission) => submit(1, submission)} />
+          : <div className="notice" role="status">Oyun sözleşmesi yükleniyor…</div>
+      : session.selected_week === 10 && session.current_module === 2
+        ? week10Contract
+          ? <Week10Pareto key={activeModuleKey} contract={week10Contract} seedKey={`${session.id}:${student.id}:${student.student_number}:10:2:${session.current_run_number}`} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(2, draft)} onSubmit={(submission) => submit(2, submission)} />
+          : <div className="notice" role="status">Oyun sözleşmesi yükleniyor…</div>
       : session.selected_week === 11 && session.current_module === 1
         ? <Week11InvestmentScale key={activeModuleKey} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(1, draft)} onSubmit={(submission) => submit(1, submission)} />
       : session.selected_week === 11 && session.current_module === 2

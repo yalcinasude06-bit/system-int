@@ -428,7 +428,7 @@ test("Week 9 waits for start before contract lookup and rejects state/contract r
 test("Week 9 student refreshes discard stale reads and force a current full load after round changes", () => {
   assert.match(studentPage, /const studentStateReadRevision = useRef\(0\)/);
   assert.match(studentPage, /isStaleWeek9SessionRead\(requestRevision, studentStateReadRevision\.current/);
-  assert.match(studentPage, /load\(status\.session\.selected_week === 9 \|\| previous\?\.selected_week === 9\)/);
+  assert.match(studentPage, /load\(status\.session\.selected_week === 9 \|\| previous\?\.selected_week === 9 \|\| status\.session\.selected_week === 10 \|\| previous\?\.selected_week === 10\)/, "Versioned Week 9 and Week 10 runs force a fresh contract read after a session transition");
   assert.match(studentPage, /if \(fullLoadInFlight\.current && !forceRefresh\)/);
 });
 

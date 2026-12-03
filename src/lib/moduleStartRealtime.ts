@@ -18,7 +18,8 @@ export function isStaleWeek9SessionRead(
   responseWeek: number,
   currentWeek: number | null,
 ) {
-  return requestRevision !== latestRevision && (responseWeek === 9 || currentWeek === 9);
+  return requestRevision !== latestRevision
+    && ((responseWeek === 9 || currentWeek === 9) || (responseWeek === 10 || currentWeek === 10));
 }
 
 export function moduleStartChannelTopic(sessionId: string) {

@@ -1,6 +1,7 @@
 import type { ModuleDraft, ModuleId, Session, Student, StudentProfile, Submission } from "@/types";
 import { requireSupabase } from "./supabase";
 import { shouldLoadWeek9StudentContract, week9ContractMatchesSession } from "./week9StudentContract";
+import { shouldLoadWeek10StudentContract, week10ContractMatchesSession, type Week10ContractIdentity } from "./week10StudentContract";
 
 type DatabaseFailure = { code?: string; message?: string };
 
@@ -99,6 +100,7 @@ export interface StudentGameState {
   feedback_keys: string[];
   draft?: ModuleDraft | null;
   week9_contract?: Week9StudentContract | null;
+  week10_contract?: Week10StudentContract | null;
 }
 
 export interface Week9StudentContract {
@@ -108,6 +110,14 @@ export interface Week9StudentContract {
   poolId: string | null;
   questionIds: string[];
   optionIds: string[][];
+}
+
+export interface Week10StudentContract {
+  version: "v1";
+  moduleId: 1 | 2;
+  runNumber: number;
+  questionIds: string[];
+  correctGroups?: Record<string, string> | null;
 }
 
 export interface StudentSessionStatus {
@@ -143,6 +153,22 @@ export async function getStudentGameState(pin: string, studentId: string): Promi
           throw new Error("Oturum durumu yüklenemedi.");
         }
         state.week9_contract = parsedContract;
+      }
+      if (shouldLoadWeek10StudentContract(state.session)) {
+        const { data: contract, error: contractError } = await client.rpc("get_week10_student_contract", {
+          target_pin: pin,
+          target_student_id: studentId,
+        });
+        if (contractError) throw contractError;
+        const parsedContract = contract as Week10StudentContract;
+        if (!week10ContractMatchesSession(parsedContract as Week10ContractIdentity, state.session)) {
+          if (attempt < 3) {
+            await retryDelay(attempt);
+            continue;
+          }
+          throw new Error("Oturum durumu yüklenemedi.");
+        }
+        state.week10_contract = parsedContract;
       }
       return state;
     } catch (caught) {

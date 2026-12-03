@@ -128,6 +128,6 @@ assert.match(migration, /answer_index is distinct from next_answers -> answer_in
 assert.match(migration, /draft\.week_id = 9 and draft\.module_id in \(1,2\) then public\.week9_module_score_v1/);
 assert.match(migration, /for update/);
 assert.match(studentPage, /const resultsRevealed = !isModuleStarted && \(session\?\.module_stage \?\? 0\) >= 3/);
-assert.match(studentPage, /session\.selected_week === 9 && session\.is_module_started && activeSubmission/);
+assert.match(studentPage, /\(session\.selected_week === 9 \|\| session\.selected_week === 10\) && session\.is_module_started && activeSubmission/, "Active scores stay hidden during both Week 9 and Week 10 runs");
 assert.match(studentPage, /Math\.max\(0, student\.session_score - scoreEarned\)/);
 console.log(`Week 9 content/selection/scoring checks passed: 25 + 25 items; ${seenForest.size} forest and ${seenCriteria.size} criterion selections across 500 seeds.`);

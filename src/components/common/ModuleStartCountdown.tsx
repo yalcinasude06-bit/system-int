@@ -224,6 +224,16 @@ const weekElevenModuleTwoBrief: Record<"tr" | "en", ModuleBrief> = {
   en: { icon: "🛡️", title: "Module 2: Quality Gate", description: "Compare the good-product rates of two lines and choose the more efficient line." },
 };
 
+const weekTenModuleOneBrief: Record<"tr" | "en", ModuleBrief> = {
+  tr: { icon: "🐟", title: "Modül 1: Kılçığı Tamamla", description: "Her senaryodaki beş nedeni Makine/Ekipman, İnsan, Metot veya Malzeme dalına yerleştir. Beş senaryoyu tamamla." },
+  en: { icon: "🐟", title: "Module 1: Complete the Fishbone", description: "Place each scenario’s five causes under Machine/Equipment, People, Method, or Material. Complete five scenarios." },
+};
+
+const weekTenModuleTwoBrief: Record<"tr" | "en", ModuleBrief> = {
+  tr: { icon: "📊", title: "Modül 2: Pareto Yapbozu", description: "Her senaryoda frekansları büyükten küçüğe sırala, kümülatif eğriyi izle ve en az %80'i kapsayan öncelik grubunu seç." },
+  en: { icon: "📊", title: "Module 2: Pareto Puzzle", description: "Order frequencies from highest to lowest, follow the cumulative curve, and choose the smallest priority group covering at least 80%." },
+};
+
 type ModuleStartCountdownProps = {
   weekId?: number;
   moduleId: ModuleId;
@@ -276,6 +286,10 @@ export function ModuleStartCountdown({ weekId = 1, moduleId, weekNineVersion = "
         ? (weekNineVersion === "v2" ? weekNineV2ModuleOneBrief : weekNineV1ModuleOneBrief)[locale]
       : weekId === 9 && moduleId === 2
         ? (weekNineVersion === "v2" ? weekNineV2ModuleTwoBrief : weekNineV1ModuleTwoBrief)[locale]
+      : weekId === 10 && moduleId === 1
+        ? weekTenModuleOneBrief[locale]
+      : weekId === 10 && moduleId === 2
+        ? weekTenModuleTwoBrief[locale]
       : weekId === 11 && moduleId === 1
         ? weekElevenModuleOneBrief[locale]
       : weekId === 11 && moduleId === 2

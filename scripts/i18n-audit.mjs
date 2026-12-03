@@ -30,7 +30,50 @@ function propertyName(property) {
   return property.name && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) ? property.name.text : "";
 }
 
-function isLocalizedContent(node) {
+const week10ContentPath = path.resolve(sourceRoot, "components/modules/Week10_CompleteTheFishbone/week10Content.ts");
+
+function week10DataRoot(arrayNode, allowedNames) {
+  for (let current = arrayNode; current; current = current.parent) {
+    if (ts.isVariableDeclaration(current) && ts.isIdentifier(current.name) && allowedNames.includes(current.name.text)) {
+      return current.name.text;
+    }
+  }
+  return null;
+}
+
+function isValidWeek10Pair(pair) {
+  const [turkish, english] = pair.elements;
+  const isString = element => Boolean(element) && (ts.isStringLiteral(element) || ts.isNoSubstitutionTemplateLiteral(element));
+  return pair.elements.length === 2 && pair.elements.every(isString)
+    && Boolean(turkish.text.trim() && english.text.trim())
+    && turkishCharacters.test(turkish.text)
+    && !turkishCharacters.test(english.text);
+}
+
+function isWeek10LocalizedContent(node, filePath) {
+  if (path.resolve(filePath) !== week10ContentPath) return false;
+  for (let current = node.parent; current; current = current.parent) {
+    if (!ts.isArrayLiteralExpression(current)) continue;
+    const rootName = week10DataRoot(current, ["fishboneRows", "paretoPoolDefinitions", "paretoRows"]);
+    if (!rootName) continue;
+
+    if (current.elements.length === 2 && isValidWeek10Pair(current)) return true;
+
+    const rowId = current.elements[0];
+    if (!ts.isStringLiteral(rowId) && !ts.isNoSubstitutionTemplateLiteral(rowId)) continue;
+    const ownIndex = current.elements.indexOf(node);
+    let pairIndexes = null;
+    if (rootName === "fishboneRows" && rowId.text.startsWith("FB-") && (ownIndex === 1 || ownIndex === 2)) pairIndexes = [1, 2];
+    if (rootName === "fishboneRows" && rowId.text.startsWith("FB-") && (ownIndex === 3 || ownIndex === 4)) pairIndexes = [3, 4];
+    if (rootName === "paretoRows" && rowId.text.startsWith("PAR-") && (ownIndex === 1 || ownIndex === 2)) pairIndexes = [1, 2];
+    if (!pairIndexes) continue;
+    const pair = { elements: pairIndexes.map(index => current.elements[index]) };
+    if (isValidWeek10Pair(pair) && pairIndexes.includes(ownIndex)) return true;
+  }
+  return false;
+}
+
+function isLocalizedContent(node, filePath) {
   for (let current = node.parent; current; current = current.parent) {
     if (ts.isCallExpression(current)) {
       const callee = current.expression;
@@ -47,7 +90,7 @@ function isLocalizedContent(node) {
       if (keys.has("en")) return true;
     }
   }
-  return false;
+  return isWeek10LocalizedContent(node, filePath);
 }
 
 function auditSourceFile(filePath, dictionaryKeys) {
@@ -56,7 +99,7 @@ function auditSourceFile(filePath, dictionaryKeys) {
   const missing = [];
   const inspect = (node) => {
     const literal = ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) ? node.text : ts.isJsxText(node) ? node.text.trim() : "").replaceAll("&amp;", "&");
-    if (literal && turkishCharacters.test(literal) && !isLocalizedContent(node) && !dictionaryKeys.has(literal)) {
+    if (literal && turkishCharacters.test(literal) && !isLocalizedContent(node, filePath) && !dictionaryKeys.has(literal)) {
       const position = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
       missing.push(`${path.relative(projectRoot, filePath)}:${position.line + 1} → ${literal}`);
     }

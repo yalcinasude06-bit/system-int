@@ -765,6 +765,25 @@ function WeekElevenQualityDemo() {
   </div>;
 }
 
+function WeekTenFishboneDemo() {
+  const { locale } = useI18n();
+  const labels = [{ tr: "Makine", en: "Machine" }, { tr: "İnsan", en: "People" }, { tr: "Metot", en: "Method" }, { tr: "Malzeme", en: "Material" }];
+  return <div className="module-demo week-ten-fishbone-demo" aria-hidden="true">
+    <div className="week-ten-fishbone-spine"><span>{locale === "tr" ? "PROBLEM" : "PROBLEM"}</span></div>
+    <div className="week-ten-fishbone-branches">{labels.map((label, index) => <motion.span key={label.en} animate={{ y: [0, -2, 0], scale: [1, 1.035, 1] }} transition={{ duration: 2.8, repeat: Infinity, delay: index * .18 }}>{label[locale]}<i>{["⚙", "♙", "≋", "▧"][index]}</i></motion.span>)}</div>
+    <motion.div className="week-ten-fishbone-cause" animate={{ x: [0, 18, 18, 0], y: [0, 0, -5, 0], opacity: [1, 1, .6, 1] }} transition={{ duration: 3.8, repeat: Infinity }}><b>{locale === "tr" ? "Neden kartı" : "Cause card"}</b><span>→</span></motion.div>
+  </div>;
+}
+
+function WeekTenParetoDemo() {
+  const { locale } = useI18n();
+  return <div className="module-demo week-ten-pareto-demo" aria-hidden="true">
+    <div className="week-ten-pareto-bars">{[78, 58, 42, 31, 19].map((height, index) => <motion.i key={height} style={{ height: `${height}%` }} animate={{ opacity: [.72, 1, .72] }} transition={{ duration: 2.6, repeat: Infinity, delay: index * .14 }}><b>{[42, 26, 12, 12, 8][index]}</b></motion.i>)}</div>
+    <svg viewBox="0 0 100 45" preserveAspectRatio="none"><path d="M4 40 C18 24 24 20 42 15 S73 8 96 5" /><line x1="4" x2="96" y1="9" y2="9" /></svg>
+    <strong>{locale === "tr" ? "Öncelik: %80" : "Priority: 80%"}</strong>
+  </div>;
+}
+
 const demos: Record<ModuleId, () => ReactNode> = {
   1: ModuleOneDemo,
   2: ModuleTwoDemo,
@@ -774,7 +793,11 @@ const demos: Record<ModuleId, () => ReactNode> = {
 };
 
 export function ModuleGameplayDemo({ moduleId, weekId = 1, weekNineVersion = "v1" }: { moduleId: ModuleId; weekId?: number; weekNineVersion?: "v1" | "v2" }) {
-  const Demo = weekId === 9 && moduleId === 1 && weekNineVersion === "v2"
+  const Demo = weekId === 10 && moduleId === 1
+    ? WeekTenFishboneDemo
+    : weekId === 10 && moduleId === 2
+      ? WeekTenParetoDemo
+      : weekId === 9 && moduleId === 1 && weekNineVersion === "v2"
     ? WeekNineForestDemo
     : weekId === 9 && moduleId === 2 && weekNineVersion === "v2"
       ? WeekNineCriteriaDemo
