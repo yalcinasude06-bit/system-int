@@ -7,6 +7,7 @@ import { minimumQualityCategoryCount, scoreFunnelAnswers, scoreQualityRound, sco
 let checks = 0;
 const check = (condition, message) => { assert.ok(condition, message); checks += 1; };
 const migration = readFileSync(new URL("../supabase/migrations/202612050001_week_ten_problem_funnel_quality_operation.sql", import.meta.url), "utf8");
+const finishedContractMigration = readFileSync(new URL("../supabase/migrations/202612060001_week10_finished_v2_contract.sql", import.meta.url), "utf8");
 const oldMigration = readFileSync(new URL("../supabase/migrations/202612030001_week_ten_fishbone_pareto.sql", import.meta.url), "utf8");
 
 check(funnelScenarios.length === 25, "Problem Funnel has exactly 25 cases");
@@ -63,6 +64,10 @@ check(migration.includes("game_id in ('week-10-fishbone-complete-v1','week-10-pa
 check(oldMigration.includes("week-10-fishbone-complete-v1") && oldMigration.includes("week-10-pareto-puzzle-v1"), "applied Week 10 v1 migration remains present and unchanged");
 check(migration.includes("get_week10_student_contract_v2") && migration.includes("optimalCategoryIds") && migration.includes("answerKey"), "new contracts expose review keys only in the post-finish branch");
 check(migration.includes("module_started_at <= __CUTOVER__::timestamptz") && migration.includes("return public.get_week10_student_contract(target_pin,target_student_id)"), "sessions started before the migration cutover continue on the legacy contract");
+check(finishedContractMigration.includes("answer.payload ->> 'gameId'") && finishedContractMigration.includes("answer.run_number = session_row.current_run_number"), "finished runs resolve their contract from the exact saved submission version");
+check(finishedContractMigration.includes("prior_game_id in ('week-10-fishbone-complete-v1','week-10-pareto-puzzle-v1')"), "finished v1 runs remain on their legacy contract");
+check(finishedContractMigration.includes("prior_game_id not in ('week-10-problem-funnel-v2','week-10-quality-operation-v2')"), "finished runs without a persisted version marker fail safely to v1");
+check(finishedContractMigration.includes("cutover_text") && finishedContractMigration.includes("quote_literal(cutover_text)"), "compatibility migration preserves the original v2 cutover timestamp");
 check(!/create\s+(table|trigger|policy)\b/i.test(migration), "Week 10 replacement migration creates no tables, triggers, or policies");
 check(migration.includes("validated_module_score(10,3,'{}'::jsonb,99) <> 0"), "invalid Week 10 module cannot fall back to client score");
 
