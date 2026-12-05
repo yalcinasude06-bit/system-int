@@ -113,11 +113,14 @@ export interface Week9StudentContract {
 }
 
 export interface Week10StudentContract {
-  version: "v1";
+  version: "v1" | "v2";
+  gameId?: string;
   moduleId: 1 | 2;
   runNumber: number;
   questionIds: string[];
   correctGroups?: Record<string, string> | null;
+  answerKey?: Record<string, string> | null;
+  optimalCategoryIds?: Record<string, string[]> | null;
 }
 
 export interface StudentSessionStatus {
@@ -155,7 +158,7 @@ export async function getStudentGameState(pin: string, studentId: string): Promi
         state.week9_contract = parsedContract;
       }
       if (shouldLoadWeek10StudentContract(state.session)) {
-        const { data: contract, error: contractError } = await client.rpc("get_week10_student_contract", {
+        const { data: contract, error: contractError } = await client.rpc("get_week10_student_contract_v2", {
           target_pin: pin,
           target_student_id: studentId,
         });

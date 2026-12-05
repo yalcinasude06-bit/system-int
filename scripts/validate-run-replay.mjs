@@ -60,7 +60,7 @@ assert.match(sessionClient, /expected_run_number: input\.expectedRunNumber/g, "A
 assert.match(studentPage, /item\.run_number === session\?\.current_run_number/, "Existing submissions must be matched to the current round");
 assert.match(studentPage, /draft\.run_number === session\?\.current_run_number/, "Draft hydration must be matched to the current round");
 assert.match(studentPage, /`\$\{currentWeek\}:\$\{currentModule\}:\$\{currentRunNumber\}`/, "React and feedback keys must include run_number");
-assert.equal((studentPage.match(/key=\{activeModuleKey\}/g) ?? []).length - 1, 30, "The existing twenty-four module routes plus two routes each for Weeks 9 v2, 10 and 11 must remount cleanly for a new round");
+assert.equal((studentPage.match(/key=\{activeModuleKey\}/g) ?? []).length - 1, 32, "The existing module routes plus explicit Week 10 v1/v2 renderers must remount cleanly for a new round");
 assert.match(studentPage, /session\.selected_week === 11 && session\.current_module === 1[\s\S]*?<Week11InvestmentScale key=\{activeModuleKey\}/, "Week 11 investment must remount for each round");
 assert.match(studentPage, /session\.selected_week === 11 && session\.current_module === 2[\s\S]*?<Week11QualityGate key=\{activeModuleKey\}/, "Week 11 quality must remount for each round");
 assert.match(studentPage, /week9Contract\?\.version === "v2"[\s\S]*?<Week9ForestImpact key=\{activeModuleKey\}/, "Week 9 v1 sessions must keep their original renderer while new runs use v2");

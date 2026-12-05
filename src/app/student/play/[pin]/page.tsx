@@ -36,6 +36,8 @@ import { Week11InvestmentScale } from "@/components/modules/Week11_InvestmentSca
 import { Week11QualityGate } from "@/components/modules/Week11_QualityGate";
 import { Week10Fishbone } from "@/components/modules/Week10_CompleteTheFishbone/Week10Fishbone";
 import { Week10Pareto } from "@/components/modules/Week10_CompleteTheFishbone/Week10Pareto";
+import { Week10ProblemFunnel } from "@/components/modules/Week10_CompleteTheFishbone/Week10ProblemFunnel";
+import { Week10QualityOperation } from "@/components/modules/Week10_CompleteTheFishbone/Week10QualityOperation";
 import { getRemainingCountdown } from "@/lib/moduleCountdown";
 import { isStaleWeek9SessionRead, MODULE_STARTED_EVENT, moduleStartedEventKey, moduleStartChannelTopic, parseModuleStartedPayload, shouldRefreshForModuleStart } from "@/lib/moduleStartRealtime";
 import { getStudentGameState, getStudentSessionStatus, saveModuleDraft, saveSubmission, submitModuleFeedback } from "@/lib/session";
@@ -536,11 +538,15 @@ export default function StudentPlayPage() {
           : <Week9CriterionFilter key={activeModuleKey} seedKey={`${session.id}:${student.id}:${student.student_number}:9:2:${session.current_run_number}`} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(2, draft)} onSubmit={(submission) => submit(2, submission)} />
       : session.selected_week === 10 && session.current_module === 1
         ? week10Contract
-          ? <Week10Fishbone key={activeModuleKey} contract={week10Contract} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(1, draft)} onSubmit={(submission) => submit(1, submission)} />
+          ? week10Contract.version === "v2"
+            ? <Week10ProblemFunnel key={activeModuleKey} contract={week10Contract} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(1, draft)} onSubmit={(submission) => submit(1, submission)} />
+            : <Week10Fishbone key={activeModuleKey} contract={week10Contract} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(1, draft)} onSubmit={(submission) => submit(1, submission)} />
           : <div className="notice" role="status">Oyun sözleşmesi yükleniyor…</div>
       : session.selected_week === 10 && session.current_module === 2
         ? week10Contract
-          ? <Week10Pareto key={activeModuleKey} contract={week10Contract} seedKey={`${session.id}:${student.id}:${student.student_number}:10:2:${session.current_run_number}`} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(2, draft)} onSubmit={(submission) => submit(2, submission)} />
+          ? week10Contract.version === "v2"
+            ? <Week10QualityOperation key={activeModuleKey} contract={week10Contract} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(2, draft)} onSubmit={(submission) => submit(2, submission)} />
+            : <Week10Pareto key={activeModuleKey} contract={week10Contract} seedKey={`${session.id}:${student.id}:${student.student_number}:10:2:${session.current_run_number}`} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(2, draft)} onSubmit={(submission) => submit(2, submission)} />
           : <div className="notice" role="status">Oyun sözleşmesi yükleniyor…</div>
       : session.selected_week === 11 && session.current_module === 1
         ? <Week11InvestmentScale key={activeModuleKey} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(1, draft)} onSubmit={(submission) => submit(1, submission)} />

@@ -767,20 +767,23 @@ function WeekElevenQualityDemo() {
 
 function WeekTenFishboneDemo() {
   const { locale } = useI18n();
-  const labels = [{ tr: "Makine", en: "Machine" }, { tr: "İnsan", en: "People" }, { tr: "Metot", en: "Method" }, { tr: "Malzeme", en: "Material" }];
-  return <div className="module-demo week-ten-fishbone-demo" aria-hidden="true">
-    <div className="week-ten-fishbone-spine"><span>{locale === "tr" ? "PROBLEM" : "PROBLEM"}</span></div>
-    <div className="week-ten-fishbone-branches">{labels.map((label, index) => <motion.span key={label.en} animate={{ y: [0, -2, 0], scale: [1, 1.035, 1] }} transition={{ duration: 2.8, repeat: Infinity, delay: index * .18 }}>{label[locale]}<i>{["⚙", "♙", "≋", "▧"][index]}</i></motion.span>)}</div>
-    <motion.div className="week-ten-fishbone-cause" animate={{ x: [0, 18, 18, 0], y: [0, 0, -5, 0], opacity: [1, 1, .6, 1] }} transition={{ duration: 3.8, repeat: Infinity }}><b>{locale === "tr" ? "Neden kartı" : "Cause card"}</b><span>→</span></motion.div>
+  const title = locale === "tr" ? "Aylık satışlar düştü" : "Monthly sales declined";
+  return <div className="module-demo week-ten-funnel-demo" aria-hidden="true">
+    <div className="week-ten-demo-evidence">{locale === "tr" ? "Kanıt: çevrim içi satışlar %32 azaldı" : "Evidence: online sales fell 32%"}</div>
+    <motion.div className="week-ten-demo-funnel" animate={{ scaleX: [1, 1, .93, .93], y: [0, 0, 0, -2] }} transition={{ duration: 3.8, repeat: Infinity, times: [0, .36, .48, .78] }}>
+      <span>{title}</span><i>{locale === "tr" ? "İnternet satışları" : "Online sales"}</i><i>{locale === "tr" ? "Satın alma" : "Checkout"}</i><i>{locale === "tr" ? "Kart doğrulama" : "Card verification"}</i>
+    </motion.div>
+    <motion.b className="week-ten-demo-funnel-focus" animate={{ opacity: [0, 0, 1, 1, 0], y: [5, 5, 0, 0, 5] }} transition={{ duration: 3.8, repeat: Infinity, times: [0, .45, .54, .8, 1] }}>{locale === "tr" ? "Araştırma odağı daralıyor" : "Investigation focus narrows"}</motion.b>
   </div>;
 }
 
 function WeekTenParetoDemo() {
   const { locale } = useI18n();
-  return <div className="module-demo week-ten-pareto-demo" aria-hidden="true">
-    <div className="week-ten-pareto-bars">{[78, 58, 42, 31, 19].map((height, index) => <motion.i key={height} style={{ height: `${height}%` }} animate={{ opacity: [.72, 1, .72] }} transition={{ duration: 2.6, repeat: Infinity, delay: index * .14 }}><b>{[42, 26, 12, 12, 8][index]}</b></motion.i>)}</div>
-    <svg viewBox="0 0 100 45" preserveAspectRatio="none"><path d="M4 40 C18 24 24 20 42 15 S73 8 96 5" /><line x1="4" x2="96" y1="9" y2="9" /></svg>
-    <strong>{locale === "tr" ? "Öncelik: %80" : "Priority: 80%"}</strong>
+  return <div className="module-demo week-ten-quality-demo" aria-hidden="true">
+    <div className="week-ten-quality-demo-top"><strong>{locale === "tr" ? "Hedef kapsama %75" : "Coverage target 75%"}</strong><span>{locale === "tr" ? "2 / 5 kategori" : "2 / 5 categories"}</span></div>
+    <div className="week-ten-quality-demo-conveyor"><span>□</span><i/><span>□</span><i/><span>□</span><i/><span>□</span></div>
+    <div className="week-ten-quality-demo-categories">{[locale === "tr" ? "Kırık parça" : "Broken part", locale === "tr" ? "Hatalı montaj" : "Misassembly", locale === "tr" ? "Çizik yüzey" : "Scratched surface"].map((label,index)=><motion.span key={label} animate={index<2?{backgroundColor:["#fff","#e1f4e8","#e1f4e8"]}:undefined} transition={{duration:3.2,repeat:Infinity,delay:index*.18}}>{label}</motion.span>)}</div>
+    <small>{locale === "tr" ? "En az sayıda kategoriyle hedefe ulaş" : "Reach the target with the fewest categories"}</small>
   </div>;
 }
 

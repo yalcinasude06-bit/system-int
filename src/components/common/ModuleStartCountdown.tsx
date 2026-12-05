@@ -225,13 +225,13 @@ const weekElevenModuleTwoBrief: Record<"tr" | "en", ModuleBrief> = {
 };
 
 const weekTenModuleOneBrief: Record<"tr" | "en", ModuleBrief> = {
-  tr: { icon: "🐟", title: "Modül 1: Kılçığı Tamamla", description: "Her senaryodaki beş nedeni Makine/Ekipman, İnsan, Metot veya Malzeme dalına yerleştir. Beş senaryoyu tamamla." },
-  en: { icon: "🐟", title: "Module 1: Complete the Fishbone", description: "Place each scenario’s five causes under Machine/Equipment, People, Method, or Material. Complete five scenarios." },
+  tr: { icon: "🔻", title: "Modül 1: Problem Hunisi", description: "Geniş bir belirtiden başlayıp dört araştırma verisiyle odağı kanıta dayalı biçimde daralt." },
+  en: { icon: "🔻", title: "Module 1: Problem Funnel", description: "Start with a broad symptom and narrow the focus using four pieces of investigation evidence." },
 };
 
 const weekTenModuleTwoBrief: Record<"tr" | "en", ModuleBrief> = {
-  tr: { icon: "📊", title: "Modül 2: Pareto Yapbozu", description: "Her senaryoda frekansları büyükten küçüğe sırala, kümülatif eğriyi izle ve en az %80'i kapsayan öncelik grubunu seç." },
-  en: { icon: "📊", title: "Module 2: Pareto Puzzle", description: "Order frequencies from highest to lowest, follow the cumulative curve, and choose the smallest priority group covering at least 80%." },
+  tr: { icon: "⚙️", title: "Modül 2: Kalite Operasyonu", description: "Hata kategorilerini seçerek hedef kapsama en az sayıda kategoriyle ulaşan müdahale planını oluştur." },
+  en: { icon: "⚙️", title: "Module 2: Quality Operation", description: "Select defect categories and build an intervention plan that reaches the target with as few categories as possible." },
 };
 
 type ModuleStartCountdownProps = {

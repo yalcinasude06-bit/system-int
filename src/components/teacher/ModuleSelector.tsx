@@ -65,8 +65,8 @@ const weekElevenModules: typeof weekOneModules = [
 ];
 
 const weekTenModules: typeof weekOneModules = [
-  { id: 1, title: "Kılçığı Tamamla", subtitle: "5 senaryo · 5 neden · 100 puan", description: "Beş olası nedeni Makine/Ekipman, İnsan, Metot veya Malzeme dallarına yerleştir.", Icon: Workflow },
-  { id: 2, title: "Pareto Yapbozu", subtitle: "5 senaryo · frekans sıralaması · 100 puan", description: "Frekans kartlarını büyükten küçüğe sırala, kümülatif eğriyi izle ve öncelik bölgesini seç.", Icon: BarChart3 },
+  { id: 1, title: "Problem Hunisi", subtitle: "5 senaryo · 4 kanıta dayalı daraltma · 100 puan", description: "Geniş bir belirtiden başlayıp her yeni araştırma verisiyle kanıtlanabilir odağı daralt.", Icon: Workflow },
+  { id: 2, title: "Kalite Operasyonu", subtitle: "5 senaryo · en az kategoriyle hedef kapsam · 100 puan", description: "Hata sayılarını incele, hedef kapsama ulaşacak en küçük müdahale planını oluştur.", Icon: BarChart3 },
 ];
 
 export function WeekSelector({ activeWeek, onChange, disabled }: { activeWeek: number; onChange: (week: number) => void; disabled?: boolean }) {
@@ -126,11 +126,11 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
             ? "Tap a numbered point in the forest scene, read its description, and answer with “Choose this answer”. Complete five stages."
             : "Open a numbered blue case, read the criterion, then drag it to the blue Accept or red Reject area. Complete ten cards."
           : description;
-        const week10Title = activeWeek === 10 && locale === "en" ? (id === 1 ? "Complete the Fishbone" : "Pareto Puzzle") : title;
+        const week10Title = activeWeek === 10 && locale === "en" ? (id === 1 ? "Problem Funnel" : "Quality Operation") : title;
         const week10Description = activeWeek === 10 && locale === "en"
           ? id === 1
-            ? "Place five possible causes under Machine/Equipment, People, Method, or Material."
-            : "Order frequency cards from highest to lowest, follow the cumulative curve, and choose the priority zone."
+            ? "Narrow a broad symptom to an evidence-supported investigation focus through four decisions."
+            : "Review defect counts and select the smallest set of categories that reaches the target coverage."
           : description;
         const isActive = activeModule === id;
         const isLive = isActive && isModuleStarted;

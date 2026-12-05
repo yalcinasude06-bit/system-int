@@ -31,6 +31,7 @@ function propertyName(property) {
 }
 
 const week10ContentPath = path.resolve(sourceRoot, "components/modules/Week10_CompleteTheFishbone/week10Content.ts");
+const week10ReplacementContentPath = path.resolve(sourceRoot, "components/modules/Week10_CompleteTheFishbone/week10ReplacementContent.ts");
 
 function week10DataRoot(arrayNode, allowedNames) {
   for (let current = arrayNode; current; current = current.parent) {
@@ -48,6 +49,41 @@ function isValidWeek10Pair(pair) {
     && Boolean(turkish.text.trim() && english.text.trim())
     && turkishCharacters.test(turkish.text)
     && !turkishCharacters.test(english.text);
+}
+
+function isValidWeek10ReplacementRow(row, rootName) {
+  const values = row.elements;
+  const isPair = (tr, en) => {
+    const isString = item => Boolean(item) && (ts.isStringLiteral(item) || ts.isNoSubstitutionTemplateLiteral(item));
+    return isString(tr) && isString(en) && Boolean(tr.text.trim() && en.text.trim())
+      && tr.text.trim().toLocaleLowerCase() !== en.text.trim().toLocaleLowerCase()
+      && !turkishCharacters.test(en.text);
+  };
+  if (rootName === "funnelRows") {
+    return values.length === 9 && values.slice(1).every((item, index) => index % 2 === 0
+      ? isPair(item, values[index + 2])
+      : true);
+  }
+  if (rootName === "qualityRows") {
+    if (values.length !== 19 || !isPair(values[1], values[2])) return false;
+    for (let index = 9; index < 19; index += 2) if (!isPair(values[index], values[index + 1])) return false;
+    return true;
+  }
+  return false;
+}
+
+function isWeek10ReplacementLocalizedContent(node, filePath) {
+  if (path.resolve(filePath) !== week10ReplacementContentPath) return false;
+  for (let current = node.parent; current; current = current.parent) {
+    if (!ts.isArrayLiteralExpression(current)) continue;
+    const rootName = week10DataRoot(current, ["funnelRows", "qualityRows"]);
+    if (!rootName || !isValidWeek10ReplacementRow(current, rootName)) continue;
+    const rowId = current.elements[0];
+    if (!rowId || !(ts.isStringLiteral(rowId) || ts.isNoSubstitutionTemplateLiteral(rowId))) continue;
+    if (rootName === "funnelRows" && /^(MFG|LOG|SVC|SYS|ADM)-/.test(rowId.text)
+      || rootName === "qualityRows" && /^(MFG|LOG|SVC|SYS|ADM)-/.test(rowId.text)) return true;
+  }
+  return false;
 }
 
 function isWeek10LocalizedContent(node, filePath) {
@@ -77,6 +113,9 @@ function isLocalizedContent(node, filePath) {
   for (let current = node.parent; current; current = current.parent) {
     if (ts.isCallExpression(current)) {
       const callee = current.expression;
+      if (ts.isIdentifier(callee) && callee.text === "tx" && current.arguments.length === 2) {
+        if (isValidWeek10Pair({ elements: current.arguments })) return true;
+      }
       // Content-pool constructors receive each Turkish string together with its
       // English counterpart and are typed as Record<Locale, string>.
       if (ts.isIdentifier(callee) && (callee.text === "nodes" || callee.text === "edges")) return true;
@@ -90,7 +129,7 @@ function isLocalizedContent(node, filePath) {
       if (keys.has("en")) return true;
     }
   }
-  return isWeek10LocalizedContent(node, filePath);
+  return isWeek10LocalizedContent(node, filePath) || isWeek10ReplacementLocalizedContent(node, filePath);
 }
 
 function auditSourceFile(filePath, dictionaryKeys) {

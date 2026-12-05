@@ -2879,3 +2879,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .week-ten-pareto-demo>svg path{fill:none;stroke:#d48a43;stroke-width:2.5;vector-effect:non-scaling-stroke}
 .week-ten-pareto-demo>svg line{stroke:#d48a43;stroke-width:1;stroke-dasharray:3 3;opacity:.55}
 .week-ten-pareto-demo>strong{position:absolute;right:10px;bottom:6px;color:#46657a;font-size:10px}
+.week-ten-funnel-demo,.week-ten-quality-demo{position:relative;min-height:126px;overflow:hidden;border:1px solid #d2e2d7;border-radius:16px;background:linear-gradient(145deg,#f4fbf5,#e6f1e9);padding:12px 14px;color:#31594c}
+.week-ten-funnel-demo{display:grid;grid-template-columns:minmax(130px,.85fr) minmax(160px,1.15fr);align-items:center;gap:12px}
+.week-ten-demo-evidence{font-size:10px;line-height:1.3;padding:8px;border-left:3px solid #e2a844;background:#fff9ec;border-radius:0 9px 9px 0}
+.week-ten-demo-funnel{display:grid;justify-items:center;gap:4px}
+.week-ten-demo-funnel span,.week-ten-demo-funnel i{width:100%;min-height:20px;display:grid;place-items:center;padding:3px 12px;background:#f8fcf8;border:1px solid #bdd6c4;clip-path:polygon(0 0,100% 0,87% 100%,13% 100%);font-size:9px;font-weight:700;font-style:normal;text-align:center}
+.week-ten-demo-funnel i:nth-of-type(2){width:86%}.week-ten-demo-funnel i:nth-of-type(3){width:70%}
+.week-ten-demo-funnel-focus{position:absolute;bottom:7px;right:13px;font-size:9px;color:#30785d}
+.week-ten-quality-demo{display:grid;gap:9px;padding:11px 13px}
+.week-ten-quality-demo-top{display:flex;justify-content:space-between;font-size:10px;color:#356552}
+.week-ten-quality-demo-conveyor{display:flex;align-items:center;justify-content:center;gap:8px;height:36px;border-bottom:5px solid #a5beae;background:repeating-linear-gradient(90deg,transparent 0 24px,#d8e5dc 25px 28px)}
+.week-ten-quality-demo-conveyor span{padding:3px 6px;border:1px solid #bed1c3;border-radius:4px;background:#fff;color:#559071}.week-ten-quality-demo-conveyor i{width:4px;height:4px;border-radius:50%;background:#8aa393}
+.week-ten-quality-demo-categories{display:flex;gap:6px}.week-ten-quality-demo-categories span{flex:1;padding:5px 4px;border:1px solid #cbddd0;border-radius:7px;text-align:center;font-size:9px;line-height:1.15}.week-ten-quality-demo>small{font-size:9px;color:#658076}
+@media(max-width:520px){.week-ten-funnel-demo{grid-template-columns:1fr 1.2fr;gap:6px;padding:8px}.week-ten-demo-evidence{font-size:9px}.week-ten-quality-demo-categories{gap:4px}.week-ten-quality-demo-categories span{font-size:8px}}
