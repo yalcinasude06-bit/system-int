@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, RotateCcw } from "lucide-react";
+import Image from "next/image";
 import { useI18n } from "@/lib/i18n/I18nContext";
 import type { LearningModuleProps, ModuleSubmission } from "@/types";
 import type { Week10StudentContract } from "@/lib/session";
 import { huntById, type HuntObject } from "./week10HuntDominoContent";
 import type { HuntAnswer } from "./week10ReplacementEngine";
-import { deterministicOrder } from "./week10Engine";
 import { Week10V3Intro } from "./Week10V3Intro";
 import styles from "./week10Replacement.module.css";
 
@@ -15,8 +15,8 @@ type Payload = { gameId?: string; selectedQuestionIds?: string[]; answers?: Hunt
 const gameId = "week-10-error-hunt-v3";
 const copy = {
   tr: {
-    title: "HATA AVI", normal: "NORMAL SİSTEM", faulty: "SORUNLU SİSTEM",
-    prompt: "İki sistemi karşılaştır. Sorunla ilişkili üç noktayı görsellerin üzerinde seç.",
+    title: "HATA AVI", normal: "Normal", faulty: "Sorunlu",
+    prompt: "İki görseli karşılaştır; sorunlu sistemde sorunla ilişkili üç noktaya dokun.",
     selected: "nokta seçildi", selectedOne: "Seçili nokta", normalState: "Normal sistem", faultyState: "Sorunlu sistem",
     send: "Bu vakayı kaydet", next: "Sonraki vaka", finish: "Turu bitir", saving: "Cevap kaydediliyor…",
     failed: "Kaydedilemedi; yeniden dene.", retry: "Yeniden dene", hidden: "Sonuçlar öğretmen turu bitirince açılır.",
@@ -24,8 +24,8 @@ const copy = {
     replay: "10 saniyelik anlatımı izle", hotspot: (n: number, label: string) => `Nokta ${n}: ${label}`,
   },
   en: {
-    title: "ERROR HUNT", normal: "NORMAL SYSTEM", faulty: "FAULTY SYSTEM",
-    prompt: "Compare both systems. Tap three points in the images that relate to the problem.",
+    title: "ERROR HUNT", normal: "Normal", faulty: "Faulty",
+    prompt: "Compare both images; tap three problem-related points on the faulty system.",
     selected: "points selected", selectedOne: "Selected point", normalState: "Normal system", faultyState: "Faulty system",
     send: "Save this case", next: "Next case", finish: "Finish round", saving: "Saving answer…",
     failed: "Could not save; try again.", retry: "Retry", hidden: "Results open when your teacher ends the round.",
@@ -35,8 +35,8 @@ const copy = {
 } as const;
 
 const centers = [
-  { x: "16.67%", y: "37.5%" }, { x: "50%", y: "37.5%" }, { x: "83.33%", y: "37.5%" },
-  { x: "16.67%", y: "75%" }, { x: "50%", y: "75%" }, { x: "83.33%", y: "75%" },
+  { x: "17%", y: "25%" }, { x: "50%", y: "27%" }, { x: "82%", y: "29%" },
+  { x: "14%", y: "73%" }, { x: "58%", y: "70%" }, { x: "84%", y: "82%" },
 ];
 
 function SystemScene({ faulty, objects, selectedIds, labels, locale, onSelect, disabled }: {
@@ -44,59 +44,15 @@ function SystemScene({ faulty, objects, selectedIds, labels, locale, onSelect, d
   onSelect: (id: string) => void; disabled: boolean;
 }) {
   const title = faulty ? labels.faulty : labels.normal;
+  const alt = faulty
+    ? (locale === "tr" ? "Fanı durmuş, sıcaklık göstergesi yüksek bölgede ve üretim ekranında uyarı bulunan üretim hattı." : "Production line with a stopped fan, a high temperature reading, and an alert on the production display.")
+    : (locale === "tr" ? "Fanı çalışan, sıcaklığı normal ve üretim ekranı olağan görünen üretim hattı." : "Production line with a running fan, normal temperature, and a clear production display.");
   return <figure className={`w10-hunt-scene ${faulty ? "faulty" : "normal"}`} aria-label={title}>
     <figcaption>{title}</figcaption>
     <div className="w10-hunt-scene-art">
-      <svg viewBox="0 0 300 220" role="img" aria-label={title} preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <linearGradient id={faulty ? "w10-fault-bg" : "w10-normal-bg"} x2="0" y2="1">
-            <stop offset="0" stopColor={faulty ? "#fff5ed" : "#eff8f2"}/><stop offset="1" stopColor="#ffffff"/>
-          </linearGradient>
-        </defs>
-        <rect x="3" y="3" width="294" height="214" rx="16" fill={`url(#${faulty ? "w10-fault-bg" : "w10-normal-bg"})`} stroke={faulty ? "#e4c9b6" : "#c7ddd0"} strokeWidth="2"/>
-        <path d="M50 82H150H250M50 164H150H250M50 82V164M150 82V164M250 82V164" stroke={faulty ? "#c9b5a7" : "#a9cbb6"} strokeWidth="5" strokeLinecap="round" strokeDasharray="4 6"/>
-        {[50,150,250].map((x, col) => [82,164].map((y, row) => {
-          const i = row * 3 + col;
-          const accent = faulty && i < 3;
-          const base = faulty && i === 3 ? "#fffdf9" : faulty && i === 4 ? "#f6eee4" : "#ffffff";
-          return <g key={i} transform={`translate(${x} ${y})`}>
-            <rect x="-31" y="-24" width="62" height="48" rx="10" fill={base} stroke={accent ? "#cc664d" : "#729b83"} strokeWidth={accent ? "3" : "2"}/>
-            {i === 0 && <g>
-              <rect x="-16" y="-11" width="23" height="22" rx="3" fill="#dcebe1" stroke="#5a806a" strokeWidth="2"/>
-              <path d="M-12 -4h15M-12 1h15M-12 6h9" stroke="#668773" strokeWidth="2"/>
-              <circle cx="16" cy="-10" r="3" fill={accent ? "#cf583f" : "#57a176"}/><circle cx="22" cy="-10" r="3" fill={accent ? "#cf583f" : "#57a176"}/>
-              <path d="M13 13h17" stroke="#749783" strokeWidth="3"/>
-            </g>}
-            {i === 1 && <g>
-              <circle r="15" fill="#f4f8f4" stroke="#6e927a" strokeWidth="3"/><path d="M0 0L10 -8" stroke={accent ? "#cf583f" : "#378663"} strokeWidth="3" strokeLinecap="round"/><circle r="3" fill="#365f4b"/>
-              <path d="M-18 17h36" stroke="#a8beb0" strokeWidth="2"/>
-            </g>}
-            {i === 2 && <g>
-              <rect x="-15" y="-17" width="28" height="35" rx="3" fill="#f8fbf8" stroke="#648b72" strokeWidth="2"/>
-              <path d="M-9 -8h16M-9 -1h16M-9 6h10" stroke="#8cae95" strokeWidth="2"/>
-              <circle cx="15" cy="11" r="7" fill={accent ? "#fde4d7" : "#e2f2e6"} stroke={accent ? "#c4583e" : "#4d9567"} strokeWidth="2"/>
-              <path d={accent ? "M15 7v5m0 3v.5" : "M12 11l2 2 4-5"} stroke={accent ? "#b74e37" : "#367b54"} strokeWidth="2" strokeLinecap="round"/>
-            </g>}
-            {i === 3 && <g>
-              <circle r="16" fill="#fff" stroke="#72927c" strokeWidth="3"/><path d="M0 0V-10M0 0L9 5" stroke="#375c48" strokeWidth="2.5" strokeLinecap="round"/>
-              <text x="0" y="27" textAnchor="middle" fontSize="6" fill="#5b7461">{faulty ? "10:18" : "10:15"}</text>
-            </g>}
-            {i === 4 && <g>
-              <rect x="-18" y="-13" width="36" height="26" rx="2" fill="#eef4ef" stroke={faulty ? "#d9aa79" : "#486958"} strokeWidth="4"/>
-              <path d="M-10 -5h20M-10 1h16M-10 7h12" stroke="#7fa08a" strokeWidth="2"/>
-            </g>}
-            {i === 5 && <g>
-              <path d="M-19 -16v33M19 -16v33M-19 -5h38M-19 6h38M-19 17h38" stroke="#63866f" strokeWidth="2"/>
-              <rect x="-15" y="-13" width="9" height="6" rx="1" fill="#86b69a"/><rect x="-3" y="-13" width="9" height="6" rx="1" fill="#b8d3bf"/>
-              <rect x="7" y="-2" width="9" height="6" rx="1" fill="#86b69a"/><rect x="-15" y="8" width="9" height="6" rx="1" fill="#b8d3bf"/>
-              {faulty && <rect x="-3" y="8" width="9" height="6" rx="1" fill="#e3b38b"/>}
-            </g>}
-          </g>;
-        }))}
-      </svg>
-      <div className="w10-hunt-hotspots">
-        {objects.map((object, index) => <button key={object.id} type="button" disabled={disabled} aria-label={labels.hotspot(index + 1, object.label[locale])} aria-pressed={selectedIds.includes(object.id)} className={selectedIds.includes(object.id) ? "chosen" : ""} style={{ left: centers[index]?.x, top: centers[index]?.y }} onClick={() => onSelect(object.id)}>{selectedIds.includes(object.id) ? selectedIds.indexOf(object.id) + 1 : index + 1}</button>)}
-      </div>
+      <Image fill src={faulty ? "/week10/hata-avi/production-line-faulty.jpg" : "/week10/hata-avi/production-line-normal.jpg"} sizes="(max-width: 650px) 50vw, 460px" alt={alt} className="w10-hunt-image" />
+      {!faulty && <div className="w10-hunt-hotspots" aria-hidden="true">{objects.filter((object) => selectedIds.includes(object.id)).map((object) => { const index = objects.findIndex((item) => item.id === object.id); return <span key={object.id} className="ghost" style={{ left: centers[index]?.x, top: centers[index]?.y }}>{index + 1}</span>; })}</div>}
+      {faulty && <div className="w10-hunt-hotspots">{objects.map((object, index) => <button key={object.id} type="button" disabled={disabled} aria-label={labels.hotspot(index + 1, object.label[locale])} aria-pressed={selectedIds.includes(object.id)} className={selectedIds.includes(object.id) ? "chosen" : ""} style={{ left: centers[index]?.x, top: centers[index]?.y }} onClick={() => onSelect(object.id)}>{selectedIds.includes(object.id) ? selectedIds.indexOf(object.id) + 1 : index + 1}</button>)}</div>}
     </div>
   </figure>;
 }
@@ -136,7 +92,7 @@ export function Week10ProblemFunnel({ contract, existingDraft, existingSubmissio
   if (intro || replay) return <Week10V3Intro locale={locale} title={t.title} lines={t.intro} mode="hunt" onDone={() => { setIntro(false); setReplay(false); }} />;
   if (frozen || sent) return <section className={styles.shell} data-week10-game="error-hunt"><h2>{forceSubmit ? t.ended : t.hidden}</h2>{existingSubmission && forceSubmit && <><strong>{t.score}: {existingSubmission.score}/100</strong><p>{t.prompt}</p></>}</section>;
   if (!scenario) return <section className={styles.shell} role="alert">{t.failed}</section>;
-  const visibleObjects = deterministicOrder(scenario.objects, `${contract.runNumber}:${scenario.id}`);
+  const visibleObjects = scenario.objects;
   const focused = scenario.objects.find((object) => selected.includes(object.id));
   return <section className={`${styles.shell} w10-hunt`} data-week10-game="error-hunt">
     <header className={styles.header}><span className={styles.brand}>🕵️ {t.title}</span><b>{index + 1}/5</b></header>

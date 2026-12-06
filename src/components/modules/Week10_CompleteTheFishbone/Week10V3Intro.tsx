@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 
 export function Week10V3Intro({ locale, title, lines, mode, onDone }: { locale: "tr" | "en"; title: string; lines: [string, string, string]; mode: "hunt" | "domino"; onDone: () => void }) {
@@ -12,16 +13,22 @@ export function Week10V3Intro({ locale, title, lines, mode, onDone }: { locale: 
     }, 100);
     return () => window.clearInterval(timer);
   }, [onDone]);
+  const dominoOrder = [48, 35, 22, 14, 9];
+  const trayOrder = [22, 48, 9, 35, 14];
+  const placedCount = Math.max(0, Math.min(5, Math.floor((10 - left) / 2)));
   return <section className="w10-v3-intro" role="dialog" aria-label={title}>
     <h2>{title}</h2><div className={`w10-v3-demo ${mode}`} aria-hidden="true">
       {mode === "hunt" ? <>
         <div className="w10-demo-compare">
-          <span>{locale === "tr" ? "NORMAL SİSTEM" : "NORMAL SYSTEM"}<i className="w10-demo-mini-scene">{[0,1,2,3,4,5].map(i=><i key={i}>{i+1}</i>)}</i></span>
-          <span>{locale === "tr" ? "SORUNLU SİSTEM" : "FAULTY SYSTEM"}<i className="w10-demo-mini-scene faulty">{[0,1,2,3,4,5].map(i=><i key={i}>{i+1}</i>)}</i><b className={`w10-demo-tap-point ${left < 7 ? "active" : ""}`}>2</b></span>
+          <div className="w10-demo-scene-panel"><span>{locale === "tr" ? "Normal" : "Normal"}</span><Image fill src="/week10/hata-avi/production-line-normal.jpg" alt="" sizes="35vw" /></div>
+          <div className="w10-demo-scene-panel faulty"><span>{locale === "tr" ? "Sorunlu" : "Faulty"}</span><Image fill src="/week10/hata-avi/production-line-faulty.jpg" alt="" sizes="35vw" /><i className={`w10-demo-tap-point ${left < 7 ? "active" : ""}`}>2</i></div>
         </div>
         <svg className="w10-v3-finger" viewBox="0 0 48 64"><path d="M18 31V10a5 5 0 0 1 10 0v18-7a5 5 0 0 1 10 0v7-4a5 5 0 0 1 9 2v15c0 13-8 21-21 21h-3C11 62 4 51 4 43V33a5 5 0 0 1 10 0v8" fill="#f6c4a3" stroke="#153d55" strokeWidth="3" strokeLinejoin="round"/></svg><i />
       </> : <>
-        <div className="w10-demo-dominoes">{(left<8?[48,35,22,14,9]:[22,48,9,35,14]).map((n,i)=><span className={`w10-demo-domino-tile ${left<3&&i<3?"chosen":""}`} key={`${n}-${i}`}><em>{"●".repeat(Math.max(1,Math.ceil(n/9)))}</em><i/><b>{n}</b></span>)}</div>
+        <div className="w10-demo-domino-board" data-placed-count={placedCount}>
+          <div className="w10-demo-domino-chain">{dominoOrder.map((n,i)=><span className="w10-demo-domino-slot" key={`target-${n}`}>{i<placedCount&&<span className={`w10-demo-domino-tile placed ${left<2&&i<placedCount?"fall":""}`}><span className="w10-demo-domino-half"><em>{"●".repeat(Math.max(1,Math.ceil(n/9)))}</em></span><i/><span className="w10-demo-domino-half"><em>{"●".repeat(Math.max(1,Math.ceil(n/9)))}</em></span><b>{n}</b></span>}</span>)}</div>
+          <div className="w10-demo-domino-tray">{trayOrder.map((n)=><span className={`w10-demo-domino-tile ${dominoOrder.slice(0,placedCount).includes(n)?"used":""}`} key={`tray-${n}`}><span className="w10-demo-domino-half"><em>{"●".repeat(Math.max(1,Math.ceil(n/9)))}</em></span><i/><span className="w10-demo-domino-half"><em>{"●".repeat(Math.max(1,Math.ceil(n/9)))}</em></span><b>{n}</b></span>)}</div>
+        </div>
         <span className={`w10-demo-run ${left===0?"active":""}`}>{locale === "tr" ? "Etki zinciri" : "Impact chain"}</span>
         <svg className="w10-v3-finger" viewBox="0 0 48 64"><path d="M18 31V10a5 5 0 0 1 10 0v18-7a5 5 0 0 1 10 0v7-4a5 5 0 0 1 9 2v15c0 13-8 21-21 21h-3C11 62 4 51 4 43V33a5 5 0 0 1 10 0v8" fill="#f6c4a3" stroke="#153d55" strokeWidth="3" strokeLinejoin="round"/></svg><i />
       </>}</div>
