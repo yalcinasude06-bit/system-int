@@ -1,50 +1,46 @@
-import type { QualityScenario } from "./week10ReplacementContent";
+import type { DominoScenario } from "./week10HuntDominoContent.ts";
 
-export type FunnelAnswer = { questionId: string; decisions: { stageId: string; optionId: string }[] };
+export type HuntAnswer = { questionId: string; selectedObjectIds: string[] };
+export type DominoAnswer = { questionId: string; orderedIds: string[]; chosenEndId: string };
 
-export function scoreFunnelAnswers(answers: readonly FunnelAnswer[], questionIds: readonly string[]) {
-  if (new Set(answers.map((answer) => answer.questionId)).size !== answers.length || answers.some((answer) => !questionIds.includes(answer.questionId))) return 0;
-  let score = 0;
-  for (const answer of answers) {
-    const stageSet = new Set<string>();
-    if (answer.decisions.length > 4) return 0;
-    for (const decision of answer.decisions) {
-      const stageSuffix = decision.stageId.slice(answer.questionId.length + 1);
-      if (!decision.stageId.startsWith(`${answer.questionId}-`) || !/^S[1-4]$/.test(stageSuffix)
-        || !["A", "B", "C"].includes(decision.optionId.slice(decision.stageId.length + 1))
-        || decision.optionId.slice(0, decision.stageId.length) !== decision.stageId || stageSet.has(decision.stageId)) return 0;
-      if (decision.optionId === `${decision.stageId}-A`) score += 25;
-      stageSet.add(decision.stageId);
-    }
-  }
-  return Math.round(score / 5);
+export function scoreHuntRound(answers: readonly HuntAnswer[], questionIds: readonly string[], answerKey: Readonly<Record<string, readonly string[]>>) {
+  if (new Set(answers.map((item) => item.questionId)).size !== answers.length || answers.some((item) => !questionIds.includes(item.questionId))) return 0;
+  const raw = answers.reduce((total, answer) => {
+    const key = answerKey[answer.questionId];
+    if (!key || answer.selectedObjectIds.length !== 3 || new Set(answer.selectedObjectIds).size !== 3) return total;
+    return total + Math.round(100 * answer.selectedObjectIds.filter((id) => key.includes(id)).length / 3);
+  }, 0);
+  return Math.round(raw / 5);
 }
 
-export function scoreQualityRound(answers: readonly { questionId: string; categoryIds: string[] }[], scenarios: readonly QualityScenario[]) {
-  if (new Set(answers.map((answer) => answer.questionId)).size !== answers.length) return 0;
-  const map = new Map(scenarios.map((scenario) => [scenario.id, scenario]));
-  return Math.round(answers.reduce((sum, answer) => sum + (map.has(answer.questionId) ? scoreQualitySelection(answer.categoryIds, map.get(answer.questionId)!) : 0), 0) / 5);
-}
-
-export function minimumQualityCategoryCount(counts: readonly number[], target: number) {
-  if (!Number.isInteger(target) || target < 1 || target > 100 || counts.length !== 5 || counts.some((n) => !Number.isSafeInteger(n) || n <= 0)) return 0;
-  const total = counts.reduce((sum, n) => sum + n, 0);
+export function minimumDominoCount(values: readonly number[], target: number) {
+  if (values.length !== 5 || values.some((value) => !Number.isSafeInteger(value) || value <= 0) || !Number.isInteger(target) || target < 1 || target > 100) return 0;
+  const total = values.reduce((sum, value) => sum + value, 0);
   let sum = 0;
-  const ordered = [...counts].sort((a, b) => b - a);
-  for (const [index, value] of ordered.entries()) {
+  for (const [index, value] of [...values].sort((a, b) => b - a).entries()) {
     sum += value;
-    if (sum * 100 >= target * total) return index + 1;
+    if (100 * sum >= target * total) return index + 1;
   }
-  return counts.length;
+  return 5;
 }
 
-export function scoreQualitySelection(categoryIds: readonly string[], scenario: QualityScenario) {
-  if (!Array.isArray(categoryIds) || !categoryIds.length || new Set(categoryIds).size !== categoryIds.length) return 0;
-  const selected = categoryIds.map((id) => scenario.categories.find((item) => item.id === id));
-  if (selected.some((item) => !item)) return 0;
-  const total = scenario.categories.reduce((sum, item) => sum + item.count, 0);
-  const sum = selected.reduce((score, item) => score + item!.count, 0);
-  const minimum = minimumQualityCategoryCount(scenario.categories.map((item) => item.count), scenario.target);
-  if (sum * 100 >= scenario.target * total) return Math.max(20, 100 - 20 * Math.max(0, categoryIds.length - minimum));
-  return Math.max(0, Math.min(59, Math.floor((60 * 100 * sum * 2 / (scenario.target * total) + 1) / 2)));
+export function scoreDominoAnswer(answer: DominoAnswer, scenario: DominoScenario) {
+  const expectedIds = scenario.categories.map((category) => category.id);
+  if (answer.questionId !== scenario.id || answer.orderedIds.length !== 5 || new Set(answer.orderedIds).size !== 5 || answer.orderedIds.some((id) => !expectedIds.includes(id))) return 0;
+  const chosenIndex = answer.orderedIds.indexOf(answer.chosenEndId);
+  if (chosenIndex < 0) return 0;
+  const ranked = [...scenario.categories].sort((a, b) => b.value - a.value);
+  const matchCount = answer.orderedIds.reduce((sum, id, index) => sum + (scenario.categories.find((category) => category.id === id)!.value === ranked[index]!.value ? 1 : 0), 0);
+  const orderingPoints = Math.round(60 * matchCount / 5);
+  const k = minimumDominoCount(scenario.categories.map((category) => category.value), scenario.target);
+  const selectedPrefix = answer.orderedIds.slice(0, chosenIndex + 1);
+  const selectedSum = selectedPrefix.reduce((sum, id) => sum + scenario.categories.find((category) => category.id === id)!.value, 0);
+  const targetPoints = chosenIndex + 1 === k && selectedSum * 100 >= scenario.target * scenario.total ? 40 : 0;
+  return orderingPoints + targetPoints;
+}
+
+export function scoreDominoRound(answers: readonly DominoAnswer[], scenarios: readonly DominoScenario[]) {
+  if (new Set(answers.map((item) => item.questionId)).size !== answers.length) return 0;
+  const map = new Map(scenarios.map((scenario) => [scenario.id, scenario]));
+  return Math.round(answers.reduce((sum, answer) => sum + (map.has(answer.questionId) ? scoreDominoAnswer(answer, map.get(answer.questionId)!) : 0), 0) / 5);
 }

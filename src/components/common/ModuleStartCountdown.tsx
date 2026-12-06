@@ -225,13 +225,13 @@ const weekElevenModuleTwoBrief: Record<"tr" | "en", ModuleBrief> = {
 };
 
 const weekTenModuleOneBrief: Record<"tr" | "en", ModuleBrief> = {
-  tr: { icon: "🔻", title: "Modül 1: Problem Hunisi", description: "Geniş bir belirtiden başlayıp dört araştırma verisiyle odağı kanıta dayalı biçimde daralt." },
-  en: { icon: "🔻", title: "Module 1: Problem Funnel", description: "Start with a broad symptom and narrow the focus using four pieces of investigation evidence." },
+  tr: { icon: "🕵️", title: "Modül 1: Hata Avı", description: "Normal ve sorunlu sahneyi karşılaştır; sorunu açıklayabilecek üç anlamlı farkı seç." },
+  en: { icon: "🕵️", title: "Module 1: Error Hunt", description: "Compare the normal and faulty scene; select three meaningful differences that may explain the issue." },
 };
 
 const weekTenModuleTwoBrief: Record<"tr" | "en", ModuleBrief> = {
-  tr: { icon: "⚙️", title: "Modül 2: Kalite Operasyonu", description: "Hata kategorilerini seçerek hedef kapsama en az sayıda kategoriyle ulaşan müdahale planını oluştur." },
-  en: { icon: "⚙️", title: "Module 2: Quality Operation", description: "Select defect categories and build an intervention plan that reaches the target with as few categories as possible." },
+  tr: { icon: "🁢", title: "Modül 2: Domino Etkisi", description: "Taşları etki büyüklüğüne göre sırala ve hedefe ulaşmak için gereken son taşı seç." },
+  en: { icon: "🁢", title: "Module 2: Domino Effect", description: "Order tiles by impact and select the final tile needed to reach the target." },
 };
 
 type ModuleStartCountdownProps = {

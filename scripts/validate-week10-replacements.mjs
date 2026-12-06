@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { funnelScenarios, qualityScenarios, poolOrder } from "../src/components/modules/Week10_CompleteTheFishbone/week10ReplacementContent.ts";
-import { minimumQualityCategoryCount, scoreFunnelAnswers, scoreQualityRound, scoreQualitySelection } from "../src/components/modules/Week10_CompleteTheFishbone/week10ReplacementEngine.ts";
+import { minimumQualityCategoryCount, scoreFunnelAnswers, scoreQualityRound, scoreQualitySelection } from "../src/components/modules/Week10_CompleteTheFishbone/week10ReplacementEngineV2.ts";
 
 let checks = 0;
 const check = (condition, message) => { assert.ok(condition, message); checks += 1; };

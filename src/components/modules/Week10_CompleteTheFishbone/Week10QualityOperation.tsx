@@ -1,98 +1,41 @@
 "use client";
-
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, RotateCcw, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Check, RotateCcw } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nContext";
 import type { LearningModuleProps, ModuleSubmission } from "@/types";
 import type { Week10StudentContract } from "@/lib/session";
-import { qualityById } from "./week10ReplacementContent";
-import { minimumQualityCategoryCount } from "./week10ReplacementEngine";
+import { dominoById } from "./week10HuntDominoContent";
+import type { DominoAnswer } from "./week10ReplacementEngine";
+import { Week10V3Intro } from "./Week10V3Intro";
 import styles from "./week10Replacement.module.css";
-
-type Answer = { questionId: string; categoryIds: string[] };
-type Payload = { gameId?: string; selectedQuestionIds?: string[]; answers?: Answer[]; currentIndex?: number };
-const gameId = "week-10-quality-operation-v2";
-const textCopy = {
-  tr: { title: "KALİTE OPERASYONU", target: "Hedef kapsama", selected: "Seçilen hataların kapsamı", note: "Seçimler, iyileştirme planının hangi hata türlerini hedeflediğini gösterir; gerçek sonuç garantisi değildir.", choose: "Kapsama ulaşmak için kategorileri seç", confirm: "Planı onayla", next: "Sonraki senaryo", finish: "Turu tamamla", result: "Puan", teacher: "Öğretmen turu bitirdi", hidden: "Sonuçlar öğretmen tarafından açılacak.", saved: "Yanıt kaydediliyor…", failed: "Yanıt kaydedilemedi. İlerlemeden önce tekrar dene.", retry: "Tekrar dene", loading: "Senaryo yüklenemedi.", minimum: "En az kategori sayısı", sample: "Örnek en küçük plan", explanation: "Pareto analizi karar desteğidir; 80/20 oranı değişmez bir doğa kuralı değildir." },
-  en: { title: "QUALITY OPERATION", target: "Coverage target", selected: "Coverage of selected defects", note: "Selections show which defect types the improvement plan targets; they do not guarantee real outcomes.", choose: "Select categories to reach the target", confirm: "Confirm plan", next: "Next scenario", finish: "Complete the round", result: "Score", teacher: "Your teacher ended the round", hidden: "Your teacher will reveal results.", saved: "Saving your answer…", failed: "Answer could not be saved. Try again before continuing.", retry: "Try again", loading: "Scenario could not be loaded.", minimum: "Minimum category count", sample: "One minimum-size plan", explanation: "Pareto analysis supports decisions; the 80/20 ratio is not a universal law." },
+type Payload={gameId?:string;selectedQuestionIds?:string[];answers?:DominoAnswer[];currentIndex?:number;currentOrder?:string[];currentEndId?:string};
+const gameId="week-10-domino-effect-v3";
+const copy={
+ tr:{title:"DOMİNO ETKİSİ",order:"Taşları büyük etkiden küçüğe diz.",choose:"Hedefe ulaşmak için gereken son taşa dokun.",run:"Domino zincirini çalıştır",edit:"Sırayı düzenle",undo:"Son taşı geri al",next:"Sonraki vaka",finish:"Turu tamamla",saving:"Cevap kaydediliyor…",failed:"Kaydedilemedi; yeniden dene.",retry:"Yeniden dene",hidden:"Sonuçlar öğretmen turu bitirince açılır.",ended:"Öğretmen turu bitirdi",score:"Puan",count:"taş seçildi",intro:["Taşları büyükten küçüğe diz.","Hedefi geçen son taşa dokun.","Zinciri çalıştır."] as [string,string,string],replay:"10 saniyelik anlatımı izle",result:"Kayıt"},
+ en:{title:"DOMINO EFFECT",order:"Order tiles from greatest impact to least.",choose:"Tap the final tile needed to reach the target.",run:"Run the domino chain",edit:"Edit order",undo:"Undo last tile",next:"Next case",finish:"Complete round",saving:"Saving answer…",failed:"Could not save; try again.",retry:"Retry",hidden:"Results open when your teacher ends the round.",ended:"Your teacher ended the round",score:"Score",count:"tiles selected",intro:["Order tiles from greatest to least.","Tap the final tile that reaches the target.","Run the chain."] as [string,string,string],replay:"Replay the 10-second guide",result:"Records"},
 } as const;
-
-function restore(payload: Payload | undefined, contract: Week10StudentContract) {
-  if (payload?.gameId !== gameId || payload.selectedQuestionIds?.join("|") !== contract.questionIds.join("|")) return { answers: [] as Answer[], index: 0, selected: [] as string[] };
-  const answers = (payload.answers ?? []).filter((item) => qualityById.has(item.questionId) && contract.questionIds.includes(item.questionId)).map((item) => ({ questionId: item.questionId, categoryIds: item.categoryIds.filter((id) => qualityById.get(item.questionId)?.categories.some((category) => category.id === id)) }));
-  const index = Math.max(0, Math.min(4, payload.currentIndex ?? answers.length));
-  return { answers, index, selected: [...(answers.find((item) => item.questionId === contract.questionIds[index])?.categoryIds ?? [])] };
-}
-
-export function Week10QualityOperation({ contract, existingDraft, existingSubmission, forceSubmit, onDraft, onSubmit }: LearningModuleProps & { contract: Week10StudentContract }) {
-  const { locale } = useI18n(); const copy = textCopy[locale];
-  const restored = useMemo(() => restore((existingDraft?.payload ?? existingSubmission?.payload) as Payload | undefined, contract), [existingDraft?.payload, existingSubmission?.payload, contract]);
-  const [answers, setAnswers] = useState(restored.answers); const [index, setIndex] = useState(restored.index); const [selected, setSelected] = useState(restored.selected); const [busy, setBusy] = useState(false); const [failed, setFailed] = useState(false); const [sent, setSent] = useState(false);
-  const state = useRef({ answers: restored.answers, index: restored.index, selected: restored.selected }); const once = useRef(false);
-  const questionIds = contract.questionIds.slice(0, 5); const scenario = qualityById.get(questionIds[index] ?? ""); const locked = Boolean(existingSubmission);
-  const selectedTotal = scenario?.categories.reduce((sum, category) => sum + (selected.includes(category.id) ? category.count : 0), 0) ?? 0;
-  const total = scenario?.categories.reduce((sum, category) => sum + category.count, 0) ?? 0;
-  const coverage = total ? selectedTotal / total * 100 : 0;
-  const k = scenario ? minimumQualityCategoryCount(scenario.categories.map((category) => category.count), scenario.target) : 0;
-  const make = (a: Answer[], i: number, reason = "draft"): ModuleSubmission => ({ payload: { gameId, selectedQuestionIds: questionIds, answers: a, currentIndex: i, completionReason: reason }, score: 0, stage: i + 1 });
-  const save = async (a: Answer[], i: number, chosen: string[]) => { state.current = { answers: a, index: i, selected: chosen }; setAnswers(a); setIndex(i); setSelected(chosen); if (!onDraft) throw new Error("Draft storage unavailable"); await onDraft(make(a, i)); };
-  const toggle = async (id: string) => {
-    if (!scenario || busy || locked || forceSubmit) return;
-    setBusy(true); setFailed(false);
-    const next = selected.includes(id) ? selected.filter((value) => value !== id) : [...selected, id];
-    try { await save(state.current.answers, state.current.index, next); }
-    catch { setFailed(true); }
-    finally { setBusy(false); }
-  };
-  const confirm = async () => {
-    if (!scenario || !selected.length || busy || locked || forceSubmit) return;
-    setBusy(true); setFailed(false);
-    try {
-      const answer = { questionId: scenario.id, categoryIds: [...selected] };
-      const nextAnswers = [...state.current.answers.filter((item) => item.questionId !== scenario.id), answer];
-      const nextIndex = index + 1;
-      if (nextIndex < 5) await save(nextAnswers, nextIndex, []);
-      else {
-        const submission = make(nextAnswers, index, "completed");
-        state.current = { answers: nextAnswers, index, selected }; setAnswers(nextAnswers); setSent(true); once.current = true;
-        const accepted = await onSubmit(submission);
-        if (accepted === false) { once.current = false; setSent(false); setFailed(true); }
-      }
-    } catch { setFailed(true); }
-    finally { setBusy(false); }
-  };
-  useEffect(() => {
-    if (!forceSubmit || existingSubmission || once.current) return;
-    once.current = true; setSent(true);
-    const final: ModuleSubmission = { payload: { gameId, selectedQuestionIds: contract.questionIds.slice(0, 5), answers: state.current.answers, currentIndex: state.current.index, completionReason: "teacher-ended" }, score: 0, stage: state.current.index + 1 };
-    void Promise.resolve(onSubmit(final)).then((accepted) => { if (accepted === false) { once.current = false; setSent(false); } }).catch(() => { once.current = false; setSent(false); });
-  }, [contract, forceSubmit, existingSubmission, onSubmit]);
-  if (locked || sent) {
-    const review = (existingSubmission?.payload as Payload | undefined)?.answers ?? answers;
-    return <section className={styles.shell} data-week10-game="quality-operation"><Sparkles /><h2>{forceSubmit ? copy.teacher : copy.hidden}</h2>
-      {existingSubmission && forceSubmit && <><strong>{copy.result}: {existingSubmission.score}/100</strong>{review.map((answer) => {
-        const item = qualityById.get(answer.questionId); if (!item) return null;
-        const sampleIds = contract.optimalCategoryIds?.[answer.questionId] ?? [];
-        const picked = new Set(answer.categoryIds);
-        const covered = item.categories.filter((category) => picked.has(category.id)).reduce((sum, category) => sum + category.count, 0);
-        return <article className={styles.result} key={answer.questionId}><b>{item.title[locale]}</b><p>{copy.selected}: {covered} / {item.categories.reduce((sum, category) => sum + category.count, 0)} ({(covered / item.categories.reduce((sum, category) => sum + category.count, 0) * 100).toFixed(1)}%) · {copy.target} {item.target}%</p><small>{copy.minimum}: {minimumQualityCategoryCount(item.categories.map((category) => category.count), item.target)} · {copy.sample}: {sampleIds.map((id) => item.categories.find((category) => category.id === id)?.label[locale]).filter(Boolean).join(" + ")}</small></article>;
-      })}<p className={styles.note}>{copy.explanation}</p></>}
-    </section>;
-  }
-  if (!scenario) return <section className={styles.shell} role="alert">{copy.loading}</section>;
-  const maxBar = Math.max(...scenario.categories.map((category) => category.count));
-  return <section className={styles.shell} data-week10-game="quality-operation">
-    <header className={styles.header}><span className={styles.brand}><span aria-hidden="true">⚙️</span>{copy.title}</span><b>{index + 1}/5</b></header>
-    <div className={styles.progress}>{questionIds.map((id, i) => <i key={id} className={i < index ? styles.done : i === index ? styles.active : ""} />)}</div>
-    <div className={styles.hero}><small>{scenario.title[locale]}</small><h1>{copy.target}: {scenario.target}%</h1><p>{total} {locale === "tr" ? "toplam hata" : "total defects"}</p></div>
-    <div className={styles.operationPanel}>
-      <div className={styles.conveyor} aria-hidden="true"><span>□</span><i /><span>□</span><i /><span>□</span><i /><span>□</span></div>
-      <div className={styles.coverageReadout}><div><small>{copy.selected}</small><strong>{selectedTotal} / {total}</strong><b>{coverage.toFixed(1)}%</b></div><div className={styles.meter} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(coverage, 100)}><i style={{ width: `${Math.min(coverage, 100)}%` }} /><span style={{ left: `${scenario.target}%` }} /></div><small>{copy.target} {scenario.target}% · {copy.minimum}: {k}</small></div>
-    </div>
-    <p className={styles.helper}>{copy.choose}</p>
-    <div className={styles.categoryGrid}>{scenario.categories.map((category) => { const active = selected.includes(category.id); return <button key={category.id} type="button" className={active ? styles.categoryActive : ""} aria-pressed={active} disabled={busy || locked || forceSubmit} onClick={() => void toggle(category.id)}><span className={styles.categoryIcon} aria-hidden="true">{active ? "✓" : "＋"}</span><span><b>{category.label[locale]}</b><small>{category.count} {locale === "tr" ? "hata" : "defects"}</small></span><i className={styles.categoryBar} style={{ width: `${category.count / maxBar * 100}%` }} /></button>; })}</div>
-    <p className={styles.note}>{copy.note}</p>
-    <div className={styles.footer}><span>{selected.length} {locale === "tr" ? "kategori seçildi" : "categories selected"}</span><button disabled={!selected.length || busy || failed || forceSubmit} onClick={() => void confirm()}>{index === 4 ? copy.finish : copy.confirm}<Check size={18} /></button></div>
-    {busy && <p className={styles.status} role="status">{copy.saved}</p>}{failed && <div className={styles.error} role="alert">{copy.failed}<button onClick={() => void save(state.current.answers, state.current.index, state.current.selected).then(() => setFailed(false)).catch(() => setFailed(true))}><RotateCcw size={15}/>{copy.retry}</button></div>}
-  </section>;
+function restore(payload:Payload|undefined,contract:Week10StudentContract){if(payload?.gameId!==gameId||payload.selectedQuestionIds?.join("|")!==contract.questionIds.join("|"))return{answers:[] as DominoAnswer[],index:0,order:[] as string[],endId:""};const answers=(payload.answers??[]).filter(a=>dominoById.has(a.questionId)&&contract.questionIds.includes(a.questionId)).map(a=>({questionId:a.questionId,orderedIds:a.orderedIds.filter(id=>dominoById.get(a.questionId)?.categories.some(c=>c.id===id)).slice(0,5),chosenEndId:a.chosenEndId}));const index=Math.max(0,Math.min(4,payload.currentIndex??answers.length));const scenario=dominoById.get(contract.questionIds[index]??"");const order=(payload.currentOrder??[]).filter(id=>scenario?.categories.some(c=>c.id===id)).slice(0,5);const endId=order.includes(payload.currentEndId??"")?payload.currentEndId!:"";return{answers,index,order,endId};}
+export function Week10QualityOperation({contract,existingDraft,existingSubmission,forceSubmit,onDraft,onSubmit}:LearningModuleProps&{contract:Week10StudentContract}){
+ const{locale}=useI18n();const t=copy[locale];const restored=useMemo(()=>restore((existingDraft?.payload??existingSubmission?.payload)as Payload|undefined,contract),[existingDraft?.payload,existingSubmission?.payload,contract]);
+ const[answers,setAnswers]=useState(restored.answers);const[index,setIndex]=useState(restored.index);const[order,setOrder]=useState<string[]>(restored.order.length?restored.order:restored.answers.find(a=>a.questionId===contract.questionIds[restored.index])?.orderedIds??[]);const[endId,setEndId]=useState(restored.endId||(restored.answers.find(a=>a.questionId===contract.questionIds[restored.index])?.chosenEndId??""));const[busy,setBusy]=useState(false);const[failed,setFailed]=useState(false);const[sent,setSent]=useState(false);const[intro,setIntro]=useState(false);const[replay,setReplay]=useState(false);const[running,setRunning]=useState(false);
+ const state=useRef({answers:restored.answers,index:restored.index,order,endId});const once=useRef(false);const ids=useMemo(()=>contract.questionIds.slice(0,5),[contract.questionIds]);const scenario=dominoById.get(ids[index]??"");const frozen=Boolean(existingSubmission);useEffect(()=>{state.current={answers,index,order,endId}},[answers,index,order,endId]);
+ const make=useCallback((a:DominoAnswer[],i:number,reason="draft",currentOrder=state.current.order,currentEndId=state.current.endId):ModuleSubmission=>({payload:{gameId,selectedQuestionIds:ids,answers:a,currentIndex:i,currentOrder,currentEndId,completionReason:reason},score:0,stage:i+1}),[ids]);
+ const save=async(a:DominoAnswer[],i:number,o:string[],end:string)=>{if(!onDraft)throw Error("Draft unavailable");const next={answers:a,index:i,order:o,endId:end};state.current=next;await onDraft(make(a,i,"draft",o,end));setAnswers(a);setIndex(i);setOrder(o);setEndId(end)};
+ const currentAnswer=()=>scenario?{questionId:scenario.id,orderedIds:[...order],chosenEndId:endId}:null;
+ const place=async(id:string)=>{if(!scenario||busy||running||frozen||forceSubmit)return;const before=state.current.order;if(before.includes(id)){const next=before.filter(x=>x!==id);setEndId("");setBusy(true);setFailed(false);try{await save(state.current.answers,state.current.index,next,"")}catch{setFailed(true)}finally{setBusy(false)}return}if(before.length>=5)return;const next=[...before,id];setBusy(true);setFailed(false);try{await save(state.current.answers,state.current.index,next,"")}catch{setFailed(true)}finally{setBusy(false)}};
+ const clearOrder=async()=>{if(!scenario||busy)return;setEndId("");setOrder([]);setBusy(true);try{await save(state.current.answers,index,[],"")}catch{setFailed(true)}finally{setBusy(false)}};
+ const submit=async()=>{if(!scenario||order.length!==5||!endId||busy||running||frozen||forceSubmit)return;const answer=currentAnswer();if(!answer)return;setBusy(true);setFailed(false);try{const next=[...state.current.answers.filter(a=>a.questionId!==scenario.id),answer];await onDraft?.(make(next,index+1,"draft",[],""));state.current={answers:next,index:index+1,order:[],endId:""};setRunning(true);window.setTimeout(()=>{setRunning(false);if(index<4){setAnswers(next);setIndex(index+1);setOrder([]);setEndId("")}else{const final=make(next,index+1,"completed");once.current=true;setSent(true);void Promise.resolve(onSubmit(final)).then(ok=>{if(ok===false){once.current=false;setSent(false);setFailed(true)}}).catch(()=>{once.current=false;setSent(false);setFailed(true)})}setBusy(false)},1200)}catch{setFailed(true);setBusy(false)}};
+ useEffect(()=>{if(!forceSubmit||existingSubmission||once.current)return;once.current=true;setSent(true);void Promise.resolve(onSubmit(make(state.current.answers,state.current.index,"teacher-ended"))).then(ok=>{if(ok===false){once.current=false;setSent(false)}}).catch(()=>{once.current=false;setSent(false)})},[forceSubmit,existingSubmission,onSubmit,make]);
+ if(intro||replay)return <Week10V3Intro locale={locale} title={t.title} lines={t.intro} mode="domino" onDone={()=>{setIntro(false);setReplay(false)}}/>;
+ if(frozen||sent)return <section className={styles.shell} data-week10-game="domino-effect"><h2>{forceSubmit?t.ended:t.hidden}</h2>{existingSubmission&&forceSubmit&&<strong>{t.score}: {existingSubmission.score}/100</strong>}</section>;
+ if(!scenario)return <section className={styles.shell} role="alert">{t.failed}</section>;
+ const total=scenario.total;const chosenCount=endId?order.indexOf(endId)+1:0;const used=new Set(order);
+ return <section className={`${styles.shell} w10-domino`} data-week10-game="domino-effect"><header className={styles.header}><span className={styles.brand}>🁢 {t.title}</span><b>{index+1}/5</b></header><div className={styles.progress}>{ids.map((id,i)=><i key={id} className={i<index?styles.done:i===index?styles.active:""}/>)}</div>
+  <div className={styles.hero}><small>{scenario.title[locale]}</small><h1>{total} {scenario.unit[locale]} · {t.result}</h1><p>{locale==="tr"?`Hedef en az %${scenario.target}`:`Target at least ${scenario.target}%`}</p></div>
+  <p className="w10-domino-task">{order.length<5?t.order:t.choose}</p><div className="w10-domino-chain" aria-label={t.order}>{Array.from({length:5},(_,i)=>{const cat=scenario.categories.find(c=>c.id===order[i]);return <div className={`w10-domino-slot ${cat?"filled":""} ${cat&&running?"falling":""} ${i<chosenCount?"prefix":""}`} key={i} style={{"--fall-index":i} as React.CSSProperties}><span>{i+1}</span>{cat?<button type="button" disabled={running||busy} aria-pressed={endId===cat.id} onClick={()=>{if(busy)return;setBusy(true);setEndId(cat.id);void save(state.current.answers,index,order,cat.id).catch(()=>setFailed(true)).finally(()=>setBusy(false))}}><b>{cat.label[locale]}</b><strong>{cat.value}</strong></button>:<small>···</small>}</div>})}</div>
+  <div className="w10-domino-palette" aria-label={t.order}>{scenario.categories.map((cat,i)=><button type="button" key={cat.id} disabled={busy||running||used.has(cat.id)} className={used.has(cat.id)?"used":""} onClick={()=>void place(cat.id)}><span aria-hidden="true">{i%2?"••":"• •"}</span><b>{cat.label[locale]}</b><strong>{cat.value}</strong></button>)}</div>
+  <div className="w10-domino-actions">{order.length>0&&<button type="button" disabled={busy||running} onClick={()=>order.length===5?void clearOrder():void place(order.at(-1)!)}>{order.length===5?t.edit:t.undo}</button>}{order.length===5&&!endId&&<small>{t.choose}</small>}</div>
+  <div className={styles.footer}><span>{chosenCount} {t.count}</span><button type="button" disabled={order.length!==5||!endId||busy||running||failed||forceSubmit} onClick={()=>void submit()}>{running?"…":index===4?t.finish:t.run}<Check size={18}/></button></div>
+  <button type="button" className="w10-v3-replay" onClick={()=>setReplay(true)}>{t.replay}</button>{busy&&<p role="status" className={styles.status}>{t.saving}</p>}{failed&&<div className={styles.error} role="alert">{t.failed}<button type="button" onClick={()=>void save(state.current.answers,state.current.index,state.current.order,state.current.endId).then(()=>setFailed(false)).catch(()=>setFailed(true))}><RotateCcw size={15}/>{t.retry}</button></div>}
+ </section>
 }

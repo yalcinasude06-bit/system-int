@@ -767,23 +767,21 @@ function WeekElevenQualityDemo() {
 
 function WeekTenFishboneDemo() {
   const { locale } = useI18n();
-  const title = locale === "tr" ? "Aylık satışlar düştü" : "Monthly sales declined";
   return <div className="module-demo week-ten-funnel-demo" aria-hidden="true">
-    <div className="week-ten-demo-evidence">{locale === "tr" ? "Kanıt: çevrim içi satışlar %32 azaldı" : "Evidence: online sales fell 32%"}</div>
-    <motion.div className="week-ten-demo-funnel" animate={{ scaleX: [1, 1, .93, .93], y: [0, 0, 0, -2] }} transition={{ duration: 3.8, repeat: Infinity, times: [0, .36, .48, .78] }}>
-      <span>{title}</span><i>{locale === "tr" ? "İnternet satışları" : "Online sales"}</i><i>{locale === "tr" ? "Satın alma" : "Checkout"}</i><i>{locale === "tr" ? "Kart doğrulama" : "Card verification"}</i>
-    </motion.div>
-    <motion.b className="week-ten-demo-funnel-focus" animate={{ opacity: [0, 0, 1, 1, 0], y: [5, 5, 0, 0, 5] }} transition={{ duration: 3.8, repeat: Infinity, times: [0, .45, .54, .8, 1] }}>{locale === "tr" ? "Araştırma odağı daralıyor" : "Investigation focus narrows"}</motion.b>
+    <div className="week-ten-v3-hunt-preview"><div><small>{locale === "tr" ? "NORMAL" : "NORMAL"}</small><span>⚙︎</span><i>▰ ▰ ▰</i></div><div><small>{locale === "tr" ? "SORUNLU" : "FAULTY"}</small><span>⚙︎</span><i>▰ ▱ ▰</i></div></div>
+    <div className="week-ten-v3-hotspots">{["⚙︎","◉","▤","◷","▧","▦"].map((item,index)=><motion.i key={item+index} animate={index<3?{backgroundColor:["#fff","#dcefe3","#fff"],scale:[1,.9,1]}:undefined} transition={{duration:2.8,repeat:Infinity,delay:index*.14}}>{item}</motion.i>)}</div>
+    <motion.svg className="week-ten-v3-hand" viewBox="0 0 48 64" animate={{x:[-30,-10,10,30],y:[0,0,0,36]}} transition={{duration:9,repeat:Infinity,ease:"easeInOut",times:[0,.3,.62,.82]}} aria-hidden="true"><path d="M18 31V10a5 5 0 0 1 10 0v18-7a5 5 0 0 1 10 0v7-4a5 5 0 0 1 9 2v15c0 13-8 21-21 21h-3C11 62 4 51 4 43V33a5 5 0 0 1 10 0v8" fill="#f6c4a3" stroke="#153d55" strokeWidth="3" strokeLinejoin="round"/></motion.svg>
+    <small>{locale === "tr" ? "İki görünümü karşılaştır, üç anlamlı farkı seç" : "Compare both views and select three meaningful differences"}</small>
   </div>;
 }
 
 function WeekTenParetoDemo() {
   const { locale } = useI18n();
   return <div className="module-demo week-ten-quality-demo" aria-hidden="true">
-    <div className="week-ten-quality-demo-top"><strong>{locale === "tr" ? "Hedef kapsama %75" : "Coverage target 75%"}</strong><span>{locale === "tr" ? "2 / 5 kategori" : "2 / 5 categories"}</span></div>
-    <div className="week-ten-quality-demo-conveyor"><span>□</span><i/><span>□</span><i/><span>□</span><i/><span>□</span></div>
-    <div className="week-ten-quality-demo-categories">{[locale === "tr" ? "Kırık parça" : "Broken part", locale === "tr" ? "Hatalı montaj" : "Misassembly", locale === "tr" ? "Çizik yüzey" : "Scratched surface"].map((label,index)=><motion.span key={label} animate={index<2?{backgroundColor:["#fff","#e1f4e8","#e1f4e8"]}:undefined} transition={{duration:3.2,repeat:Infinity,delay:index*.18}}>{label}</motion.span>)}</div>
-    <small>{locale === "tr" ? "En az sayıda kategoriyle hedefe ulaş" : "Reach the target with the fewest categories"}</small>
+    <div className="week-ten-v3-domino-chain">{[42,26,18,9,5].map((value,index)=><motion.i key={value} animate={{rotate:index<3?[0,14,0]:0}} transition={{duration:2.6,repeat:Infinity,delay:index*.2}}><b>•</b>{value}</motion.i>)}</div>
+    <div className="week-ten-quality-demo-top"><strong>{locale === "tr" ? "Hedef en az %75" : "Target at least 75%"}</strong><span>{locale === "tr" ? "3 taş" : "3 tiles"}</span></div>
+    <motion.svg className="week-ten-v3-hand domino" viewBox="0 0 48 64" animate={{x:[-34,0,32],y:[0,-8,25]}} transition={{duration:9,repeat:Infinity,ease:"easeInOut",times:[0,.45,.8]}} aria-hidden="true"><path d="M18 31V10a5 5 0 0 1 10 0v18-7a5 5 0 0 1 10 0v7-4a5 5 0 0 1 9 2v15c0 13-8 21-21 21h-3C11 62 4 51 4 43V33a5 5 0 0 1 10 0v8" fill="#f6c4a3" stroke="#153d55" strokeWidth="3" strokeLinejoin="round"/></motion.svg>
+    <small>{locale === "tr" ? "Etkiyi sırala, hedefi karşılayan son taşı seç" : "Rank the impact and choose the last tile that meets the target"}</small>
   </div>;
 }
 
