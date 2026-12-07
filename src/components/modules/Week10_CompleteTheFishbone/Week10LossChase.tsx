@@ -145,9 +145,9 @@ export function Week10LossChase({ contract, sessionPin, studentId, existingDraft
             {opened ? <FolderOpen size={21}/> : <Folder size={21}/>}<span><b>{folders[folder][locale]}</b><small>{opened ? t.opened : t.unopened}</small></span>{opened && <Check size={15} className="w10-loss-folder-check"/>}
           </button>;
         })}</div>
-        <small className="w10-loss-rights">{totalLeft} {t.rights}</small>
+        <small className="w10-loss-rights"><span className="w10-loss-rights-pips" aria-hidden="true">{folderIds.slice(0,3).map((id) => <i key={id} className={openedIds.includes(id) ? "used" : ""} />)}</span>{totalLeft} {t.rights}</small>
       </section>
-      <section className="w10-loss-document" aria-live="polite" aria-label={t.document}>
+      <section className="w10-loss-document" data-folder={currentDocument?.folderId ?? "none"} aria-live="polite" aria-label={t.document}>
         {currentDocument ? <>
           <header><FileText size={16}/><b>{folders[currentDocument.folderId as FolderId][locale]}</b></header>
           <div className="w10-loss-table-head"><span>{t.problem}</span><span>{t.incidents}</span><span>{t.unitLoss}</span></div>

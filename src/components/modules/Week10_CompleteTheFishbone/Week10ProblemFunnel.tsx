@@ -47,8 +47,7 @@ function SystemScene({ faulty, scenario, selectedIds, labels, locale, onSelect, 
     <figcaption>{title}</figcaption>
     <div className="w10-hunt-scene-art" data-environment={spec.environment}>
       <div className="w10-hunt-vector-scene" role="img" aria-label={`${title}: ${scenario.title[locale]}`} dangerouslySetInnerHTML={{ __html: svg }} />
-      {!faulty && <div className="w10-hunt-hotspots" aria-hidden="true">{objects.filter((object) => selectedIds.includes(object.id)).map((object) => { const index = objects.findIndex((item) => item.id === object.id); const [x,y] = spec.anchors[index]; return <span key={object.id} className="ghost" style={{ left: `${x}%`, top: `${y}%` }}>{selectedIds.indexOf(object.id) + 1}</span>; })}</div>}
-      {faulty && <div className="w10-hunt-hotspots">{objects.map((object, index) => { const [x,y] = spec.anchors[index]; return <button key={object.id} type="button" disabled={disabled} aria-label={labels.hotspot(index + 1, object.label[locale])} aria-pressed={selectedIds.includes(object.id)} className={selectedIds.includes(object.id) ? "chosen" : ""} style={{ left: `${x}%`, top: `${y}%` }} onClick={() => onSelect(object.id)}><span>{selectedIds.includes(object.id) ? selectedIds.indexOf(object.id) + 1 : index + 1}</span></button>; })}</div>}
+      {faulty && <div className="w10-hunt-hotspots">{objects.map((object, index) => { const [x,y] = spec.anchors[index]; const chosen = selectedIds.includes(object.id); return <button key={object.id} type="button" disabled={disabled} aria-label={labels.hotspot(index + 1, object.label[locale])} aria-pressed={chosen} className={chosen ? "chosen" : ""} data-hotspot-target={object.id} style={{ left: `${x}%`, top: `${y}%` }} onClick={() => onSelect(object.id)}><span className="w10-hunt-pin">{chosen ? "✓" : index + 1}</span></button>; })}</div>}
     </div>
   </figure>;
 }

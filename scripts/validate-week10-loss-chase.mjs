@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { qualityScenarios, poolOrder } from "../src/components/modules/Week10_CompleteTheFishbone/week10ReplacementContent.ts";
 import { huntScenarios } from "../src/components/modules/Week10_CompleteTheFishbone/week10HuntDominoContent.ts";
 import { huntSceneRegistry, renderHuntSceneSvg, huntSceneSignature } from "../src/components/modules/Week10_CompleteTheFishbone/week10HuntScenes.ts";
@@ -16,7 +16,6 @@ const preview = readFileSync(new URL("../src/components/common/ModuleGameplayDem
 const css = readFileSync(new URL("../src/components/modules/Week10_CompleteTheFishbone/week10Replacement.module.css", import.meta.url), "utf8");
 let checks = 0;
 const check = (condition, message) => { assert.ok(condition, message); checks += 1; };
-const svgText = (value) => (value.length > 31 ? `${value.slice(0, 30)}…` : value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\"", "&quot;").replaceAll("\'", "&apos;");
 
 const poolCodes = ["MFG", "LOG", "SVC", "SYS", "ADM"];
 const valuesFor = (n) => Array.from({ length: 5 }, (_, index) => {
@@ -52,12 +51,16 @@ for (const scenario of huntScenarios) {
   const normal = renderHuntSceneSvg(scenario, false, "tr");
   const faulty = renderHuntSceneSvg(scenario, true, "tr");
   check(normal.includes(huntSceneRegistry[scenario.id].setting.tr.toLocaleUpperCase("tr-TR")), `${scenario.id} normal scene identifies its setting and evidence`);
-  check(faulty.includes(svgText(scenario.objects[0].faultyState.tr)) && normal !== faulty, `${scenario.id} faulty scene depicts its recorded problem state`);
+  check(faulty.includes(scenario.objects[0].faultyState.tr) && normal.includes(scenario.objects[0].normalState.tr) && normal !== faulty, `${scenario.id} normal/faulty paired scene exposes the matching recorded object states`);
   check(huntSceneRegistry[scenario.id].anchors.length === scenario.objects.length, `${scenario.id} hotspot map covers each scene object`);
 }
 const storeCase = renderHuntSceneSvg(huntScenarios.find((scenario) => scenario.id === "EH-ADM-02"), false, "en");
 check(huntSceneRegistry["EH-ADM-02"].environment === "store" && storeCase.includes("Online order packing desk".toLocaleUpperCase("en")), "store order case uses its matching store scene, not production fallback");
-check(sceneFile.includes("environment === \"store\"") && sceneFile.includes("environment === \"warehouse\"") && sceneFile.includes("environment === \"health\"") && sceneFile.includes("environment === \"digital\""), "scene illustrations use context-specific retail, warehouse, health, and digital objects");
+check(sceneFile.includes('const asset = `/week10/hunt-scenes/${scenario.id}.webp`') && sceneFile.includes('data-environment="${spec.environment}"') && sceneFile.includes("<image href=\"${asset}\""), "scene renderer uses each case's dedicated illustrative asset and semantic environment");
+for (const scenario of huntScenarios) {
+  const asset = new URL(`../public/week10/hunt-scenes/${scenario.id}.webp`, import.meta.url);
+  check(existsSync(asset) && statSync(asset).size > 10_000 && statSync(asset).size < 200_000, `${scenario.id} has an optimized, dedicated scene image`);
+}
 check(css.includes(":global(.w10-hunt-scenes){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))") && css.lastIndexOf(":global(.w10-hunt-scenes){display:grid;grid-template-columns:minmax(0,1fr)") > css.lastIndexOf(":global(.w10-hunt-scenes){display:grid;grid-template-columns:repeat(2"), "Hata Avı uses its two-panel desktop and stacked mobile layouts");
 check(css.lastIndexOf(":global(.w10-hunt-hotspots button){width:44px;height:44px") > css.lastIndexOf(":global(.w10-hunt-hotspots button){width:38px"), "hotspot hit area remains 44px while final style controls the visible badge separately");
 check(intro.includes("renderHuntSceneSvg(exampleHunt, false, locale)") && intro.includes("renderHuntSceneSvg(exampleHunt, true, locale)") && intro.includes("\"loss-chase\"") && intro.includes("w10-loss-demo-board") && css.includes("w10-loss-chase-finger"), "10-second Hata Avı and Kayıp Peşinde guides use sample scenes and their own motion paths");
@@ -69,6 +72,10 @@ check(game.includes("week10_open_loss_chase_file_v4") && game.includes("openedFo
 check(game.includes("openedIds.length !== 3") && game.includes("selected.length !== 2") && game.includes("await onDraft") && game.includes("score: 0"), "client requires three opened files/two priorities and submits no trusted score");
 check(game.includes("forceSubmit") && game.includes("teacher-ended") && game.includes("hidden: \"Sonuçlar öğretmen turu bitirince açılır.\""), "teacher early finish follows the existing submission path while active results stay hidden");
 check(game.includes("if (documents[fileKey]) { setActiveFolder(folderId); return; }"), "reopening a previously opened file is free in the current play session");
+check(game.includes("w10-loss-rights-pips") && game.includes("data-folder={currentDocument?.folderId ?? \"none\"}"), "visual folder rights and report color follow the existing live folder state");
+check(css.includes(".w10-loss-folder:nth-child(1)") && css.includes(".w10-loss-folder::before") && css.includes(".w10-loss-folder::after"), "four files use distinct raised folder covers and tabs");
+check(css.includes(".w10-loss-document[data-folder=\"A\"]>header") && css.includes(".w10-loss-document-empty"), "report header follows the opened folder and empty state stays illustrated");
+check(css.includes(".w10-loss-rights-pips i.used") && css.includes(".w10-loss-category-grid button.selected"), "remaining file rights and selected priorities have distinct visual states");
 check(migration.includes("week10_open_loss_chase_file_v4") && migration.includes("cardinality(opened_ids)>=3") && migration.includes("target_folder_id=any(opened_ids)"), "server persists a three-distinct-file limit and idempotent rereads");
 check(migration.includes("for update") && migration.includes("Student does not belong to this session") && migration.includes("target_question_id=any(expected)"), "file-open RPC locks the session and checks student, run, and question ownership");
 check(migration.includes("select coalesce(draft.payload->'openedFolderIdsByQuestion'" ) && migration.includes("bound:=bound||jsonb_build_object('openedFolderIdsByQuestion',server_opened"), "server scoring overwrites client claimed file-open history from the existing draft");
