@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, RotateCcw } from "lucide-react";
-import Image from "next/image";
 import { useI18n } from "@/lib/i18n/I18nContext";
 import type { LearningModuleProps, ModuleSubmission } from "@/types";
 import type { Week10StudentContract } from "@/lib/session";
-import { huntById, type HuntObject } from "./week10HuntDominoContent";
+import { huntById } from "./week10HuntDominoContent";
+import { getHuntSceneSpec, renderHuntSceneSvg } from "./week10HuntScenes";
 import type { HuntAnswer } from "./week10ReplacementEngine";
 import { Week10V3Intro } from "./Week10V3Intro";
 import styles from "./week10Replacement.module.css";
@@ -34,25 +34,21 @@ const copy = {
   },
 } as const;
 
-const centers = [
-  { x: "17%", y: "25%" }, { x: "50%", y: "27%" }, { x: "82%", y: "29%" },
-  { x: "14%", y: "73%" }, { x: "58%", y: "70%" }, { x: "84%", y: "82%" },
-];
-
-function SystemScene({ faulty, objects, selectedIds, labels, locale, onSelect, disabled }: {
-  faulty: boolean; objects: HuntObject[]; selectedIds: string[]; labels: (typeof copy)[keyof typeof copy]; locale: "tr" | "en";
+function SystemScene({ faulty, scenario, selectedIds, labels, locale, onSelect, disabled }: {
+  faulty: boolean; scenario: NonNullable<ReturnType<typeof huntById.get>>; selectedIds: string[]; labels: (typeof copy)[keyof typeof copy]; locale: "tr" | "en";
   onSelect: (id: string) => void; disabled: boolean;
 }) {
+  const objects = scenario.objects;
+  const spec = getHuntSceneSpec(scenario.id);
+  if (!spec) return <figure className="w10-hunt-scene" role="alert">{scenario.id}</figure>;
   const title = faulty ? labels.faulty : labels.normal;
-  const alt = faulty
-    ? (locale === "tr" ? "Fanı durmuş, sıcaklık göstergesi yüksek bölgede ve üretim ekranında uyarı bulunan üretim hattı." : "Production line with a stopped fan, a high temperature reading, and an alert on the production display.")
-    : (locale === "tr" ? "Fanı çalışan, sıcaklığı normal ve üretim ekranı olağan görünen üretim hattı." : "Production line with a running fan, normal temperature, and a clear production display.");
-  return <figure className={`w10-hunt-scene ${faulty ? "faulty" : "normal"}`} aria-label={title}>
+  const svg = renderHuntSceneSvg(scenario, faulty, locale);
+  return <figure className={`w10-hunt-scene ${faulty ? "faulty" : "normal"}`} aria-label={`${title}: ${scenario.title[locale]}`} data-scene-id={scenario.id}>
     <figcaption>{title}</figcaption>
-    <div className="w10-hunt-scene-art">
-      <Image fill src={faulty ? "/week10/hata-avi/production-line-faulty.jpg" : "/week10/hata-avi/production-line-normal.jpg"} sizes="(max-width: 650px) 50vw, 460px" alt={alt} className="w10-hunt-image" />
-      {!faulty && <div className="w10-hunt-hotspots" aria-hidden="true">{objects.filter((object) => selectedIds.includes(object.id)).map((object) => { const index = objects.findIndex((item) => item.id === object.id); return <span key={object.id} className="ghost" style={{ left: centers[index]?.x, top: centers[index]?.y }}>{index + 1}</span>; })}</div>}
-      {faulty && <div className="w10-hunt-hotspots">{objects.map((object, index) => <button key={object.id} type="button" disabled={disabled} aria-label={labels.hotspot(index + 1, object.label[locale])} aria-pressed={selectedIds.includes(object.id)} className={selectedIds.includes(object.id) ? "chosen" : ""} style={{ left: centers[index]?.x, top: centers[index]?.y }} onClick={() => onSelect(object.id)}>{selectedIds.includes(object.id) ? selectedIds.indexOf(object.id) + 1 : index + 1}</button>)}</div>}
+    <div className="w10-hunt-scene-art" data-environment={spec.environment}>
+      <div className="w10-hunt-vector-scene" role="img" aria-label={`${title}: ${scenario.title[locale]}`} dangerouslySetInnerHTML={{ __html: svg }} />
+      {!faulty && <div className="w10-hunt-hotspots" aria-hidden="true">{objects.filter((object) => selectedIds.includes(object.id)).map((object) => { const index = objects.findIndex((item) => item.id === object.id); const [x,y] = spec.anchors[index]; return <span key={object.id} className="ghost" style={{ left: `${x}%`, top: `${y}%` }}>{selectedIds.indexOf(object.id) + 1}</span>; })}</div>}
+      {faulty && <div className="w10-hunt-hotspots">{objects.map((object, index) => { const [x,y] = spec.anchors[index]; return <button key={object.id} type="button" disabled={disabled} aria-label={labels.hotspot(index + 1, object.label[locale])} aria-pressed={selectedIds.includes(object.id)} className={selectedIds.includes(object.id) ? "chosen" : ""} style={{ left: `${x}%`, top: `${y}%` }} onClick={() => onSelect(object.id)}><span>{selectedIds.includes(object.id) ? selectedIds.indexOf(object.id) + 1 : index + 1}</span></button>; })}</div>}
     </div>
   </figure>;
 }
@@ -92,17 +88,16 @@ export function Week10ProblemFunnel({ contract, existingDraft, existingSubmissio
   if (intro || replay) return <Week10V3Intro locale={locale} title={t.title} lines={t.intro} mode="hunt" onDone={() => { setIntro(false); setReplay(false); }} />;
   if (frozen || sent) return <section className={styles.shell} data-week10-game="error-hunt"><h2>{forceSubmit ? t.ended : t.hidden}</h2>{existingSubmission && forceSubmit && <><strong>{t.score}: {existingSubmission.score}/100</strong><p>{t.prompt}</p></>}</section>;
   if (!scenario) return <section className={styles.shell} role="alert">{t.failed}</section>;
-  const visibleObjects = scenario.objects;
   const focused = scenario.objects.find((object) => selected.includes(object.id));
   return <section className={`${styles.shell} w10-hunt`} data-week10-game="error-hunt">
-    <header className={styles.header}><span className={styles.brand}>🕵️ {t.title}</span><b>{index + 1}/5</b></header>
+    <header className={styles.header}><span className={styles.brand}>🕵️ {t.title} · {index + 1}/5</span></header>
     <div className={styles.progress}>{ids.map((id, i) => <i key={id} className={i < index ? styles.done : i === index ? styles.active : ""} />)}</div>
-    <div className={styles.hero}><small>{scenario.title[locale]}</small><h1>{scenario.problem[locale]}</h1><p>{t.prompt}</p></div>
+    <div className="w10-hunt-brief"><small>{scenario.title[locale]}</small><strong>{scenario.problem[locale]}</strong><p>{t.prompt}</p></div>
     <div className="w10-hunt-scenes">
-      <SystemScene faulty={false} objects={visibleObjects} selectedIds={selected} labels={t} locale={locale} onSelect={(id) => void toggle(id)} disabled={busy || forceSubmit || frozen} />
-      <SystemScene faulty objects={visibleObjects} selectedIds={selected} labels={t} locale={locale} onSelect={(id) => void toggle(id)} disabled={busy || forceSubmit || frozen} />
+      <SystemScene faulty={false} scenario={scenario} selectedIds={selected} labels={t} locale={locale} onSelect={(id) => void toggle(id)} disabled={busy || forceSubmit || frozen} />
+      <SystemScene faulty scenario={scenario} selectedIds={selected} labels={t} locale={locale} onSelect={(id) => void toggle(id)} disabled={busy || forceSubmit || frozen} />
     </div>
-    {focused && <div className="w10-hunt-focus" aria-live="polite"><b>{t.selectedOne}: {focused.label[locale]}</b><div><span><small>{t.normalState}</small>{focused.normalState[locale]}</span><span><small>{t.faultyState}</small>{focused.faultyState[locale]}</span></div></div>}
+    {focused && <div className="w10-hunt-focus" aria-live="polite"><b>{t.selectedOne}: {focused.label[locale]}</b></div>}
     <div className={styles.footer}><span>{selected.length}/3 {t.selected}</span><button type="button" disabled={selected.length !== 3 || busy || failed || forceSubmit} onClick={() => void confirm()}>{index === 4 ? t.finish : t.next}<Check size={18} /></button></div>
     <button type="button" className="w10-v3-replay" onClick={() => setReplay(true)}>{t.replay}</button>
     {busy && <p role="status" className={styles.status}>{t.saving}</p>}{failed && <div className={styles.error} role="alert">{t.failed}<button type="button" onClick={() => void save(state.current.answers, state.current.index, state.current.selected).then(() => setFailed(false)).catch(() => setFailed(true))}><RotateCcw size={15} />{t.retry}</button></div>}

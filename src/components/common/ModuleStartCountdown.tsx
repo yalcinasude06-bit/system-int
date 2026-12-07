@@ -230,21 +230,37 @@ const weekTenModuleOneBrief: Record<"tr" | "en", ModuleBrief> = {
 };
 
 const weekTenModuleTwoBrief: Record<"tr" | "en", ModuleBrief> = {
-  tr: { icon: "🁢", title: "Modül 2: Domino Etkisi", description: "Taşları etki büyüklüğüne göre sırala ve hedefe ulaşmak için gereken son taşı seç." },
-  en: { icon: "🁢", title: "Module 2: Domino Effect", description: "Order tiles by impact and select the final tile needed to reach the target." },
+  tr: { icon: "🗂️", title: "Modül 2: Kayıp Peşinde", description: "Dört klasörden üçünü aç; kayıtları karşılaştır ve hedefe göre iki öncelikli problemi seç." },
+  en: { icon: "🗂️", title: "Module 2: Follow the Loss", description: "Open three of four folders, compare their records, and choose two priorities for the stated goal." },
+};
+
+const weekTenLegacyModuleTwoBriefs: Record<"v1" | "v2" | "v3", Record<"tr" | "en", ModuleBrief>> = {
+  v1: {
+    tr: { icon: "📊", title: "Modül 2: Pareto Yapbozu", description: "Pareto verilerini incele ve en önemli sorunları belirle." },
+    en: { icon: "📊", title: "Module 2: Pareto Puzzle", description: "Review the Pareto data and identify the most important issues." },
+  },
+  v2: {
+    tr: { icon: "⚙️", title: "Modül 2: Kalite Operasyonu", description: "Hedefe ulaşmak için en etkili kalite iyileştirmelerini seç." },
+    en: { icon: "⚙️", title: "Module 2: Quality Operation", description: "Choose the most effective quality improvements for the target." },
+  },
+  v3: {
+    tr: { icon: "🁢", title: "Modül 2: Domino Etkisi", description: "Etki taşlarını sırala, hedefi karşılayan son taşı seç ve zinciri çalıştır." },
+    en: { icon: "🁢", title: "Module 2: Domino Effect", description: "Order the impact tiles, choose the last tile that meets the target, and run the chain." },
+  },
 };
 
 type ModuleStartCountdownProps = {
   weekId?: number;
   moduleId: ModuleId;
   weekNineVersion?: "v1" | "v2";
+  weekTenVersion?: "v1" | "v2" | "v3" | "v4";
   startedAt: string;
   onComplete: () => void;
   onCancel?: () => void;
   canceling?: boolean;
 };
 
-export function ModuleStartCountdown({ weekId = 1, moduleId, weekNineVersion = "v1", startedAt, onComplete, onCancel, canceling = false }: ModuleStartCountdownProps) {
+export function ModuleStartCountdown({ weekId = 1, moduleId, weekNineVersion = "v1", weekTenVersion = "v4", startedAt, onComplete, onCancel, canceling = false }: ModuleStartCountdownProps) {
   const { locale } = useI18n();
   const [timeLeft, setTimeLeft] = useState(() => getRemainingCountdown(startedAt));
   const [visible, setVisible] = useState(() => getRemainingCountdown(startedAt) > 0);
@@ -289,7 +305,7 @@ export function ModuleStartCountdown({ weekId = 1, moduleId, weekNineVersion = "
       : weekId === 10 && moduleId === 1
         ? weekTenModuleOneBrief[locale]
       : weekId === 10 && moduleId === 2
-        ? weekTenModuleTwoBrief[locale]
+        ? weekTenVersion === "v4" ? weekTenModuleTwoBrief[locale] : weekTenLegacyModuleTwoBriefs[weekTenVersion][locale]
       : weekId === 11 && moduleId === 1
         ? weekElevenModuleOneBrief[locale]
       : weekId === 11 && moduleId === 2
@@ -332,7 +348,7 @@ export function ModuleStartCountdown({ weekId = 1, moduleId, weekNineVersion = "
           <h1 id="module-start-title">{current.title}</h1>
         </div>
         {current.description && <p className="module-start-description">{current.description}</p>}
-        <ModuleGameplayDemo weekId={weekId} moduleId={moduleId} weekNineVersion={weekNineVersion} />
+        <ModuleGameplayDemo weekId={weekId} moduleId={moduleId} weekNineVersion={weekNineVersion} weekTenVersion={weekTenVersion} />
         <div
           className="module-start-counter"
           style={{ "--countdown-progress": `${timeLeft * (360 / MODULE_COUNTDOWN_SECONDS)}deg` } as CSSProperties}

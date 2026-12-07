@@ -66,7 +66,7 @@ const weekElevenModules: typeof weekOneModules = [
 
 const weekTenModules: typeof weekOneModules = [
   { id: 1, title: "Hata Avı", subtitle: "5 vaka · her havuzdan 1 · 100 puan", description: "Normal ve sorunlu süreci karşılaştır; sorunu açıklayabilecek üç anlamlı farkı kanıtla seç.", Icon: Workflow },
-  { id: 2, title: "Domino Etkisi", subtitle: "5 vaka · sıralama ve birikimli etki · 100 puan", description: "Etki sayılarını büyükten küçüğe diz ve hedefe ulaşmak için gereken son taşı belirle.", Icon: BarChart3 },
+  { id: 2, title: "Kayıp Peşinde", subtitle: "5 vaka · 4 dosyadan 3'ünü incele · 100 puan", description: "Üç dosyadaki olay ve kayıp kayıtlarını karşılaştır; verilen amaca göre iki öncelikli problem seç.", Icon: FileSearch },
 ];
 
 export function WeekSelector({ activeWeek, onChange, disabled }: { activeWeek: number; onChange: (week: number) => void; disabled?: boolean }) {
@@ -126,11 +126,11 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
             ? "Tap a numbered point in the forest scene, read its description, and answer with “Choose this answer”. Complete five stages."
             : "Open a numbered blue case, read the criterion, then drag it to the blue Accept or red Reject area. Complete ten cards."
           : description;
-        const week10Title = activeWeek === 10 && locale === "en" ? (id === 1 ? "Error Hunt" : "Domino Effect") : title;
+        const week10Title = activeWeek === 10 && locale === "en" ? (id === 1 ? "Error Hunt" : "Follow the Loss") : title;
         const week10Description = activeWeek === 10 && locale === "en"
           ? id === 1
             ? "Compare a normal and faulty process; select three meaningful differences that could explain the issue."
-            : "Order impact counts from greatest to least, then select the final tile needed to reach the target."
+            : "Open three of four files, compare their records, and choose two priorities for the stated goal."
           : description;
         const isActive = activeModule === id;
         const isLive = isActive && isModuleStarted;

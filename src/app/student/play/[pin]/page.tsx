@@ -40,6 +40,7 @@ import { Week10ProblemFunnel as Week10ProblemFunnelV2 } from "@/components/modul
 import { Week10QualityOperation as Week10QualityOperationV2 } from "@/components/modules/Week10_CompleteTheFishbone/Week10QualityOperationV2";
 import { Week10ProblemFunnel } from "@/components/modules/Week10_CompleteTheFishbone/Week10ProblemFunnel";
 import { Week10QualityOperation } from "@/components/modules/Week10_CompleteTheFishbone/Week10QualityOperation";
+import { Week10LossChase } from "@/components/modules/Week10_CompleteTheFishbone/Week10LossChase";
 import { getRemainingCountdown } from "@/lib/moduleCountdown";
 import { isStaleWeek9SessionRead, MODULE_STARTED_EVENT, moduleStartedEventKey, moduleStartChannelTopic, parseModuleStartedPayload, shouldRefreshForModuleStart } from "@/lib/moduleStartRealtime";
 import { getStudentGameState, getStudentSessionStatus, saveModuleDraft, saveSubmission, submitModuleFeedback } from "@/lib/session";
@@ -487,7 +488,7 @@ export default function StudentPlayPage() {
   if (!isAnswerReviewing && !session.is_module_started) return <>{studentNav}<main className="container page"><section className="student-waiting-card panel"><span className="waiting-illustration">⏳</span><span className="eyebrow">Hafta {session.selected_week} · Modül {session.current_module}{session.current_module_turn > 0 ? ` · ${session.current_module_turn}. Oynanış` : ""}</span><h1>Öğretmen modülü başlatmak üzere…</h1><p>Lütfen bekleyin! Etkinlik başladığında ekranınız otomatik olarak açılacak.</p><div className="waiting-pulse"><i /> Canlı bağlantı açık</div></section></main></>;
 
   const countdownTimeLeft = getRemainingCountdown(session.module_started_at);
-  if (!isAnswerReviewing && !activeSubmission && session.module_started_at && countdownTimeLeft > 0 && readyModuleKey !== activeModuleKey) return <>{studentNav}<ModuleStartCountdown key={`${activeModuleKey}:${session.module_started_at}`} weekId={session.selected_week} moduleId={session.current_module} weekNineVersion={week9Contract?.version === "v2" ? "v2" : "v1"} startedAt={session.module_started_at} onComplete={() => setReadyModuleKey(activeModuleKey)} /></>;
+  if (!isAnswerReviewing && !activeSubmission && session.module_started_at && countdownTimeLeft > 0 && readyModuleKey !== activeModuleKey) return <>{studentNav}<ModuleStartCountdown key={`${activeModuleKey}:${session.module_started_at}`} weekId={session.selected_week} moduleId={session.current_module} weekNineVersion={week9Contract?.version === "v2" ? "v2" : "v1"} weekTenVersion={week10Contract?.version ?? "v4"} startedAt={session.module_started_at} onComplete={() => setReadyModuleKey(activeModuleKey)} /></>;
 
   const modules = {
     1: <Module1SystemBuild key={activeModuleKey} existingSubmission={activeSubmission} existingDraft={activeDraft} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(1, draft)} onSubmit={(submission) => submit(1, submission)} />,
@@ -548,7 +549,9 @@ export default function StudentPlayPage() {
           : <div className="notice" role="status">Oyun sözleşmesi yükleniyor…</div>
       : session.selected_week === 10 && session.current_module === 2
         ? week10Contract
-          ? week10Contract.version === "v3"
+          ? week10Contract.version === "v4"
+            ? <Week10LossChase key={activeModuleKey} contract={week10Contract} sessionPin={pin} studentId={student.id} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(2, draft)} onSubmit={(submission) => submit(2, submission)} />
+            : week10Contract.version === "v3"
             ? <Week10QualityOperation key={activeModuleKey} contract={week10Contract} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(2, draft)} onSubmit={(submission) => submit(2, submission)} />
             : week10Contract.version === "v2"
               ? <Week10QualityOperationV2 key={activeModuleKey} contract={week10Contract} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(2, draft)} onSubmit={(submission) => submit(2, submission)} />

@@ -801,6 +801,18 @@ function WeekTenParetoDemo() {
   </div>;
 }
 
+function WeekTenLossChaseDemo() {
+  const { locale } = useI18n();
+  const folderNames = locale === "tr" ? ["Üretim", "Kalite", "Depo", "Sevkiyat"] : ["Production", "Quality", "Storage", "Shipping"];
+  return <div className="module-demo week-ten-loss-demo" aria-hidden="true">
+    <div className="week-ten-loss-files">{folderNames.map((name, index) => <motion.div key={name} className={`week-ten-loss-folder folder-${index}`} animate={index < 3 ? { y: [0, -3, 0], rotate: [0, -1, 0] } : undefined} transition={{ duration: 2.8, repeat: Infinity, delay: index * .18 }}><span className="folder-tab"/><b>{name}</b><small>{index < 3 ? (locale === "tr" ? "Kayıt var" : "Records") : (locale === "tr" ? "Kapalı" : "Closed")}</small></motion.div>)}</div>
+    <div className="week-ten-loss-paper"><strong>{locale === "tr" ? "Olay kayıtları" : "Incident records"}</strong><span><i/> {locale === "tr" ? "Makine" : "Machine"} <b>5 × 50</b></span><span><i/> {locale === "tr" ? "Etiket" : "Label"} <b>15 × 10</b></span><span><i/> {locale === "tr" ? "Sensör" : "Sensor"} <b>4 × 150</b></span></div>
+    <div className="week-ten-loss-priorities"><span>01&nbsp; {locale === "tr" ? "Önceliği seç" : "Choose priority"}</span><span>02&nbsp; {locale === "tr" ? "Önceliği seç" : "Choose priority"}</span></div>
+    <motion.svg className="week-ten-loss-hand" viewBox="0 0 48 64" animate={{ x: [-58, -22, 18, 52], y: [4, -13, 8, 28] }} transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", times: [0, .28, .63, .86] }} aria-hidden="true"><path d="M18 31V10a5 5 0 0 1 10 0v18-7a5 5 0 0 1 10 0v7-4a5 5 0 0 1 9 2v15c0 13-8 21-21 21h-3C11 62 4 51 4 43V33a5 5 0 0 1 10 0v8" fill="#f6c4a3" stroke="#153d55" strokeWidth="3" strokeLinejoin="round"/></motion.svg>
+    <small>{locale === "tr" ? "Üç dosyayı incele, hedefe göre iki öncelik belirle" : "Open three files and choose two priorities for the goal"}</small>
+  </div>;
+}
+
 const demos: Record<ModuleId, () => ReactNode> = {
   1: ModuleOneDemo,
   2: ModuleTwoDemo,
@@ -809,11 +821,11 @@ const demos: Record<ModuleId, () => ReactNode> = {
   5: ModuleFiveDemo,
 };
 
-export function ModuleGameplayDemo({ moduleId, weekId = 1, weekNineVersion = "v1" }: { moduleId: ModuleId; weekId?: number; weekNineVersion?: "v1" | "v2" }) {
+export function ModuleGameplayDemo({ moduleId, weekId = 1, weekNineVersion = "v1", weekTenVersion = "v4" }: { moduleId: ModuleId; weekId?: number; weekNineVersion?: "v1" | "v2"; weekTenVersion?: "v1" | "v2" | "v3" | "v4" }) {
   const Demo = weekId === 10 && moduleId === 1
     ? WeekTenFishboneDemo
     : weekId === 10 && moduleId === 2
-      ? WeekTenParetoDemo
+      ? weekTenVersion === "v3" ? WeekTenParetoDemo : WeekTenLossChaseDemo
       : weekId === 9 && moduleId === 1 && weekNineVersion === "v2"
     ? WeekNineForestDemo
     : weekId === 9 && moduleId === 2 && weekNineVersion === "v2"

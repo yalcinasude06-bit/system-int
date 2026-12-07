@@ -32,6 +32,7 @@
     "test:week10": "node --no-warnings --experimental-strip-types scripts/validate-week10.mjs",
     "test:week10-replacements": "node --no-warnings --experimental-strip-types scripts/validate-week10-replacements.mjs",
     "test:week10-v3": "node --no-warnings --experimental-strip-types scripts/validate-week10-v3-games.mjs",
+    "test:week10-loss-chase": "node --no-warnings --experimental-strip-types scripts/validate-week10-loss-chase.mjs",
     "test:week7-week8-mobile-i18n": "node --no-warnings --experimental-strip-types scripts/validate-week7-week8-mobile-i18n.mjs",
     "test:run-load": "node scripts/report-run-load.mjs"
   },

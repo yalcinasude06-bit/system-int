@@ -23,9 +23,10 @@ export function shouldLoadWeek10StudentContract(session: Week10SessionContext) {
 }
 
 export function week10ContractMatchesSession(contract: Week10ContractIdentity | null | undefined, session: Week10SessionContext) {
-  if (!contract || !["v1", "v2", "v3"].includes(String(contract.version)) || contract.moduleId !== session.current_module || contract.runNumber !== session.current_run_number) return false;
+  if (!contract || !["v1", "v2", "v3", "v4"].includes(String(contract.version)) || contract.moduleId !== session.current_module || contract.runNumber !== session.current_run_number) return false;
   if (contract.version === "v2" && contract.gameId !== (session.current_module === 1 ? "week-10-problem-funnel-v2" : "week-10-quality-operation-v2")) return false;
   if (contract.version === "v3" && contract.gameId !== (session.current_module === 1 ? "week-10-error-hunt-v3" : "week-10-domino-effect-v3")) return false;
+  if (contract.version === "v4" && (session.current_module !== 2 || contract.gameId !== "week-10-loss-chase-v4")) return false;
   return Array.isArray(contract.questionIds)
     && contract.questionIds.length === 5
     && contract.questionIds.every((id) => typeof id === "string")

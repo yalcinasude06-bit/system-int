@@ -113,7 +113,7 @@ export interface Week9StudentContract {
 }
 
 export interface Week10StudentContract {
-  version: "v1" | "v2" | "v3";
+  version: "v1" | "v2" | "v3" | "v4";
   gameId?: string;
   moduleId: 1 | 2;
   runNumber: number;
@@ -158,10 +158,17 @@ export async function getStudentGameState(pin: string, studentId: string): Promi
         state.week9_contract = parsedContract;
       }
       if (shouldLoadWeek10StudentContract(state.session)) {
-        const { data: contract, error: contractError } = await client.rpc("get_week10_student_contract_v3", {
+        let { data: contract, error: contractError } = await client.rpc("get_week10_student_contract_v4", {
           target_pin: pin,
           target_student_id: studentId,
         });
+        // Safe rollout fallback: before the additive v4 RPC exists, keep
+        // serving the established v1/v2/v3 contract for this same run.
+        if (contractError?.code === "PGRST202") {
+          const legacy = await client.rpc("get_week10_student_contract_v3", { target_pin: pin, target_student_id: studentId });
+          contract = legacy.data;
+          contractError = legacy.error;
+        }
         if (contractError) throw contractError;
         const parsedContract = contract as Week10StudentContract;
         if (!week10ContractMatchesSession(parsedContract as Week10ContractIdentity, state.session)) {
