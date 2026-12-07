@@ -47,7 +47,7 @@ function SystemScene({ faulty, scenario, selectedIds, labels, locale, onSelect, 
     <figcaption>{title}</figcaption>
     <div className="w10-hunt-scene-art" data-environment={spec.environment}>
       <div className="w10-hunt-vector-scene" role="img" aria-label={`${title}: ${scenario.title[locale]}`} dangerouslySetInnerHTML={{ __html: svg }} />
-      {faulty && <div className="w10-hunt-hotspots">{objects.map((object, index) => { const [x,y] = spec.anchors[index]; const chosen = selectedIds.includes(object.id); return <button key={object.id} type="button" disabled={disabled} aria-label={labels.hotspot(index + 1, object.label[locale])} aria-pressed={chosen} className={chosen ? "chosen" : ""} data-hotspot-target={object.id} style={{ left: `${x}%`, top: `${y}%` }} onClick={() => onSelect(object.id)}><span className="w10-hunt-pin">{chosen ? "✓" : index + 1}</span></button>; })}</div>}
+      {faulty && <div className="w10-hunt-hotspots">{objects.map((object, index) => { const [x,y] = spec.anchors[index]; const chosen = selectedIds.includes(object.id); return <button key={object.id} type="button" disabled={disabled} aria-label={labels.hotspot(index + 1, object.label[locale])} aria-pressed={chosen} className={chosen ? "chosen" : ""} data-hotspot-target={object.id} style={{ left: `${x}%`, top: `${y}%` }} onClick={() => onSelect(object.id)}><span className="w10-hunt-pin">{index + 1}</span></button>; })}</div>}
     </div>
   </figure>;
 }
