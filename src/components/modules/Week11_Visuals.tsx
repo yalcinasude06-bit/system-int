@@ -35,7 +35,12 @@ export function WeekElevenInvestmentScaleVisual({
   }));
 
   return (
-    <svg className={className} viewBox="0 0 620 300" role="img" aria-label={`${yearLabel} ${year}`}>
+    <div className={className ?? "week-eleven-scale-visual"}>
+      <div className="week-eleven-scale-readouts" aria-live="polite">
+        <div><span>{costLabel}</span><strong>{cost}</strong></div>
+        <div><span>{accumulatedLabel}</span><strong>{accumulatedBenefit}</strong><small>{annualBenefit}</small></div>
+      </div>
+      <svg className="week-eleven-scale-drawing" viewBox="0 0 620 300" role="img" aria-label={`${yearLabel} ${year}`}>
       <defs>
         <linearGradient id="week11ScaleBeam" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor="#a9c8d2" />
@@ -65,36 +70,31 @@ export function WeekElevenInvestmentScaleVisual({
         <circle cx="100" cy="107" r="5" fill="#456b7d" />
         <circle cx="520" cy="107" r="5" fill="#456b7d" />
 
-        <ScalePan x={100} costLabel={costLabel} value={cost} fill="url(#week11ScaleGold)" coins={[]} tilt={movement} reducedMotion={reducedMotion} />
-        <ScalePan x={520} costLabel={accumulatedLabel} value={accumulatedBenefit} fill="url(#week11ScaleMint)" coins={coins} tilt={movement} reducedMotion={reducedMotion} secondary={annualBenefit} />
+        <ScalePan x={100} fill="url(#week11ScaleGold)" coins={[]} tilt={movement} reducedMotion={reducedMotion} />
+        <ScalePan x={520} fill="url(#week11ScaleMint)" coins={coins} tilt={movement} reducedMotion={reducedMotion} />
       </motion.g>
 
       <circle cx="310" cy="108" r="22" fill="#d9edf1" stroke="#729aaa" strokeWidth="7" />
       <circle cx="310" cy="108" r="7" fill="#fff" />
       <path d="M310 132 L310 238" stroke="url(#week11ScaleBeam)" strokeWidth="18" strokeLinecap="round" />
       <path d="M217 246 Q310 232 403 246 L420 260 Q310 276 200 260 Z" fill="url(#week11ScaleBeam)" filter="url(#week11ScaleShadow)" />
-    </svg>
+      </svg>
+    </div>
   );
 }
 
 function ScalePan({
   x,
-  costLabel,
-  value,
   fill,
   coins,
   tilt,
   reducedMotion,
-  secondary,
 }: {
   x: number;
-  costLabel: string;
-  value: string;
   fill: string;
   coins: Array<{ x: number; y: number }>;
   tilt: number;
   reducedMotion: boolean;
-  secondary?: string;
 }) {
   return (
     <g transform={`translate(${x} 107)`}>
@@ -102,9 +102,6 @@ function ScalePan({
       <motion.g animate={{ rotate: reducedMotion ? 0 : -tilt }} transition={{ type: "spring", stiffness: 110, damping: 18 }} style={{ transformBox: "fill-box", transformOrigin: "center top" }}>
         <path d="M-70 48 Q-64 105 0 118 Q64 105 70 48 L57 89 Q0 111 -57 89 Z" fill={fill} stroke={x === 100 ? "#d8b464" : "#91c9ab"} strokeWidth="3" />
         <path d="M-65 52 Q0 68 65 52" fill="none" stroke="#ffffff" strokeOpacity=".75" strokeWidth="3" />
-        <text x="0" y="69" textAnchor="middle" fill="#5a7281" fontSize="10" fontWeight="700">{costLabel}</text>
-        <text x="0" y="86" textAnchor="middle" fill="#29485b" fontSize="14" fontWeight="900" textLength="120" lengthAdjust="spacingAndGlyphs">{value}</text>
-        {secondary && <text x="0" y="100" textAnchor="middle" fill="#698092" fontSize="8" fontWeight="700">{secondary}</text>}
         {coins.map((coin, index) => (
           <motion.g key={index} initial={{ y: reducedMotion ? 0 : -15, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: reducedMotion ? 0 : index * .04, duration: .24 }}>
             <circle cx={coin.x} cy={coin.y} r="5" fill="#f6c557" stroke="#d69a31" strokeWidth="1.5" />
@@ -142,7 +139,7 @@ export const WeekElevenQualityLineVisual = memo(function WeekElevenQualityLineVi
   const beltStart = 27;
   const beltGap = 18;
   const gateX = 410;
-  const speed = 360;
+  const travelDuration = 1.55;
   const entries = Array.from({ length: total }, (_, index) => {
     const isGood = index < good;
     const slotIndex = isGood ? index : index - good;
@@ -178,15 +175,13 @@ export const WeekElevenQualityLineVisual = memo(function WeekElevenQualityLineVi
 
       <g>
         <rect x="430" y="27" width="120" height="78" rx="14" fill="#e8f8ef" stroke="#9ed4b8" strokeWidth="2" />
-        <text x="440" y="43" fill="#398365" fontSize="9" fontWeight="900">✓ {goodLabel}</text>
+        <text x="490" y="78" textAnchor="middle" fill="#398365" fontSize="24" fontWeight="900" aria-label={goodLabel}>✓</text>
         <rect x="430" y="135" width="120" height="70" rx="14" fill="#fff0ee" stroke="#e6aaa4" strokeWidth="2" />
-        <text x="440" y="151" fill="#b65e56" fontSize="9" fontWeight="900">× {rejectLabel}</text>
+        <text x="490" y="178" textAnchor="middle" fill="#b65e56" fontSize="24" fontWeight="900" aria-label={rejectLabel}>×</text>
       </g>
 
       {entries.map(({ index, isGood, startX, exitX, exitY }) => {
-        const distance = exitX - startX;
-        const duration = Math.max(.18, distance / speed);
-        const gateProgress = Math.max(0, Math.min(1, (gateX - startX) / distance));
+        const gateProgress = Math.max(.2, Math.min(.8, (gateX - startX) / (exitX - startX)));
         const times: [number, number, number] = [0, gateProgress, 1];
         const finalFill = isGood ? "#8bd2ac" : "#edaaa4";
         return (
@@ -194,11 +189,11 @@ export const WeekElevenQualityLineVisual = memo(function WeekElevenQualityLineVi
             key={`${lineId}-${index}`}
             initial={false}
             animate={active ? { x: [startX, gateX, exitX], y: [111, 111, exitY], opacity: [1, 1, 0] } : { x: startX, y: 111, opacity: 1 }}
-            transition={active && !reducedMotion ? { duration, ease: "linear", times } : { duration: 0 }}
+            transition={active && !reducedMotion ? { duration: travelDuration, delay: index * .1, ease: "easeInOut", times } : { duration: 0 }}
             onAnimationComplete={active ? () => onProductComplete?.(index, isGood) : undefined}
           >
-            <motion.rect x="-7" y="-7" width="14" height="14" rx="3" strokeWidth="1.5" stroke={resultReady ? (isGood ? "#58a77b" : "#ce7770") : "#d6a75a"} fill={resultReady ? finalFill : "#f4c66e"} animate={active ? { fill: ["#f4c66e", "#f4c66e", finalFill] } : undefined} transition={active && !reducedMotion ? { duration, ease: "linear", times } : undefined} />
-            {(resultReady || active) && <motion.text x="0" y="3.5" textAnchor="middle" fontSize="10" fontWeight="900" fill={isGood ? "#26724e" : "#a24640"} initial={false} animate={active ? { opacity: [0, 0, 1] } : { opacity: resultReady ? 1 : 0 }} transition={active && !reducedMotion ? { duration, ease: "linear", times } : { duration: 0 }}>{isGood ? "✓" : "×"}</motion.text>}
+            <motion.rect x="-7" y="-7" width="14" height="14" rx="3" strokeWidth="1.5" stroke={resultReady ? (isGood ? "#58a77b" : "#ce7770") : "#d6a75a"} fill={resultReady ? finalFill : "#f4c66e"} animate={active ? { fill: ["#f4c66e", "#f4c66e", finalFill] } : undefined} transition={active && !reducedMotion ? { duration: travelDuration, delay: index * .1, ease: "easeInOut", times } : undefined} />
+            {(resultReady || active) && <motion.text x="0" y="3.5" textAnchor="middle" fontSize="10" fontWeight="900" fill={isGood ? "#26724e" : "#a24640"} initial={false} animate={active ? { opacity: [0, 0, 1] } : { opacity: resultReady ? 1 : 0 }} transition={active && !reducedMotion ? { duration: travelDuration, delay: index * .1, ease: "easeInOut", times } : { duration: 0 }}>{isGood ? "✓" : "×"}</motion.text>}
           </motion.g>
         );
       })}
@@ -206,7 +201,7 @@ export const WeekElevenQualityLineVisual = memo(function WeekElevenQualityLineVi
       <g>
         <path d="M389 72V55Q389 48 396 48H430V196H396Q389 196 389 189V171" fill="#d8eeeb" fillOpacity=".82" stroke="#74a9a8" strokeWidth="4" />
         <text x="408" y="66" textAnchor="middle" fill="#477b80" fontSize="9" fontWeight="900">QC</text>
-        {active && !reducedMotion && !resultReady && <motion.rect x="402" y="75" width="12" height="93" rx="6" fill={`url(#week11Scan${lineId})`} animate={{ x: [-9, 10, -9], opacity: [.35, .9, .35] }} transition={{ duration: .42, repeat: Infinity, ease: "easeInOut" }} />}
+        {active && !reducedMotion && !resultReady && <motion.rect x="402" y="75" width="12" height="93" rx="6" fill={`url(#week11Scan${lineId})`} animate={{ x: [-9, 10, -9], opacity: [.25, .8, .25] }} transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }} />}
       </g>
     </svg>
   );

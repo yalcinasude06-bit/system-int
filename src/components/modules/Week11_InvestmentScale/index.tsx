@@ -116,7 +116,7 @@ export function Week11InvestmentScale({ onSubmit, onDraft, existingSubmission, e
       setReview(null);
       setRevealYear(0);
       setResultReady(false);
-    }, 1500);
+    }, 2200);
     return () => window.clearTimeout(timer);
   }, [existingSubmission, finalize, forceSubmit, review, resultReady]);
   useEffect(() => { if (forceSubmit && !existingSubmission) finalize(attemptsRef.current, "teacher-ended"); }, [existingSubmission, finalize, forceSubmit]);

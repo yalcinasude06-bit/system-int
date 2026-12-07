@@ -741,26 +741,42 @@ function WeekElevenQualityDemo() {
   const { locale } = useI18n();
   const [active, setActive] = useState(true);
   const [resultReady, setResultReady] = useState(false);
+  const sample = qualityCases[0]!;
+  const [counts, setCounts] = useState({ A: { good: 0, defective: 0 }, B: { good: 0, defective: 0 } });
+  const completedProductsRef = useRef(new Set<string>());
   useEffect(() => {
-    let resultTimer = 0;
     let cycleTimer = 0;
     const startCycle = () => {
+      completedProductsRef.current.clear();
+      setCounts({ A: { good: 0, defective: 0 }, B: { good: 0, defective: 0 } });
       setActive(true);
       setResultReady(false);
-      resultTimer = window.setTimeout(() => setResultReady(true), 1500);
       cycleTimer = window.setTimeout(() => {
         setActive(false);
         setResultReady(false);
-        window.clearTimeout(resultTimer);
-        cycleTimer = window.setTimeout(startCycle, 650);
-      }, 5200);
+        cycleTimer = window.setTimeout(startCycle, 350);
+      }, 5250);
     };
     startCycle();
-    return () => { window.clearTimeout(resultTimer); window.clearTimeout(cycleTimer); };
+    return () => window.clearTimeout(cycleTimer);
   }, []);
-  const sample = qualityCases[0]!;
+  const recordProductCompletion = (lineId: "A" | "B", productIndex: number, isGood: boolean) => {
+    const key = `${lineId}-${productIndex}`;
+    if (completedProductsRef.current.has(key)) return;
+    completedProductsRef.current.add(key);
+    setCounts(previous => ({ ...previous, [lineId]: { ...previous[lineId], [isGood ? "good" : "defective"]: previous[lineId][isGood ? "good" : "defective"] + 1 } }));
+    if (completedProductsRef.current.size === sample.lineA.total + sample.lineB.total) setResultReady(true);
+  };
   return <div className="module-demo week-eleven-quality-demo" aria-hidden="true">
-    {(["A", "B"] as const).map(lineId => { const line = lineId === "A" ? sample.lineA : sample.lineB; const rate = `${Math.round(line.good / line.total * 1000) / 10}%`; return <div className={`week-eleven-demo-line line-${lineId}`} key={lineId}><div className="week-eleven-demo-line-head"><b>{lineId}</b><span>{rate} · {locale === "tr" ? "Üretim" : "Produced"} {line.total} · {locale === "tr" ? "Sağlam" : "Good"} {line.good} · {locale === "tr" ? "Hatalı" : "Defective"} {line.total-line.good}</span></div><WeekElevenQualityLineVisual lineId={lineId} total={line.total} good={line.good} active={active} resultReady={resultReady} reducedMotion={false} goodLabel={locale === "tr" ? "Sağlam" : "Good"} rejectLabel={locale === "tr" ? "Hatalı" : "Reject"} className="week-eleven-quality-svg" /></div>;})}
+    {(["A", "B"] as const).map(lineId => {
+      const line = lineId === "A" ? sample.lineA : sample.lineB;
+      const rate = `${Math.round(line.good / line.total * 1000) / 10}%`;
+      return <div className={`week-eleven-demo-line line-${lineId}`} key={lineId}>
+        <div className="week-eleven-demo-line-head"><b>{lineId}</b><span>{locale === "tr" ? "Üretim" : "Produced"} <strong>{line.total}</strong></span></div>
+        <WeekElevenQualityLineVisual lineId={lineId} total={line.total} good={line.good} active={active} resultReady={resultReady} reducedMotion={false} goodLabel={locale === "tr" ? "Sağlam" : "Good"} rejectLabel={locale === "tr" ? "Hatalı" : "Reject"} onProductComplete={(productIndex, isGood) => recordProductCompletion(lineId, productIndex, isGood)} className="week-eleven-quality-svg" />
+        <div className="week-eleven-demo-line-stats"><span className="good">✓ {locale === "tr" ? "Sağlam" : "Good"} <b>{counts[lineId].good}</b></span><span className="defective">× {locale === "tr" ? "Hatalı" : "Defective"} <b>{counts[lineId].defective}</b></span>{resultReady && <strong>{rate}</strong>}</div>
+      </div>;
+    })}
     <small>{locale === "tr" ? "İki hattın sağlam ürün oranını karşılaştır." : "Compare good-product rates across both lines."}</small>
   </div>;
 }

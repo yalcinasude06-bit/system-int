@@ -94,15 +94,17 @@ export function Week11QualityGate({ onSubmit, onDraft, existingSubmission, exist
     attemptsRef.current = next;
     setAttempts(next);
     setReview(attempt);
-    setResultReady(false);
+    setResultReady(Boolean(reduced));
     void onDraft?.(submissionFor(next, "draft"));
   };
 
   useEffect(() => {
-    if (!review) return;
-    const timer = window.setTimeout(() => setResultReady(true), reduced ? 0 : 1500);
+    if (!review || reduced) return;
+    const productTotal = current.lineA.total + current.lineB.total;
+    if (completedProductsRef.current.size < productTotal) return;
+    const timer = window.setTimeout(() => setResultReady(true), 120);
     return () => window.clearTimeout(timer);
-  }, [reduced, review]);
+  }, [counts, current, reduced, review]);
   useEffect(() => {
     if (!review || !resultReady || existingSubmission || forceSubmit) return;
     const timer = window.setTimeout(() => {
@@ -111,7 +113,7 @@ export function Week11QualityGate({ onSubmit, onDraft, existingSubmission, exist
       setResultReady(false);
       setCounts(emptyTally());
       completedProductsRef.current.clear();
-    }, 1500);
+    }, 2200);
     return () => window.clearTimeout(timer);
   }, [existingSubmission, finalize, forceSubmit, review, resultReady]);
   useEffect(() => { if (forceSubmit && !existingSubmission) finalize(attemptsRef.current, "teacher-ended"); }, [existingSubmission, finalize, forceSubmit]);
@@ -136,7 +138,7 @@ export function Week11QualityGate({ onSubmit, onDraft, existingSubmission, exist
         return <button type="button" key={lineId} disabled={Boolean(review) || submitting || Boolean(forceSubmit)} onClick={() => select(lineId)} className={`${styles.lineCard} ${isSelected ? styles.selected : ""} ${isCorrect ? styles.correct : ""} ${review && isSelected && !isCorrect ? styles.wrong : ""}`}>
           <div className={styles.lineHead}><strong><i className={styles.lineMarker}>{lineId}</i>{text.line}</strong><span>{text.produced} <b>{line.total}</b></span></div>
           <WeekElevenQualityLineVisual lineId={lineId} total={line.total} good={line.good} active={Boolean(review)} resultReady={resultReady} reducedMotion={Boolean(reduced)} goodLabel={text.good} rejectLabel={text.defective} onProductComplete={reduced ? undefined : onProductComplete} className={styles.qualitySvg}/>
-          <div className={styles.lineStats}><span>{text.good} <b>{review ? `${completed.good}/${line.good}` : line.good}</b></span><span>{text.defective} <b>{review ? `${completed.defective}/${line.total - line.good}` : line.total - line.good}</b></span></div>
+          <div className={styles.lineStats}><span className={styles.goodStat}><i aria-hidden="true">✓</i>{text.good} <b>{review ? `${completed.good}/${line.good}` : line.good}</b></span><span className={styles.defectiveStat}><i aria-hidden="true">×</i>{text.defective} <b>{review ? `${completed.defective}/${line.total - line.good}` : line.total - line.good}</b></span></div>
           {review && resultReady && <motion.div className={`${styles.rate} ${isCorrect ? styles.best : ""}`} initial={{scale:.92,opacity:0}} animate={{scale:1,opacity:1}}>{formatRate(line, locale)}</motion.div>}
         </button>;
       })}
