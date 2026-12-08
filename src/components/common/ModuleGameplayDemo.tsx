@@ -720,45 +720,38 @@ function WeekEightEvidenceDemo() {
 
 function WeekElevenInvestmentDemo() {
   const { locale } = useI18n();
-  const [year, setYear] = useState(1);
+  const [elapsedMs, setElapsedMs] = useState(0);
   useEffect(() => {
-    const advance = window.setInterval(() => setYear(value => value >= 6 ? 1 : value + 1), 1500);
+    const advance = window.setInterval(() => setElapsedMs(value => Math.min(10_000, value + 100)), 100);
     return () => window.clearInterval(advance);
   }, []);
   const cost = 100_000;
   const annualBenefit = 18_000;
-  const accumulated = annualBenefit * year;
+  const year = Math.min(6, 1 + Math.floor(elapsedMs / 700));
+  const confirmed = elapsedMs >= 4_200;
+  const revealYear = confirmed ? Math.min(6, 1 + Math.floor((elapsedMs - 4_200) / 500)) : 0;
+  const accumulated = annualBenefit * revealYear;
   const tilt = Math.max(-8, Math.min(8, (accumulated - cost) / cost * 8));
   const formatMoney = (value: number) => new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US", { maximumFractionDigits: 0 }).format(value) + (locale === "tr" ? " TL" : "");
   const yearText = locale === "tr" ? `${year}. yıl` : `Year ${year}`;
   return <div className="module-demo week-eleven-investment-demo" aria-hidden="true">
-    <WeekElevenInvestmentScaleVisual year={year} cost={formatMoney(cost)} annualBenefit={`${formatMoney(annualBenefit)} / ${locale === "tr" ? "yıl" : "year"}`} accumulatedBenefit={formatMoney(accumulated)} tilt={tilt} coinCount={year} yearLabel={yearText} costLabel={locale === "tr" ? "Maliyet" : "Cost"} accumulatedLabel={locale === "tr" ? "Birikmiş fayda" : "Accumulated"} className="week-eleven-scale-visual" />
-    <div className="week-eleven-scale-demo-controls"><label><span>{locale === "tr" ? "Yılı seç" : "Select a year"}</span><input type="range" min="1" max="6" value={year} readOnly /></label><motion.strong className="week-eleven-demo-confirm" animate={{backgroundColor:year===6?"#65bd98":"#dce7ef",color:year===6?"#fff":"#6a7d8e",scale:year===6?[1,1.035,1]:1}} transition={{duration:.35}}>{locale === "tr" ? "Yılı Onayla" : "Confirm Year"}{year===6?" ✓":""}</motion.strong></div>
+    <div className="week-eleven-scale-demo-data"><span><small>{locale === "tr" ? "Maliyet" : "Cost"}</small><b>{formatMoney(cost)}</b></span><span><small>{locale === "tr" ? "Yıllık fayda" : "Annual benefit"}</small><b>{formatMoney(annualBenefit)}</b></span></div>
+    <WeekElevenInvestmentScaleVisual tilt={confirmed ? tilt : 0} coinCount={revealYear} scaleLabel={locale === "tr" ? "Yatırım terazisi" : "Investment scale"} className="week-eleven-scale-visual" />
+    {!confirmed ? <div className="week-eleven-scale-demo-controls"><label><strong>{yearText}</strong><input type="range" min="1" max="6" value={year} readOnly /></label><strong className="week-eleven-demo-confirm">{locale === "tr" ? "Yılı Onayla" : "Confirm Year"}</strong></div>
+      : <div className="week-eleven-scale-demo-result"><span>{locale === "tr" ? "Maliyet" : "Cost"}</span><strong>{locale === "tr" ? "6. yıl" : "Year 6"}</strong><span>{locale === "tr" ? "Birikmiş fayda" : "Accumulated benefit"} <b>{formatMoney(accumulated)}</b></span></div>}
   </div>;
 }
 
 function WeekElevenQualityDemo() {
   const { locale } = useI18n();
-  const [active, setActive] = useState(true);
+  const [active, setActive] = useState(false);
   const [resultReady, setResultReady] = useState(false);
   const sample = qualityCases[0]!;
   const [counts, setCounts] = useState({ A: { good: 0, defective: 0 }, B: { good: 0, defective: 0 } });
   const completedProductsRef = useRef(new Set<string>());
   useEffect(() => {
-    let cycleTimer = 0;
-    const startCycle = () => {
-      completedProductsRef.current.clear();
-      setCounts({ A: { good: 0, defective: 0 }, B: { good: 0, defective: 0 } });
-      setActive(true);
-      setResultReady(false);
-      cycleTimer = window.setTimeout(() => {
-        setActive(false);
-        setResultReady(false);
-        cycleTimer = window.setTimeout(startCycle, 350);
-      }, 5250);
-    };
-    startCycle();
-    return () => window.clearTimeout(cycleTimer);
+    const frame = window.requestAnimationFrame(() => setActive(true));
+    return () => window.cancelAnimationFrame(frame);
   }, []);
   const recordProductCompletion = (lineId: "A" | "B", productIndex: number, isGood: boolean) => {
     const key = `${lineId}-${productIndex}`;
@@ -773,7 +766,7 @@ function WeekElevenQualityDemo() {
       const rate = `${Math.round(line.good / line.total * 1000) / 10}%`;
       return <div className={`week-eleven-demo-line line-${lineId}`} key={lineId}>
         <div className="week-eleven-demo-line-head"><b>{lineId}</b><span>{locale === "tr" ? "Üretim" : "Produced"} <strong>{line.total}</strong></span></div>
-        <WeekElevenQualityLineVisual lineId={lineId} total={line.total} good={line.good} active={active} resultReady={resultReady} reducedMotion={false} goodLabel={locale === "tr" ? "Sağlam" : "Good"} rejectLabel={locale === "tr" ? "Hatalı" : "Reject"} onProductComplete={(productIndex, isGood) => recordProductCompletion(lineId, productIndex, isGood)} className="week-eleven-quality-svg" />
+        <WeekElevenQualityLineVisual lineId={lineId} total={line.total} good={line.good} active={active} resultReady={resultReady} reducedMotion={false} staggerSeconds={.55} goodLabel={locale === "tr" ? "Sağlam" : "Good"} rejectLabel={locale === "tr" ? "Hatalı" : "Reject"} onProductComplete={(productIndex, isGood) => recordProductCompletion(lineId, productIndex, isGood)} className="week-eleven-quality-svg" />
         <div className="week-eleven-demo-line-stats"><span className="good">✓ {locale === "tr" ? "Sağlam" : "Good"} <b>{counts[lineId].good}</b></span><span className="defective">× {locale === "tr" ? "Hatalı" : "Defective"} <b>{counts[lineId].defective}</b></span>{resultReady && <strong>{rate}</strong>}</div>
       </div>;
     })}

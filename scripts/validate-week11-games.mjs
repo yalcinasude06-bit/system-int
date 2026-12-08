@@ -46,8 +46,13 @@ assert.match(investmentUi, /window\.setTimeout\([\s\S]*?, 2200\)/, "investment r
 assert.match(qualityUi, /window\.setTimeout\([\s\S]*?, 2200\)/, "quality results must stay visible before advancing");
 assert.match(investmentUi, /reduced \? 0 : 500/, "investment review animation plus result reveal is about 1.5 seconds");
 assert.match(qualityUi, /completedProductsRef\.current\.size < productTotal/, "quality result is withheld until both product streams finish");
-assert.match(visual, /delay: index \* \.1/, "quality products are paced in controlled, non-overlapping order");
+assert.match(visual, /delay: index \* staggerSeconds/, "quality products are paced in controlled order");
 assert.match(visual, /travelDuration = 1\.55/, "each product moves through QC at a readable pace");
+assert.match(visual, /startX: beltStart \+ \(total - 1 - index\) \* beltGap/, "frontmost product leaves the belt first");
+assert.match(demo, /staggerSeconds=\{\.55\}/, "intro spreads product exits through the countdown");
+assert.doesNotMatch(visual, /week-eleven-scale-readouts/, "the scale must not repeat the fixed input values");
+assert.doesNotMatch(investmentUi, /Seçilen yıl|Selected year/, "the selected year is shown only as a year value");
+assert.match(investmentUi, /review && <div className=\{styles\.scaleOutcome\}/, "comparison appears only after confirmation");
 assert.match(investmentUi, /restoredCompleteRef\.current/);
 assert.match(qualityUi, /restoredCompleteRef\.current/);
 assert.match(investmentUi, /onDraft/);
@@ -78,8 +83,8 @@ for (const item of qualityCases) {
   for (const [lineId, line] of [["A", item.lineA], ["B", item.lineB]]) {
     const beltGap = 18;
     const productWidth = 14;
-    const starts = Array.from({ length: line.total }, (_, index) => 27 + index * beltGap);
-    assert.ok(starts.every((x, index) => index === 0 || x - starts[index - 1] >= productWidth), `${item.id} line ${lineId} must not pile up products`);
+    const starts = Array.from({ length: line.total }, (_, index) => 27 + (line.total - 1 - index) * beltGap);
+    assert.ok(starts.every((x, index) => index === 0 || starts[index - 1] - x >= productWidth), `${item.id} line ${lineId} must not pile up products`);
     const slots = Array.from({ length: line.total }, (_, index) => {
       const good = index < line.good;
       const slotIndex = good ? index : index - line.good;

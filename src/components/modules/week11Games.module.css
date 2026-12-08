@@ -13,12 +13,14 @@
 @media(max-width:680px){.shell{min-height:calc(100dvh - 66px);padding:9px;border-radius:18px}.qualityShell{min-height:0}.header{gap:5px}.header>b{width:100%;font-size:.82rem}.header>span{padding:4px 7px;font-size:.73rem}.progress{margin:6px 0}.brief{gap:6px;padding:8px}.brief div{gap:6px}.brief em{font-size:1.3rem}.brief small{font-size:.68rem}.brief h1{font-size:1rem;line-height:1.15}.brief>p{max-width:50%;font-size:.72rem;line-height:1.25}.dataCards{gap:6px;margin:7px 0}.dataCards article{gap:7px;padding:8px}.dataCards svg{width:19px}.dataCards small{font-size:.68rem}.dataCards strong{font-size:.88rem}.scaleStage{min-height:clamp(210px,30vh,270px);flex:0 0 auto}.scaleSvg{width:100%}.chooser{gap:7px;margin-top:7px;padding:8px}.sliderBlock label{font-size:.78rem}.primary{min-height:44px;font-size:.82rem}.result{gap:7px;margin-top:7px;padding:8px}.result strong{font-size:.8rem}.result p{font-size:.72rem}.gateArena{grid-template-columns:minmax(0,1fr);gap:9px;margin-top:8px}.lineCard{gap:7px;padding:9px;border-radius:15px}.lineHead>strong{font-size:.9rem}.lineMarker{width:25px;height:25px}.lineHead>span{font-size:.72rem}.lineStats{font-size:.76rem}.lineStats b{font-size:.84rem}.rate{min-height:36px;font-size:1rem}.saving{display:none}}
 @media(max-width:380px){.brief{align-items:flex-start}.brief>p{max-width:46%;font-size:.68rem}.shell{height:auto}.qualityShell{height:auto}.lineCard{padding:8px}.lineHead>span{font-size:.68rem}}
 
-.scaleSvg{position:relative;display:block;width:min(100%,620px);aspect-ratio:620/300;margin:auto;overflow:visible}
+.scaleSvg{position:relative;display:block;width:min(100%,620px);aspect-ratio:620/230;margin:auto;overflow:visible}
+.scaleOutcome{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;min-height:56px;margin-top:8px;padding:6px 12px;border-top:1px solid #d5e5e8;color:#466779;text-align:center}
+.scaleOutcome span{display:grid;min-width:0;gap:2px}.scaleOutcome span:first-child{text-align:left}.scaleOutcome span:last-child{text-align:right}.scaleOutcome small{font-size:clamp(.76rem,1.6vw,.9rem);font-weight:800}.scaleOutcome b{color:#2d8062;font-size:clamp(.96rem,2.1vw,1.18rem);font-variant-numeric:tabular-nums;white-space:nowrap}.scaleOutcome>strong{color:#396fae;font-size:clamp(1rem,2.3vw,1.28rem);white-space:nowrap}
 .lineStats{align-items:stretch;gap:8px}
-.lineStats span{display:flex;min-height:42px;min-width:0;flex:1;align-items:center;justify-content:center;gap:6px;padding:6px 8px;border:1px solid;border-radius:11px;font-size:.92rem;font-weight:850;line-height:1.15}
-.lineStats i{display:grid;width:22px;height:22px;flex:0 0 auto;place-items:center;border-radius:50%;background:#fff;font-size:1rem;font-style:normal;font-weight:950}
-.lineStats b{font-size:1.12rem;white-space:nowrap}
-.lineStats .goodStat{border-color:#a8ddc2;background:#e9f8ef;color:#277850}
-.lineStats .defectiveStat{border-color:#edbbb4;background:#fff0ed;color:#a84f48}
-@media(max-width:680px){.lineStats span{min-height:40px;padding:5px 6px;font-size:.82rem}.lineStats b{font-size:1rem}}
-@media(max-width:380px){.lineStats{gap:5px}.lineStats span{gap:4px;padding:5px 4px;font-size:.74rem}.lineStats i{width:20px;height:20px}.lineStats b{font-size:.94rem}}
+.lineStats span{display:flex;min-height:46px;min-width:0;flex:1;align-items:center;justify-content:center;gap:6px;padding:6px 8px;border:1.5px solid;border-radius:11px;font-size:.94rem;font-weight:850;line-height:1.15}
+.lineStats i{display:grid;width:24px;height:24px;flex:0 0 auto;place-items:center;border-radius:50%;background:#fff;font-size:1.1rem;font-style:normal;font-weight:950}
+.lineStats b{font-size:1.22rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lineStats .goodStat{border-color:#8bcfae;background:#e4f8ed;color:#216f4c}
+.lineStats .defectiveStat{border-color:#e8aaa3;background:#ffebe7;color:#a3423d}
+@media(max-width:680px){.scaleOutcome{gap:4px;padding:5px 4px}.scaleOutcome b{font-size:.9rem}.lineStats span{min-height:42px;padding:5px 6px;font-size:.86rem}.lineStats b{font-size:1.08rem}}
+@media(max-width:380px){.lineStats{gap:5px}.lineStats span{gap:4px;padding:5px 4px;font-size:.78rem}.lineStats i{width:20px;height:20px}.lineStats b{font-size:1rem}}

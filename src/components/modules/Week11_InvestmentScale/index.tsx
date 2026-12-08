@@ -11,8 +11,8 @@ import { INVESTMENT_SCALE_GAME_ID, investmentCases } from "./investmentScaleCont
 import { paybackYear, scoreInvestmentAttempt, scoreInvestmentAttempts, type InvestmentAttempt } from "./investmentScaleEngine";
 
 const copy = {
-  tr: { title: "Yatırım Terazisi", case: "Yatırım", score: "Puan", instruction: "Toplam faydanın maliyeti ilk kez aştığı tam yılı seç.", cost: "Yatırım maliyeti", benefit: "Yıllık fayda", year: "Seçilen yıl", confirm: "Yılı Onayla", accumulated: "Birikmiş fayda", correct: "Doğru yatırım yılı", wrong: "Doğru yıl", locked: "Bu yatırım turu tamamlandı.", saving: "Sonuç kaydediliyor…", failed: "Kayıt başarısız oldu.", retry: "Yeniden dene" },
-  en: { title: "Investment Scale", case: "Investment", score: "Score", instruction: "Choose the first full year in which total benefit exceeds the cost.", cost: "Investment cost", benefit: "Annual benefit", year: "Selected year", confirm: "Confirm Year", accumulated: "Accumulated benefit", correct: "Correct investment year", wrong: "Correct year", locked: "This investment round is complete.", saving: "Saving result…", failed: "Save failed.", retry: "Try again" },
+  tr: { title: "Yatırım Terazisi", case: "Yatırım", score: "Puan", instruction: "Toplam faydanın maliyeti ilk kez aştığı tam yılı seç.", cost: "Maliyet", benefit: "Yıllık fayda", year: "Yıl", confirm: "Yılı Onayla", accumulated: "Birikmiş fayda", scale: "Maliyet ve birikmiş faydayı karşılaştıran terazi", correct: "Doğru yatırım yılı", wrong: "Doğru yıl", locked: "Bu yatırım turu tamamlandı.", saving: "Sonuç kaydediliyor…", failed: "Kayıt başarısız oldu.", retry: "Yeniden dene" },
+  en: { title: "Investment Scale", case: "Investment", score: "Score", instruction: "Choose the first full year in which total benefit exceeds the cost.", cost: "Cost", benefit: "Annual benefit", year: "Year", confirm: "Confirm Year", accumulated: "Accumulated benefit", scale: "Scale comparing cost and accumulated benefit", correct: "Correct investment year", wrong: "Correct year", locked: "This investment round is complete.", saving: "Saving result…", failed: "Save failed.", retry: "Try again" },
 } as const;
 
 type DraftPayload = { gameId?: unknown; attempts?: unknown; currentYear?: unknown };
@@ -128,7 +128,6 @@ export function Week11InvestmentScale({ onSubmit, onDraft, existingSubmission, e
 
   if (existingSubmission) return <section className={`${styles.shell} ${styles.centered}`}><LockKeyhole size={44}/><h2>{text.locked}</h2></section>;
   const tilt = review ? Math.max(-8, Math.min(8, (accumulated - current.cost) / current.cost * 8)) : 0;
-  const confirmedYearLabel = locale === "tr" ? `${revealYear}. yıl` : `Year ${revealYear}`;
   const selectedYearLabel = locale === "tr" ? `${year}. yıl` : `Year ${year}`;
 
   return <section className={styles.shell} data-week11-game="investment-scale">
@@ -137,11 +136,16 @@ export function Week11InvestmentScale({ onSubmit, onDraft, existingSubmission, e
     <div className={styles.brief}><div><em>{current.icon}</em><span><small>{text.case} {index + 1}</small><h1>{current.title[locale]}</h1></span></div><p>{text.instruction}</p></div>
     <div className={styles.dataCards}><article><Banknote/><span><small>{text.cost}</small><strong>{money(current.cost, locale)}</strong></span></article><article><TrendingUp/><span><small>{text.benefit}</small><strong>{money(current.annualBenefit, locale)}</strong></span></article></div>
     <div className={styles.scaleStage}>
-      <WeekElevenInvestmentScaleVisual year={review ? revealYear : year} cost={money(current.cost, locale)} annualBenefit={`${money(current.annualBenefit, locale)} / ${locale === "tr" ? "yıl" : "year"}`} accumulatedBenefit={review ? money(accumulated, locale) : "—"} tilt={tilt} coinCount={review ? revealYear : 0} yearLabel={review ? confirmedYearLabel : selectedYearLabel} costLabel={text.cost} accumulatedLabel={text.accumulated} reducedMotion={Boolean(reduced)} className={styles.scaleSvg}/>
+      <WeekElevenInvestmentScaleVisual tilt={tilt} coinCount={review ? revealYear : 0} scaleLabel={text.scale} reducedMotion={Boolean(reduced)} className={styles.scaleSvg}/>
     </div>
     {!review && <div className={styles.chooser}>
-      <div className={styles.sliderBlock}><label><span>{text.year}</span><strong>{selectedYearLabel}</strong></label><input aria-label={text.year} type="range" min="1" max={current.maxYear} step="1" value={year} onChange={event => chooseYear(Number(event.target.value))}/><div className={styles.ticks}><span>1</span><span>{current.maxYear}</span></div></div>
+      <div className={styles.sliderBlock}><label htmlFor="week11-investment-year"><strong>{selectedYearLabel}</strong></label><input id="week11-investment-year" aria-label={text.year} type="range" min="1" max={current.maxYear} step="1" value={year} onChange={event => chooseYear(Number(event.target.value))}/><div className={styles.ticks}><span>1</span><span>{current.maxYear}</span></div></div>
       <button className={styles.primary} onClick={confirm} disabled={Boolean(forceSubmit) || submitting}><CalendarDays size={18}/>{text.confirm}</button>
+    </div>}
+    {review && <div className={styles.scaleOutcome} aria-live="polite">
+      <motion.span initial={{opacity:0,y:7}} animate={{opacity:1,y:0}}><small>{text.cost}</small></motion.span>
+      <motion.strong initial={{opacity:0,y:7}} animate={{opacity:1,y:0}} transition={{delay:reduced ? 0 : .3}}>{locale === "tr" ? `${review.selectedYear}. yıl` : `Year ${review.selectedYear}`}</motion.strong>
+      <motion.span initial={{opacity:0,y:7}} animate={{opacity:1,y:0}} transition={{delay:reduced ? 0 : .6}}><small>{text.accumulated}</small><b>{money(accumulated, locale)}</b></motion.span>
     </div>}
     {review && resultReady && <motion.div className={`${styles.result} ${reviewPoints ? styles.success : ""}`} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}}><span>{reviewPoints ? <Check/> : "×"}</span><div><strong>{reviewPoints ? text.correct : `${text.wrong}: ${answer}`} · +{reviewPoints}/20</strong><p>{current.learning[locale]}</p></div>{attempts.length === investmentCases.length && <span className={styles.saving}>{submitting ? text.saving : failed ? text.failed : ""}</span>}</motion.div>}
     {failed && finalSubmission && <button className={styles.primary} onClick={() => void send(finalSubmission)}><RotateCcw size={17}/>{text.retry}</button>}
