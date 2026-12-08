@@ -24,4 +24,11 @@
 .lineStats .defectiveStat{border-color:#e8aaa3;background:#ffebe7;color:#a3423d}
 @media(max-width:680px){.scaleOutcome{gap:4px;padding:5px 4px}.scaleOutcome b{font-size:.9rem}.lineStats span{min-height:42px;padding:5px 6px;font-size:.86rem}.lineStats b{font-size:1.08rem}}
 @media(max-width:380px){.lineStats{gap:5px}.lineStats span{gap:4px;padding:5px 4px;font-size:.78rem}.lineStats i{width:20px;height:20px}.lineStats b{font-size:1rem}}
-.dataCards .costCard{border-color:#ead39b;background:linear-gradient(135deg,#fffdf4,#fff8df)}.dataCards .costCard svg{color:#c58c2d}.dataCards .benefitCard{border-color:#b8dec8;background:linear-gradient(135deg,#f7fffa,#eaf9f0)}.dataCards .benefitCard svg{color:#3f9a70}
+.scaleStage{grid-template-rows:auto minmax(0,1fr);align-content:center;padding:clamp(8px,1.5vw,16px) clamp(8px,2vw,18px) 0}
+.scaleDataCards{display:grid;width:min(100%,620px);grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.4vw,10px);align-self:start;z-index:2}
+.scaleDataCards article{display:flex;min-width:0;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:0 4px 12px #36547512}
+.scaleDataCards .costCard{border-color:#ead39b;background:linear-gradient(135deg,#fffdf4,#fff8df)}.scaleDataCards .costCard svg{color:#c58c2d}.scaleDataCards .benefitCard{border-color:#b8dec8;background:linear-gradient(135deg,#f7fffa,#eaf9f0)}.scaleDataCards .benefitCard svg{color:#3f9a70}
+.scaleDataCards svg{width:20px;flex:0 0 auto}.scaleDataCards span{display:grid;min-width:0;gap:1px}.scaleDataCards small{color:var(--muted);font-size:.72rem;font-weight:750}.scaleDataCards strong{font-size:.96rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scaleStage>.scaleSvg{align-self:center;min-height:0}
+@media(max-width:680px){.scaleStage{padding:8px 7px 0;grid-template-rows:auto minmax(0,1fr)}.scaleDataCards{gap:6px}.scaleDataCards article{gap:7px;padding:7px 8px}.scaleDataCards svg{width:18px}.scaleDataCards small{font-size:.64rem}.scaleDataCards strong{font-size:.82rem}}
+@media(max-width:380px){.scaleDataCards article{padding:6px}.scaleDataCards strong{font-size:.76rem}}
