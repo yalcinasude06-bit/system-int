@@ -43,6 +43,12 @@ export function WeekElevenInvestmentScaleVisual({
         </filter>
       </defs>
 
+      <g aria-hidden="true">
+        <rect x="297" y="123" width="26" height="122" rx="13" fill="url(#week11ScaleBeam)" />
+        <rect x="303" y="135" width="6" height="103" rx="3" fill="#d9edf1" fillOpacity=".7" />
+        <path d="M288 128H332" stroke="#547f90" strokeWidth="8" strokeLinecap="round" />
+      </g>
+
       <motion.g animate={{ rotate: movement }} transition={{ type: "spring", stiffness: 90, damping: 16 }} style={{ transformBox: "view-box", transformOrigin: "310px 108px" }}>
         <rect x="92" y="101" width="436" height="13" rx="7" fill="url(#week11ScaleBeam)" />
         <circle cx="100" cy="107" r="5" fill="#456b7d" />
@@ -54,8 +60,9 @@ export function WeekElevenInvestmentScaleVisual({
 
       <circle cx="310" cy="108" r="22" fill="#d9edf1" stroke="#729aaa" strokeWidth="7" />
       <circle cx="310" cy="108" r="7" fill="#fff" />
-      <path d="M310 132 L310 238" stroke="url(#week11ScaleBeam)" strokeWidth="18" strokeLinecap="round" />
-      <path d="M217 246 Q310 232 403 246 L420 260 Q310 276 200 260 Z" fill="url(#week11ScaleBeam)" filter="url(#week11ScaleShadow)" />
+      <circle cx="310" cy="132" r="7" fill="#729aaa" />
+      <path d="M252 247 Q310 234 368 247 L382 259 Q310 275 238 259 Z" fill="url(#week11ScaleBeam)" filter="url(#week11ScaleShadow)" />
+      <path d="M269 248 Q310 241 351 248" fill="none" stroke="#d9edf1" strokeWidth="3" strokeLinecap="round" opacity=".75" />
       </svg>
     </div>
   );
@@ -77,6 +84,8 @@ function ScalePan({
   return (
     <g transform={`translate(${x} 107)`}>
       <path d="M-39 0 L-34 49 M39 0 L34 49" stroke="#819eaa" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="-39" cy="0" r="4" fill="#6f94a3" />
+        <circle cx="39" cy="0" r="4" fill="#6f94a3" />
       <motion.g animate={{ rotate: reducedMotion ? 0 : -tilt }} transition={{ type: "spring", stiffness: 110, damping: 18 }} style={{ transformBox: "fill-box", transformOrigin: "center top" }}>
         <path d="M-70 48 Q-64 105 0 118 Q64 105 70 48 L57 89 Q0 111 -57 89 Z" fill={fill} stroke={x === 100 ? "#d8b464" : "#91c9ab"} strokeWidth="3" />
         <path d="M-65 52 Q0 68 65 52" fill="none" stroke="#ffffff" strokeOpacity=".75" strokeWidth="3" />

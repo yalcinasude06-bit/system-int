@@ -134,7 +134,7 @@ export function Week11InvestmentScale({ onSubmit, onDraft, existingSubmission, e
     <header className={styles.header}><b>{text.title}</b><span>{text.case} <strong>{index + 1}/5</strong></span><span>{text.score} <strong>{score}</strong></span></header>
     <div className={styles.progress}>{investmentCases.map((item, i) => <i key={item.id} className={i < attempts.length ? styles.done : i === index ? styles.active : ""}/>)}</div>
     <div className={styles.brief}><div><em>{current.icon}</em><span><small>{text.case} {index + 1}</small><h1>{current.title[locale]}</h1></span></div><p>{text.instruction}</p></div>
-    <div className={styles.dataCards}><article><Banknote/><span><small>{text.cost}</small><strong>{money(current.cost, locale)}</strong></span></article><article><TrendingUp/><span><small>{text.benefit}</small><strong>{money(current.annualBenefit, locale)}</strong></span></article></div>
+    <div className={styles.dataCards}><article className={styles.costCard}><Banknote aria-hidden="true"/><span><small>{text.cost}</small><strong>{money(current.cost, locale)}</strong></span></article><article className={styles.benefitCard}><TrendingUp aria-hidden="true"/><span><small>{text.benefit}</small><strong>{money(current.annualBenefit, locale)}</strong></span></article></div>
     <div className={styles.scaleStage}>
       <WeekElevenInvestmentScaleVisual tilt={tilt} coinCount={review ? revealYear : 0} scaleLabel={text.scale} reducedMotion={Boolean(reduced)} className={styles.scaleSvg}/>
     </div>

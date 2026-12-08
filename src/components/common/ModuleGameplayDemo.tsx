@@ -735,7 +735,7 @@ function WeekElevenInvestmentDemo() {
   const formatMoney = (value: number) => new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US", { maximumFractionDigits: 0 }).format(value) + (locale === "tr" ? " TL" : "");
   const yearText = locale === "tr" ? `${year}. yıl` : `Year ${year}`;
   return <div className="module-demo week-eleven-investment-demo" aria-hidden="true">
-    <div className="week-eleven-scale-demo-data"><span><small>{locale === "tr" ? "Maliyet" : "Cost"}</small><b>{formatMoney(cost)}</b></span><span><small>{locale === "tr" ? "Yıllık fayda" : "Annual benefit"}</small><b>{formatMoney(annualBenefit)}</b></span></div>
+    <div className="week-eleven-scale-demo-data"><span className="investment-cost-card"><small>{locale === "tr" ? "Maliyet" : "Cost"}</small><b>{formatMoney(cost)}</b></span><span className="investment-benefit-card"><small>{locale === "tr" ? "Yıllık fayda" : "Annual benefit"}</small><b>{formatMoney(annualBenefit)}</b></span></div>
     <WeekElevenInvestmentScaleVisual tilt={confirmed ? tilt : 0} coinCount={revealYear} scaleLabel={locale === "tr" ? "Yatırım terazisi" : "Investment scale"} className="week-eleven-scale-visual" />
     {!confirmed ? <div className="week-eleven-scale-demo-controls"><label><strong>{yearText}</strong><input type="range" min="1" max="6" value={year} readOnly /></label><strong className="week-eleven-demo-confirm">{locale === "tr" ? "Yılı Onayla" : "Confirm Year"}</strong></div>
       : <div className="week-eleven-scale-demo-result"><span>{locale === "tr" ? "Maliyet" : "Cost"}</span><strong>{locale === "tr" ? "6. yıl" : "Year 6"}</strong><span>{locale === "tr" ? "Birikmiş fayda" : "Accumulated benefit"} <b>{formatMoney(accumulated)}</b></span></div>}
