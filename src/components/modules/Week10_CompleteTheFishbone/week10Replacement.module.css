@@ -567,3 +567,42 @@
 @media(max-height:700px) and (max-width:650px){
   :global(.w10-loss-folder){min-height:50px;padding-top:7px;padding-bottom:6px}
 }
+
+/* Kayıp Peşinde layout balance: give the investigation desk and choice area room. */
+:global(.w10-loss){gap:clamp(7px,1.1vh,10px)}
+:global(.w10-loss-brief){padding-top:9px;padding-bottom:9px}
+:global(.w10-loss-workspace){min-height:clamp(170px,24vh,220px)}
+:global(.w10-loss-folder-grid){align-content:center;gap:10px 8px}
+:global(.w10-loss-folder){width:100%;min-height:72px;padding:10px 6px 8px;flex-direction:column;justify-content:center;gap:4px;text-align:center}
+:global(.w10-loss-folder>svg){width:24px;height:24px}
+:global(.w10-loss-folder>span){width:100%;align-self:stretch;justify-items:center;gap:3px}
+:global(.w10-loss-folder b){width:100%;font-size:.75rem;line-height:1.1;overflow-wrap:normal;word-break:normal;hyphens:none;white-space:normal;text-align:center}
+:global(.w10-loss-folder small){font-size:.58rem;line-height:1.05}
+:global(.w10-loss-folder-check){position:absolute;top:4px;right:5px;width:14px;height:14px;margin:0}
+:global(.w10-loss-decisions){gap:6px;padding-top:7px;padding-bottom:7px}
+:global(.w10-loss-category-grid button){min-height:40px}
+@media(max-width:650px){
+  :global(.w10-loss){gap:clamp(6px,1vh,8px);padding:7px}
+  :global(.w10-loss-brief){padding-top:8px;padding-bottom:8px}
+  :global(.w10-loss-workspace){min-height:clamp(160px,23vh,205px);grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:6px}
+  :global(.w10-loss-folder-grid){align-content:center;gap:8px 6px}
+  :global(.w10-loss-folder){min-height:62px;padding:8px 5px 7px;gap:3px}
+  :global(.w10-loss-folder>svg){width:22px;height:22px}
+  :global(.w10-loss-folder b){font-size:.65rem;line-height:1.08}
+  :global(.w10-loss-folder small){font-size:.52rem}
+  :global(.w10-loss-decisions){gap:5px;padding:6px}
+  :global(.w10-loss-category-grid button){min-height:38px;padding:4px 5px;font-size:.57rem}
+}
+@media(max-width:380px){
+  :global(.w10-loss-workspace){grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:5px}
+  :global(.w10-loss-folder){min-height:58px;padding:7px 4px 6px}
+  :global(.w10-loss-folder>svg){width:20px;height:20px}
+  :global(.w10-loss-folder b){font-size:.58rem}
+  :global(.w10-loss-folder small){font-size:.49rem}
+  :global(.w10-loss-category-grid button){min-height:36px;padding:3px 4px;font-size:.52rem}
+}
+@media(max-height:700px) and (max-width:650px){
+  :global(.w10-loss-workspace){min-height:150px}
+  :global(.w10-loss-folder){min-height:54px;padding-top:6px;padding-bottom:5px}
+  :global(.w10-loss-category-grid button){min-height:34px}
+}
