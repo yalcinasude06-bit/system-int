@@ -14,6 +14,7 @@ const selector = readFileSync(new URL("../src/components/teacher/ModuleSelector.
 const countdown = readFileSync(new URL("../src/components/common/ModuleStartCountdown.tsx", import.meta.url), "utf8");
 const preview = readFileSync(new URL("../src/components/common/ModuleGameplayDemo.tsx", import.meta.url), "utf8");
 const css = readFileSync(new URL("../src/components/modules/Week10_CompleteTheFishbone/week10Replacement.module.css", import.meta.url), "utf8");
+const finalLayout = css.slice(css.lastIndexOf("/* Approved final phone layout for Hata Avı and Kayıp Peşinde. */"));
 let checks = 0;
 const check = (condition, message) => { assert.ok(condition, message); checks += 1; };
 
@@ -74,8 +75,11 @@ check(game.includes("forceSubmit") && game.includes("teacher-ended") && game.inc
 check(game.includes("if (documents[fileKey]) { setActiveFolder(folderId); return; }"), "reopening a previously opened file is free in the current play session");
 check(game.includes("w10-loss-rights-pips") && game.includes("data-folder={currentDocument?.folderId ?? \"none\"}"), "visual folder rights and report color follow the existing live folder state");
 check(css.includes(".w10-loss-folder:nth-child(1)") && css.includes(".w10-loss-folder::before") && css.includes(".w10-loss-folder::after"), "four files use distinct raised folder covers and tabs");
-check(css.includes(":global(.w10-loss-folder){min-height:66px;padding:11px 9px 8px 10px") && css.includes("@media(max-width:650px){\n  :global(.w10-loss-folder){min-height:56px") && css.includes("@media(max-width:380px){\n  :global(.w10-loss-folder){min-height:53px"), "Kayıp Peşinde folder cards and touch areas grow across mobile breakpoints");
-check(css.includes(":global(.w10-loss-workspace){min-height:clamp(170px,24vh,220px)") && css.includes("grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)") && css.includes("flex-direction:column;justify-content:center") && css.includes("overflow-wrap:normal;word-break:normal;hyphens:none"), "investigation panels use balanced vertical space and folder titles wrap only at word boundaries");
+check(finalLayout.includes(".w10-loss-workspace){width:100%;grid-template-columns:minmax(0,1fr)") && finalLayout.includes(".w10-loss-folder-grid){width:100%;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(64px,auto)"), "all four folders occupy two full-width rows and the investigation panel stays in the next row");
+check(game.indexOf("className=\"w10-loss-folder-section\"") < game.indexOf("className=\"w10-loss-document\"") && finalLayout.includes(".w10-loss-workspace){width:100%;grid-template-columns:minmax(0,1fr)"), "full-width report follows the folder section instead of sharing its row");
+check(finalLayout.includes("--folder-fill:linear-gradient(145deg,#e0f2eb,#c8e6dc);--folder-shadow:#8bb9a8;--folder-ink:#244d44") && finalLayout.includes("[aria-pressed=true]){outline:2px solid #b7ded0"), "folder color family is consistent and open/selected state uses a restrained tonal change");
+check(finalLayout.includes("overflow-wrap:normal;word-break:normal;hyphens:none;white-space:normal") && finalLayout.includes("grid-template-columns:minmax(0,1fr) 55px 90px"), "folder titles avoid mid-word breaks and report columns remain readable on phones");
+check(finalLayout.includes(".w10-loss-document){width:100%;min-height:clamp(190px,27vh,220px)") && finalLayout.includes(".w10-loss-document-empty){min-height:150px"), "empty and opened records use a stable full-width panel size");
 check(css.includes(".w10-loss-document[data-folder=\"A\"]>header") && css.includes(".w10-loss-document-empty"), "report header follows the opened folder and empty state stays illustrated");
 check(css.includes(".w10-loss-rights-pips i.used") && css.includes(".w10-loss-category-grid button.selected"), "remaining file rights and selected priorities have distinct visual states");
 check(migration.includes("week10_open_loss_chase_file_v4") && migration.includes("cardinality(opened_ids)>=3") && migration.includes("target_folder_id=any(opened_ids)"), "server persists a three-distinct-file limit and idempotent rereads");
