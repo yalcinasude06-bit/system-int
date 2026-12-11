@@ -29,6 +29,7 @@
     "test:week9-modules": "node --no-warnings --experimental-strip-types scripts/validate-week9-modules.mjs",
     "test:week9-v2": "node scripts/validate-week9-v2.mjs",
     "test:week11-games": "node --no-warnings --experimental-strip-types scripts/validate-week11-games.mjs",
+    "test:week13-games": "node --no-warnings --experimental-strip-types scripts/validate-week13-games.mjs",
     "test:week10": "node --no-warnings --experimental-strip-types scripts/validate-week10.mjs",
     "test:week10-replacements": "node --no-warnings --experimental-strip-types scripts/validate-week10-replacements.mjs",
     "test:week10-v3": "node --no-warnings --experimental-strip-types scripts/validate-week10-v3-games.mjs",

@@ -5,6 +5,11 @@ export type Locale = "tr" | "en";
  * scoring keys never change. English is a presentation-only dictionary.
  */
 const englishDictionary = {
+    "Tasarla ve Test Et": "Design and Test",
+    "5 görev · prototip tasarımı": "5 tasks · prototype design",
+    "Araç parçalarını seç, farklı arazi koşullarında tasarımını test et.": "Choose vehicle parts and test the design across different terrain conditions.",
+    "Zaman Mimarı": "Time Architect",
+    "Faaliyetleri bağımlılık, ekip ve teslim süresine göre zamanla.": "Schedule activities around dependencies, crew limits, and the delivery deadline.",
     "Sistem Laboratuvarı": "Systems Laboratory",
     "Sistem analizi için canlı ve etkileşimli öğrenme platformu.": "A live, interactive learning platform for systems analysis.",
     "Ana sayfa": "Home",

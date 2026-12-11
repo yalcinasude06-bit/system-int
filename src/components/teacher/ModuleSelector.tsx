@@ -1,4 +1,4 @@
-import { BarChart3, Boxes, CheckCircle2, Factory, FileSearch, Funnel, Gauge, Gavel, History, Layers3, ListChecks, Network, Play, RefreshCw, RotateCcw, Scale, ScanSearch, ShieldCheck, Shapes, Square, Target, Trees, UsersRound, Workflow, Wrench } from "lucide-react";
+import { BarChart3, Boxes, CalendarRange, CheckCircle2, Factory, FileSearch, Funnel, Gauge, Gavel, History, Layers3, ListChecks, Network, Play, RefreshCw, RotateCcw, Scale, ScanSearch, ShieldCheck, Shapes, Square, Target, Trees, UsersRound, Workflow, Wrench } from "lucide-react";
 import type { ComponentType } from "react";
 import type { ModuleId } from "@/types";
 import { useI18n } from "@/lib/i18n/I18nContext";
@@ -69,6 +69,11 @@ const weekTenModules: typeof weekOneModules = [
   { id: 2, title: "Kayıp Peşinde", subtitle: "5 vaka · 4 dosyadan 3'ünü incele · 100 puan", description: "Üç dosyadaki olay ve kayıp kayıtlarını karşılaştır; verilen amaca göre iki öncelikli problem seç.", Icon: FileSearch },
 ];
 
+const weekThirteenModules: typeof weekOneModules = [
+  { id: 1, title: "\u0054asarla ve Test Et", subtitle: "5 g\u00f6rev \u00b7 prototip tasar\u0131m\u0131", description: "Ara\u00e7 par\u00e7alar\u0131n\u0131 se\u00e7, farkl\u0131 arazi ko\u015fullar\u0131nda tasar\u0131m\u0131n\u0131 test et.", Icon: Wrench },
+  { id: 2, title: "Zaman Mimarı", subtitle: "5 proje \u00b7 Gantt planlama", description: "Faaliyetleri ba\u011f\u0131ml\u0131l\u0131k, ekip ve teslim s\u00fcresine g\u00f6re zamanla.", Icon: CalendarRange },
+];
+
 export function WeekSelector({ activeWeek, onChange, disabled }: { activeWeek: number; onChange: (week: number) => void; disabled?: boolean }) {
   return (
     <div className="week-tabs dashboard-week-tabs" role="tablist" aria-label="Ders haftası">
@@ -106,7 +111,7 @@ type ModuleSelectorProps = {
 
 export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModuleStarted, currentModuleTurn, moduleTurnCounters, submittedCount, totalStudents, disabled, onStart, onFinish, onViewResults }: ModuleSelectorProps) {
   const { locale } = useI18n();
-  if (activeWeek !== 1 && activeWeek !== 3 && activeWeek !== 4 && activeWeek !== 5 && activeWeek !== 6 && activeWeek !== 7 && activeWeek !== 8 && activeWeek !== 9 && activeWeek !== 10 && activeWeek !== 11) {
+  if (activeWeek !== 1 && activeWeek !== 3 && activeWeek !== 4 && activeWeek !== 5 && activeWeek !== 6 && activeWeek !== 7 && activeWeek !== 8 && activeWeek !== 9 && activeWeek !== 10 && activeWeek !== 11 && activeWeek !== 13) {
     return (
       <div className="coming-soon-card" role="status">
         <span aria-hidden="true">🚧</span>
@@ -115,7 +120,7 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
     );
   }
 
-  const modules = activeWeek === 1 ? weekOneModules : activeWeek === 3 ? weekThreeModules : activeWeek === 4 ? weekFourModules : activeWeek === 5 ? weekFiveModules : activeWeek === 6 ? weekSixModules : activeWeek === 7 ? weekSevenModules : activeWeek === 8 ? weekEightModules : activeWeek === 9 ? weekNineModules : activeWeek === 10 ? weekTenModules : weekElevenModules;
+  const modules = activeWeek === 1 ? weekOneModules : activeWeek === 3 ? weekThreeModules : activeWeek === 4 ? weekFourModules : activeWeek === 5 ? weekFiveModules : activeWeek === 6 ? weekSixModules : activeWeek === 7 ? weekSevenModules : activeWeek === 8 ? weekEightModules : activeWeek === 9 ? weekNineModules : activeWeek === 10 ? weekTenModules : activeWeek === 11 ? weekElevenModules : weekThirteenModules;
 
   return (
     <div className="dashboard-module-list" role="list" aria-label={`Hafta ${activeWeek} modülleri`}>
@@ -132,6 +137,12 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
             ? "Compare a normal and faulty process; select three meaningful differences that could explain the issue."
             : "Open three of four files, compare their records, and choose two priorities for the stated goal."
           : description;
+        const week13Title = activeWeek === 13 && locale === "en" ? (id === 1 ? "Design and Test" : "Time Architect") : title;
+        const week13Description = activeWeek === 13 && locale === "en"
+          ? id === 1
+            ? "Choose vehicle parts and test the design across different terrain conditions."
+            : "Schedule activities around dependencies, crew limits, and the delivery deadline."
+          : description;
         const isActive = activeModule === id;
         const isLive = isActive && isModuleStarted;
         const isFinished = isActive && !isModuleStarted && moduleStage >= 3;
@@ -142,9 +153,10 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
           <article className={`dashboard-module-row ${activeWeek === 9 ? "week9-module-row" : activeWeek === 10 ? "week10-module-row" : ""} ${isActive ? "active" : ""} ${isLive ? "live" : ""}`} key={id} role="listitem">
             <span className="dashboard-module-number">{String(id).padStart(2, "0")}</span>
             <span className="dashboard-module-icon"><Icon size={25} /></span>
-            <h2>{activeWeek === 10 ? week10Title : displayTitle}</h2>
+            <h2>{activeWeek === 10 ? week10Title : week13Title !== title ? week13Title : displayTitle}</h2>
             {activeWeek === 9 && <p className="week9-module-description">{week9Description}</p>}
             {activeWeek === 10 && <p className="week10-module-description">{week10Description}</p>}
+            {activeWeek === 13 && <p className="week10-module-description">{week13Description}</p>}
             {isLive && <span className={`module-progress-badge ${everyoneCompleted ? "complete" : ""}`} aria-live="polite">
               {everyoneCompleted ? <><CheckCircle2 size={17} /> {currentModuleTurn}. Oynanış: Herkes Tamamladı!</> : <><UsersRound size={17} /> {currentModuleTurn}. Oynanış: {submittedCount} / {totalStudents}</>}
             </span>}

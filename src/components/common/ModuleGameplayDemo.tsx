@@ -806,6 +806,16 @@ function WeekTenLossChaseDemo() {
   </div>;
 }
 
+function WeekThirteenDesignDemo() {
+  const { locale } = useI18n();
+  return <div className="module-demo week-thirteen-demo" aria-hidden="true"><div className="week13-vehicle-demo"><motion.div className="week13-wheel-demo" animate={{ x: [0, 42, 82], rotate: [0, 240, 480] }} transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }} /><motion.div className="week13-flag-demo" animate={{ y: [0, -5, 0] }} transition={{ duration: 1.2, repeat: Infinity }} /></div><small>{locale === "tr" ? "Parçaları seç, aracı test et" : "Choose parts and test the vehicle"}</small></div>;
+}
+
+function WeekThirteenTimeDemo() {
+  const { locale } = useI18n();
+  return <div className="module-demo week-thirteen-demo" aria-hidden="true"><div className="week13-gantt-demo"><motion.i animate={{ x: [0, 55, 105] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }} /><motion.b animate={{ left: ["8%", "48%", "88%"] }} transition={{ duration: 3, repeat: Infinity, ease: "linear" }} /></div><div className="week13-house-demo"><motion.span animate={{ scaleY: [0.2, 0.65, 1] }} transition={{ duration: 3, repeat: Infinity }} /></div><small>{locale === "tr" ? "Çubukları zamanla, yapıyı inşa et" : "Schedule the bars and build the project"}</small></div>;
+}
+
 const demos: Record<ModuleId, () => ReactNode> = {
   1: ModuleOneDemo,
   2: ModuleTwoDemo,
@@ -865,6 +875,10 @@ export function ModuleGameplayDemo({ moduleId, weekId = 1, weekNineVersion = "v1
         ? WeekElevenInvestmentDemo
       : weekId === 11 && moduleId === 2
         ? WeekElevenQualityDemo
+      : weekId === 13 && moduleId === 1
+        ? WeekThirteenDesignDemo
+      : weekId === 13 && moduleId === 2
+        ? WeekThirteenTimeDemo
       : demos[moduleId];
   return <MotionConfig reducedMotion="user"><Demo /></MotionConfig>;
 }
