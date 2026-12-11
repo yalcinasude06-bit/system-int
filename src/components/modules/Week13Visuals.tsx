@@ -77,7 +77,7 @@ export function ConstructionArt({caseData,time=0,actualStart,running=false,local
   const fraction=caseData.durations.map((duration,i)=>Math.max(0,Math.min(1,(time-(actualStart[i]??Infinity))/duration)));
   const [foundation,walls,roof,electric,garden]=fraction;
   const hookX=310+(running?Math.sin(time*2)*42:0),hookY=112+(running?Math.sin(time*3)*15:0);
-  return <svg viewBox="0 0 560 355" role="img" aria-label={locale==="tr"?"Aşamalı inşaat sahnesi":"Construction scene"}>
+  return <svg viewBox="0 70 560 270" role="img" aria-label={locale==="tr"?"Aşamalı inşaat sahnesi":"Construction scene"}>
     <rect width="560" height="355" fill="#e7f4fb"/><circle cx="463" cy="105" r="27" fill="#ffe1a2"/><path d="M0 229Q78 155 175 225Q267 149 365 220Q455 168 560 227V355H0Z" fill="#d5e7e2"/><rect y="260" width="560" height="95" fill="#d9e9dd"/><path d="M0 318H560" stroke="#b9d0c5" strokeWidth="2"/>
     <rect x="133" y="281" width="300" height="35" rx="8" fill="#c7d4d4"/><path d="M150 309H420" stroke="#a2b9b7" strokeWidth="2"/>
     <rect x="41" y="284" width="55" height="15" rx="3" fill="#9fb7c7"/><path d="M64 284V103H470M64 103L110 76H174L213 103" fill="none" stroke="#d5a75c" strokeWidth="8"/><path d="M64 135l17 16-17 16 17 16-17 16 17 16-17 16 17 16-17 16" stroke="#b68f55" strokeWidth="3" fill="none"/><rect x="41" y="94" width="46" height="23" rx="5" fill="#f0c77b" stroke="#b88b4c"/><rect x="45" y="98" width="14" height="13" rx="3" fill="#c6dcea"/>

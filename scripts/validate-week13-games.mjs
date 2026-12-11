@@ -84,7 +84,9 @@ assert.equal((timeView.match(/className={styles\.cursor}/g)??[]).length,1,"Gantt
 assert.ok(timeView.includes("resultReason")&&timeView.includes("timeTaskNames[failedTask]"),"time failure explains the affected task");
 const demo=await readFile(new URL("../src/components/common/ModuleGameplayDemo.tsx",import.meta.url),"utf8");
 assert.ok(demo.includes("useWeekThirteenDemoTime(startedAt)"),"demo must share countdown start time");
-assert.ok(demo.includes("tick>=8")&&demo.includes("week13-demo-success"),"demos finish with visible success");
+assert.ok(demo.includes("week13-demo-selection-options")&&demo.includes("designParts[key].map"),"design demo shows the three real part choices");
+assert.ok(demo.includes("week13-demo-gantt-axis")&&demo.includes("week13-demo-gantt-track")&&demo.includes("week13-demo-plan-check"),"time demo shows a completed Gantt plan");
+assert.ok(!demo.includes("VehicleArt")&&!demo.includes("ConstructionArt"),"demos stay focused on their gameplay interactions");
 assert.ok(countdown.includes("startedAt={startedAt}"),"countdown passes shared start time to demo");
 for(const title of ["Modül 1: Tasarla ve Test Et","Modül 2: Zaman Mimarı","Module 1: Design and Test","Module 2: Time Architect"])
   assert.ok(countdown.includes(title));

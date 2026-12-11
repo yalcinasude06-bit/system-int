@@ -11,9 +11,9 @@ import { useI18n } from "@/lib/i18n/I18nContext";
 import type { ModuleId } from "@/types";
 import { WeekElevenInvestmentScaleVisual, WeekElevenQualityLineVisual } from "@/components/modules/Week11_Visuals";
 import { qualityCases } from "@/components/modules/Week11_QualityGate/qualityGateContent";
-import { ConstructionArt, PartArt, VehicleArt } from "@/components/modules/Week13Visuals";
-import { timeCases } from "@/components/modules/Week13_TimeArchitect/timeContent";
-import type { DesignChoice } from "@/components/modules/Week13_DesignAndTest/designContent";
+import { PartArt } from "@/components/modules/Week13Visuals";
+import { timeCases, timeTaskNames } from "@/components/modules/Week13_TimeArchitect/timeContent";
+import { designParts } from "@/components/modules/Week13_DesignAndTest/designContent";
 import { MODULE_COUNTDOWN_SECONDS } from "@/lib/moduleCountdown";
 
 const loop = { duration: 3.2, repeat: Infinity, repeatDelay: .35, ease: "easeInOut" as const };
@@ -828,15 +828,25 @@ function useWeekThirteenDemoTime(startedAt?: string) {
 function WeekThirteenDesignDemo({startedAt}:{startedAt?:string}) {
   const { locale } = useI18n();
   const tick=useWeekThirteenDemoTime(startedAt);
-  const choice:DesignChoice=[tick<1.3?0:2,tick<2.6?0:2,tick<4?1:0];
-  return <div className="module-demo week-thirteen-demo" aria-hidden="true"><div className="week13-demo-parts">{[0,1,2].map(group=><span key={group} className={tick>(group+1)*1.3?"chosen":""}><PartArt group={group} option={choice[group]}/></span>)}{tick<4&&<span className="week13-demo-hand" style={{left:`${18+Math.min(2,Math.floor(tick/1.3))*32}%`}}>👆</span>}</div><div className="week13-demo-art"><VehicleArt taskIndex={3} choice={choice} progress={tick<4?0:Math.min(1,(tick-4)/4)} moving={tick>=4&&tick<8} locale={locale}/>{tick>=8&&<span className="week13-demo-success">✓</span>}</div></div>;
+  const selected=[2,2,0],active=tick<3.2?0:tick<6.4?1:2;
+  const keys=["wheels","motors","bodies"] as const;
+  const labels=locale==="tr"?["Tekerlek","Motor","Kasa"]:["Wheels","Motor","Body"];
+  return <div className="module-demo week-thirteen-demo week13-design-demo" aria-hidden="true"><div className="week13-demo-selection">
+    {keys.map((key,group)=><div className="week13-demo-selection-row" key={key}><b>{labels[group]}</b><div className="week13-demo-selection-options">{designParts[key].map((part,option)=><span key={option} className={tick>=(group+1)*3-0.2&&option===selected[group]?"chosen":""} title={part[locale]}><PartArt group={group} option={option}/>{tick>=(group+1)*3-0.2&&option===selected[group]&&<i>✓</i>}</span>)}</div></div>)}
+    {tick<9.4&&<span className="week13-demo-hand" style={{top:`${(active+.5)/3*100}%`,left:active===2?"36%":"84%"}}>👆</span>}
+  </div></div>;
 }
 
 function WeekThirteenTimeDemo({startedAt}:{startedAt?:string}) {
   const { locale } = useI18n();
   const tick=useWeekThirteenDemoTime(startedAt);
-  const item=timeCases[0],start=[0,Math.min(2,Math.max(0,(tick-.5)/1.5*2)),Math.min(4,Math.max(0,(tick-2)/2*4)),4],time=tick<4?0:Math.min(item.days,(tick-4)*item.days/4);
-  return <div className="module-demo week-thirteen-demo" aria-hidden="true"><div className="week13-demo-gantt">{[0,1,2,3].map(task=><div key={task}><span>{locale==="tr"?["T","D","Ç","E"][task]:["F","W","R","E"][task]}</span><i style={{left:`${start[task]/item.days*100}%`,width:`${item.durations[task]/item.days*100}%`}}/></div>)}{tick>=4&&<b className="week13-demo-cursor" style={{left:`${Math.min(100,time/item.days*100)}%`}}/>}{tick<4&&<span className="week13-demo-gantt-hand" style={{top:tick<2?"25%":"58%",left:`${tick<2?15+start[1]/item.days*100:15+start[2]/item.days*100}%`}}>👆</span>}</div><div className="week13-demo-art"><ConstructionArt caseData={item} actualStart={[0,2,4,4]} time={time} running={tick>=4&&tick<8} locale={locale}/>{tick>=8&&<span className="week13-demo-success">✓</span>}</div></div>;
+  const item=timeCases[0],wallStart=tick<1?0:tick<4?Math.min(2,(tick-1)/3*2):2,roofStart=tick<5?2:tick<8?2+(tick-5)/3*2:4;
+  const start=[0,wallStart,roofStart,4],active=tick<4?1:tick<8?2:-1;
+  return <div className="module-demo week-thirteen-demo week13-time-demo" aria-hidden="true"><div className="week13-demo-gantt">
+    <div className="week13-demo-gantt-axis"><span/>{Array.from({length:item.days},(_,day)=><b key={day}>{day+1}</b>)}</div>
+    {[0,1,2,3].map(task=><div className="week13-demo-gantt-row" key={task}><span>{timeTaskNames[task][locale]}</span><div className="week13-demo-gantt-track"><i className={task===active?"dragging":""} style={{left:`${start[task]/item.days*100}%`,width:`${item.durations[task]/item.days*100}%`}}>{item.durations[task]}</i>{task===active&&<span className="week13-demo-gantt-hand" style={{left:`${(start[task]+item.durations[task]/2)/item.days*100}%`}}>👆</span>}</div></div>)}
+    {tick>=8&&<span className="week13-demo-plan-check">✓</span>}
+  </div></div>;
 }
 
 const demos: Record<ModuleId, () => ReactNode> = {

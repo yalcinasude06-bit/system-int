@@ -13,8 +13,8 @@ type Attempt={caseId:string;start:number[];correct:boolean};
 type Phase="plan"|"running"|"review";
 type Drag={task:number;pointer:number;offset:number;rect:DOMRect;candidate:number};
 const copy={
-  tr:{title:"Zaman Mimarı",case:"Proje",run:"İnşa Et",next:"Devam",save:"Sonucu Kaydet",saving:"Kaydediliyor…",failed:"Kayıt başarısız oldu.",retry:"Yeniden dene",locked:"Bu planlama turu tamamlandı.",day:"Gün",ready:"Hazır",duration:"gün",deadline:"gün teslim",instruction:"Çubukları kaydır · Uygun işleri örtüştür.",crew:"tek ekip",start:"başlangıç",reason:{success:"Zamanında tamamlandı!",release:"Ekip veya malzeme henüz hazır değil.",dependency:"Önceki iş henüz tamamlanmadı.",crew:"Aynı ekip iki işe birden yetişemedi.",deadline:"Teslim süresi aşıldı.",range:"Plan aralığı geçersiz."}},
-  en:{title:"Time Architect",case:"Project",run:"Build",next:"Continue",save:"Save result",saving:"Saving…",failed:"Save failed.",retry:"Try again",locked:"This planning round is complete.",day:"Day",ready:"Ready",duration:"days",deadline:"day deadline",instruction:"Slide bars · Overlap eligible tasks.",crew:"one crew",start:"start",reason:{success:"Completed on time!",release:"Crew or material is not ready yet.",dependency:"A prerequisite has not finished yet.",crew:"One crew cannot work on both tasks.",deadline:"The deadline was missed.",range:"Invalid planning range."}},
+  tr:{title:"Zaman Mimarı",case:"Proje",run:"İnşa Et",next:"Devam",save:"Sonucu Kaydet",saving:"Kaydediliyor…",failed:"Kayıt başarısız oldu.",retry:"Yeniden dene",locked:"Bu planlama turu tamamlandı.",day:"Gün",ready:"Hazır",duration:"gün",deadline:"Süre",after:"sonrası",fromDay:"günden itibaren",instruction:"Çubukları kaydır · Uygun işleri örtüştür.",crew:"tek ekip",start:"başlangıç",reason:{success:"Zamanında tamamlandı!",release:"Ekip veya malzeme henüz hazır değil.",dependency:"Önceki iş henüz tamamlanmadı.",crew:"Aynı ekip iki işe birden yetişemedi.",deadline:"Teslim süresi aşıldı.",range:"Plan aralığı geçersiz."}},
+  en:{title:"Time Architect",case:"Project",run:"Build",next:"Continue",save:"Save result",saving:"Saving…",failed:"Save failed.",retry:"Try again",locked:"This planning round is complete.",day:"Day",ready:"Ready",duration:"days",deadline:"Duration",after:"after",fromDay:"from day",instruction:"Slide bars · Overlap eligible tasks.",crew:"one crew",start:"start",reason:{success:"Completed on time!",release:"Crew or material is not ready yet.",dependency:"A prerequisite has not finished yet.",crew:"One crew cannot work on both tasks.",deadline:"The deadline was missed.",range:"Invalid planning range."}},
 } as const;
 const colors=["#b6d4ed","#b3dec9","#ecc7ae","#c5c3e8","#c1dfae"];
 function validStart(value:unknown,caseIndex:number):value is number[]{
@@ -101,17 +101,23 @@ export function Week13TimeArchitect({onSubmit,onDraft,existingSubmission,existin
   const reason=plan?.ok?"success":plan?.reasons[0] as keyof typeof text.reason|undefined;
   const failedTask=plan?.late.findIndex(Boolean)??-1;
   const resultReason=failedTask>=0?`${timeTaskNames[failedTask][locale]}: ${text.reason[reason??"deadline"]}`:text.reason[reason??"deadline"];
+  const taskHint=(task:number)=>{
+    const dependencies=current.deps[task].map(dep=>timeTaskNames[dep][locale]);
+    const after=dependencies.length?(locale==="tr"?`${dependencies.join(", ")} ${text.after}`:`${text.after} ${dependencies.join(", ")}`):"";
+    const release=current.release[task]?(locale==="tr"?`${current.release[task]+1}. ${text.fromDay}`:`${text.fromDay} ${current.release[task]+1}`):"";
+    return [after,release].filter(Boolean).join(" · ");
+  };
   if(existingSubmission)return <section className={`${styles.shell} ${styles.centered}`}><LockKeyhole size={38}/><h2>{text.locked}</h2></section>;
-  return <section className={styles.shell} data-week13-game="time-architect">
+  return <section className={`${styles.shell} ${styles.timeShell}`} data-week13-game="time-architect">
     <header className={styles.header}><b>{text.title}</b><span>{text.case} <strong>{index+1}/5</strong></span><span>★ <strong>{scoreTimeAttempts(attempts)}</strong></span></header>
     <div className={styles.progress} aria-label={`${text.case} ${index+1}/5`}>{timeCases.map((_,i)=><i key={i} className={i<index||i===index&&phase==="review"?(attempts[i]?.correct?styles.done:styles.incorrect):i===index?styles.active:""}/>)}</div>
-    <div className={styles.brief}><h1>{current.name[locale]}</h1><span>⏱ {current.days} {text.deadline}</span></div>
+    <div className={styles.brief}><h1>{current.name[locale]}</h1><span>⏱ {text.deadline}: {current.days} {locale==="tr"?text.duration:"days"}</span></div>
     <div className={styles.stageGrid}>
-      <div className={styles.stage}><span className={styles.timeBadge}>{phase==="plan"?text.ready:`${text.day} ${Math.min(current.days,Math.floor(time))}/${current.days}`}</span><ConstructionArt caseData={current} actualStart={actual.start} time={phase==="plan"?0:time} running={phase==="running"} locale={locale}/></div>
+      <div className={`${styles.stage} ${styles.timeStage}`}><span className={styles.timeBadge}>{phase==="plan"?text.ready:`${text.day} ${Math.min(current.days,Math.floor(time))}/${current.days}`}</span><ConstructionArt caseData={current} actualStart={actual.start} time={phase==="plan"?0:time} running={phase==="running"} locale={locale}/></div>
       <div className={styles.controls}>
         <div className={styles.plan} style={{"--days":current.days} as CSSProperties}>
           <div className={styles.planRow}><span/><div className={styles.timeline}>{Array.from({length:current.days},(_,day)=><span key={day} className={styles.axisCell}>{day+1}</span>)}</div></div>
-          {current.order.map(task=><div key={task} className={styles.planRow}><span className={styles.taskName}>{timeTaskNames[task][locale]}<small>{current.deps[task].length?`← ${current.deps[task].map(dep=>timeTaskNames[dep][locale]).join(", ")}`:""}{current.release[task]?` ≥${current.release[task]+1}`:""}</small></span><div className={styles.timeline} data-task={task}>
+          {current.order.map(task=><div key={task} className={styles.planRow}><span className={styles.taskName}>{timeTaskNames[task][locale]}<small>{taskHint(task)}</small></span><div className={styles.timeline} data-task={task}>
             {Array.from({length:current.days},(_,day)=><button key={day} type="button" className={`${styles.dayCell} ${day<current.release[task]?styles.unavailable:""}`} aria-label={`${timeTaskNames[task][locale]}: ${text.start} ${day+1}`} disabled={phase!=="plan"||Boolean(forceSubmit)} onClick={()=>shift(task,day)}/>)}
             <button type="button" data-taskbar={task} className={`${styles.bar} ${phase==="review"&&plan?.late[task]?styles.late:""}`} aria-label={`${timeTaskNames[task][locale]}: ${text.start} ${start[task]+1}`} style={{left:`${start[task]/current.days*100}%`,width:`${current.durations[task]/current.days*100}%`,background:colors[task]}} disabled={phase!=="plan"||Boolean(forceSubmit)} onPointerDown={event=>pointerDown(event,task)} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerCancel} onKeyDown={event=>{if(event.key==="ArrowRight"||event.key==="ArrowLeft"){event.preventDefault();shift(task,start[task]+(event.key==="ArrowRight"?1:-1));}}}>{current.durations[task]} {locale==="en"&&current.durations[task]===1?"day":text.duration}</button>
           </div></div>)}
