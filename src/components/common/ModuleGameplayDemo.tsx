@@ -14,6 +14,7 @@ import { qualityCases } from "@/components/modules/Week11_QualityGate/qualityGat
 import { ConstructionArt, PartArt, VehicleArt } from "@/components/modules/Week13Visuals";
 import { timeCases } from "@/components/modules/Week13_TimeArchitect/timeContent";
 import type { DesignChoice } from "@/components/modules/Week13_DesignAndTest/designContent";
+import { MODULE_COUNTDOWN_SECONDS } from "@/lib/moduleCountdown";
 
 const loop = { duration: 3.2, repeat: Infinity, repeatDelay: .35, ease: "easeInOut" as const };
 
@@ -809,20 +810,33 @@ function WeekTenLossChaseDemo() {
   </div>;
 }
 
-function WeekThirteenDesignDemo() {
-  const { locale } = useI18n();
+function useWeekThirteenDemoTime(startedAt?: string) {
+  const localStart=useRef(0);
   const [tick,setTick]=useState(0);
-  useEffect(()=>{const started=performance.now(),timer=window.setInterval(()=>setTick((performance.now()-started)%8000/1000),80);return()=>window.clearInterval(timer)},[]);
-  const choice:DesignChoice=[tick<1?0:1,tick<2?0:2,tick<3?0:1];
-  return <div className="module-demo week-thirteen-demo" aria-hidden="true"><div className="week13-demo-parts">{[0,1,2].map(group=><span key={group} className={tick>group?"chosen":""}><PartArt group={group} option={choice[group]}/></span>)}</div><div className="week13-demo-art"><VehicleArt taskIndex={3} choice={choice} progress={tick<3?0:Math.min(1,(tick-3)/3)} moving={tick>=3&&tick<6} locale={locale}/></div><small>{locale === "tr" ? "Üç parçayı seç · Aracı parkurda test et" : "Choose three parts · Test the vehicle on the track"}</small></div>;
+  useEffect(()=>{
+    localStart.current=performance.now();
+    const update=()=>{
+      const elapsed=startedAt?(Date.now()-new Date(startedAt).getTime())/1000:(performance.now()-localStart.current)/1000;
+      const bounded=Math.max(0,Math.min(MODULE_COUNTDOWN_SECONDS,elapsed));
+      setTick(window.matchMedia("(prefers-reduced-motion: reduce)").matches?(bounded<4?2:bounded<8?6:9):bounded);
+    };
+    update();const timer=window.setInterval(update,80);return()=>window.clearInterval(timer);
+  },[startedAt]);
+  return tick;
 }
 
-function WeekThirteenTimeDemo() {
+function WeekThirteenDesignDemo({startedAt}:{startedAt?:string}) {
   const { locale } = useI18n();
-  const [tick,setTick]=useState(0);
-  useEffect(()=>{const started=performance.now(),timer=window.setInterval(()=>setTick((performance.now()-started)%8000/1000),80);return()=>window.clearInterval(timer)},[]);
-  const item=timeCases[0],start=[1,1,3,3],time=tick<2?0:Math.min(item.days,(tick-2)*item.days/4);
-  return <div className="module-demo week-thirteen-demo" aria-hidden="true"><div className="week13-demo-gantt">{[0,1,2,3].map(task=><div key={task}><span>{locale==="tr"?["T","D","Ç","E"][task]:["F","W","R","E"][task]}</span><i style={{left:`${(start[task]+(tick<2&&task===1?Math.min(1,tick/2):0))/item.days*100}%`,width:`${item.durations[task]/item.days*100}%`}}/></div>)}</div><div className="week13-demo-art"><ConstructionArt caseData={item} actualStart={[1,3,5,5]} time={time} running={tick>=2&&tick<6} locale={locale}/></div><small>{locale === "tr" ? "Çubukları kaydır · İnşaatı başlat" : "Slide the bars · Start construction"}</small></div>;
+  const tick=useWeekThirteenDemoTime(startedAt);
+  const choice:DesignChoice=[tick<1.3?0:2,tick<2.6?0:2,tick<4?1:0];
+  return <div className="module-demo week-thirteen-demo" aria-hidden="true"><div className="week13-demo-parts">{[0,1,2].map(group=><span key={group} className={tick>(group+1)*1.3?"chosen":""}><PartArt group={group} option={choice[group]}/></span>)}{tick<4&&<span className="week13-demo-hand" style={{left:`${18+Math.min(2,Math.floor(tick/1.3))*32}%`}}>👆</span>}</div><div className="week13-demo-art"><VehicleArt taskIndex={3} choice={choice} progress={tick<4?0:Math.min(1,(tick-4)/4)} moving={tick>=4&&tick<8} locale={locale}/>{tick>=8&&<span className="week13-demo-success">✓</span>}</div></div>;
+}
+
+function WeekThirteenTimeDemo({startedAt}:{startedAt?:string}) {
+  const { locale } = useI18n();
+  const tick=useWeekThirteenDemoTime(startedAt);
+  const item=timeCases[0],start=[0,Math.min(2,Math.max(0,(tick-.5)/1.5*2)),Math.min(4,Math.max(0,(tick-2)/2*4)),4],time=tick<4?0:Math.min(item.days,(tick-4)*item.days/4);
+  return <div className="module-demo week-thirteen-demo" aria-hidden="true"><div className="week13-demo-gantt">{[0,1,2,3].map(task=><div key={task}><span>{locale==="tr"?["T","D","Ç","E"][task]:["F","W","R","E"][task]}</span><i style={{left:`${start[task]/item.days*100}%`,width:`${item.durations[task]/item.days*100}%`}}/></div>)}{tick>=4&&<b className="week13-demo-cursor" style={{left:`${Math.min(100,time/item.days*100)}%`}}/>}{tick<4&&<span className="week13-demo-gantt-hand" style={{top:tick<2?"25%":"58%",left:`${tick<2?15+start[1]/item.days*100:15+start[2]/item.days*100}%`}}>👆</span>}</div><div className="week13-demo-art"><ConstructionArt caseData={item} actualStart={[0,2,4,4]} time={time} running={tick>=4&&tick<8} locale={locale}/>{tick>=8&&<span className="week13-demo-success">✓</span>}</div></div>;
 }
 
 const demos: Record<ModuleId, () => ReactNode> = {
@@ -833,7 +847,9 @@ const demos: Record<ModuleId, () => ReactNode> = {
   5: ModuleFiveDemo,
 };
 
-export function ModuleGameplayDemo({ moduleId, weekId = 1, weekNineVersion = "v1", weekTenVersion = "v4" }: { moduleId: ModuleId; weekId?: number; weekNineVersion?: "v1" | "v2"; weekTenVersion?: "v1" | "v2" | "v3" | "v4" }) {
+export function ModuleGameplayDemo({ moduleId, weekId = 1, weekNineVersion = "v1", weekTenVersion = "v4", startedAt }: { moduleId: ModuleId; weekId?: number; weekNineVersion?: "v1" | "v2"; weekTenVersion?: "v1" | "v2" | "v3" | "v4"; startedAt?: string }) {
+  if(weekId===13&&moduleId===1)return <MotionConfig reducedMotion="user"><WeekThirteenDesignDemo startedAt={startedAt}/></MotionConfig>;
+  if(weekId===13&&moduleId===2)return <MotionConfig reducedMotion="user"><WeekThirteenTimeDemo startedAt={startedAt}/></MotionConfig>;
   const Demo = weekId === 10 && moduleId === 1
     ? WeekTenFishboneDemo
     : weekId === 10 && moduleId === 2

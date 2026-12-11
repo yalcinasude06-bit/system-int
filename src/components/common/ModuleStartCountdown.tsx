@@ -355,22 +355,22 @@ export function ModuleStartCountdown({ weekId = 1, moduleId, weekNineVersion = "
         exit={{ opacity: 0, scale: .94, y: -12 }}
         transition={{ type: "spring", stiffness: 230, damping: 24 }}
       >
-        <span className="module-start-eyebrow">{weekId === 9 ? (locale === "tr" ? `Nasıl oynanır? · ${MODULE_COUNTDOWN_SECONDS} saniye` : `How to play · ${MODULE_COUNTDOWN_SECONDS} seconds`) : `Nasıl oynanır? · ${MODULE_COUNTDOWN_SECONDS} saniye`}</span>
+        <span className="module-start-eyebrow">{(weekId === 9 || weekId === 13) && locale === "en" ? `How to play · ${MODULE_COUNTDOWN_SECONDS} seconds` : `Nasıl oynanır? · ${MODULE_COUNTDOWN_SECONDS} saniye`}</span>
         <div className="module-start-heading">
           <motion.span className="module-start-icon" aria-hidden="true" animate={{ rotate: [0, -5, 5, 0], scale: [1, 1.06, 1] }} transition={{ duration: 2.2, repeat: Infinity }}>{current.icon}</motion.span>
           <h1 id="module-start-title">{current.title}</h1>
         </div>
         {current.description && <p className="module-start-description">{current.description}</p>}
-        <ModuleGameplayDemo weekId={weekId} moduleId={moduleId} weekNineVersion={weekNineVersion} weekTenVersion={weekTenVersion} />
+        <ModuleGameplayDemo weekId={weekId} moduleId={moduleId} weekNineVersion={weekNineVersion} weekTenVersion={weekTenVersion} startedAt={startedAt} />
         <div
           className="module-start-counter"
           style={{ "--countdown-progress": `${timeLeft * (360 / MODULE_COUNTDOWN_SECONDS)}deg` } as CSSProperties}
           aria-live="assertive"
-          aria-label={weekId === 9 && locale === "en" ? `${timeLeft} seconds remaining` : `${timeLeft} saniye kaldı`}
+          aria-label={(weekId === 9 || weekId === 13) && locale === "en" ? `${timeLeft} seconds remaining` : `${timeLeft} saniye kaldı`}
         >
           <span key={timeLeft}>{timeLeft}</span>
         </div>
-        <strong className="module-start-status">{weekId === 9 && locale === "en" ? "Get ready, starting…" : "Hazır olun, başlıyor…"}</strong>
+        <strong className="module-start-status">{(weekId === 9 || weekId === 13) && locale === "en" ? "Get ready, starting…" : "Hazır olun, başlıyor…"}</strong>
         {onCancel && <button type="button" className="module-start-cancel" disabled={canceling} onClick={onCancel}>
           {canceling ? <LoaderCircle size={18} className="animate-spin" /> : <CircleStop size={18} />}
           Başlatmayı İptal Et

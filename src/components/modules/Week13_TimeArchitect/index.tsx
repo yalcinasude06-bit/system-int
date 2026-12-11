@@ -13,8 +13,8 @@ type Attempt={caseId:string;start:number[];correct:boolean};
 type Phase="plan"|"running"|"review";
 type Drag={task:number;pointer:number;offset:number;rect:DOMRect;candidate:number};
 const copy={
-  tr:{title:"Zaman Mimarı",case:"Proje",run:"İnşa Et",next:"Devam",save:"Sonucu Kaydet",saving:"Kaydediliyor…",failed:"Kayıt başarısız oldu.",retry:"Yeniden dene",locked:"Bu planlama turu tamamlandı.",day:"Gün",deadline:"gün teslim",instruction:"Çubukları kaydır · Uygun işleri örtüştür.",crew:"tek ekip",start:"başlangıç",reason:{success:"Zamanında tamamlandı!",release:"Ekip veya malzeme henüz hazır değil.",dependency:"Önceki iş henüz tamamlanmadı.",crew:"Aynı ekip iki işe birden yetişemedi.",deadline:"Teslim süresi aşıldı.",range:"Plan aralığı geçersiz."}},
-  en:{title:"Time Architect",case:"Project",run:"Build",next:"Continue",save:"Save result",saving:"Saving…",failed:"Save failed.",retry:"Try again",locked:"This planning round is complete.",day:"Day",deadline:"day deadline",instruction:"Slide bars · Overlap eligible tasks.",crew:"one crew",start:"start",reason:{success:"Completed on time!",release:"Crew or material is not ready yet.",dependency:"A prerequisite has not finished yet.",crew:"One crew cannot work on both tasks.",deadline:"The deadline was missed.",range:"Invalid planning range."}},
+  tr:{title:"Zaman Mimarı",case:"Proje",run:"İnşa Et",next:"Devam",save:"Sonucu Kaydet",saving:"Kaydediliyor…",failed:"Kayıt başarısız oldu.",retry:"Yeniden dene",locked:"Bu planlama turu tamamlandı.",day:"Gün",ready:"Hazır",duration:"gün",deadline:"gün teslim",instruction:"Çubukları kaydır · Uygun işleri örtüştür.",crew:"tek ekip",start:"başlangıç",reason:{success:"Zamanında tamamlandı!",release:"Ekip veya malzeme henüz hazır değil.",dependency:"Önceki iş henüz tamamlanmadı.",crew:"Aynı ekip iki işe birden yetişemedi.",deadline:"Teslim süresi aşıldı.",range:"Plan aralığı geçersiz."}},
+  en:{title:"Time Architect",case:"Project",run:"Build",next:"Continue",save:"Save result",saving:"Saving…",failed:"Save failed.",retry:"Try again",locked:"This planning round is complete.",day:"Day",ready:"Ready",duration:"days",deadline:"day deadline",instruction:"Slide bars · Overlap eligible tasks.",crew:"one crew",start:"start",reason:{success:"Completed on time!",release:"Crew or material is not ready yet.",dependency:"A prerequisite has not finished yet.",crew:"One crew cannot work on both tasks.",deadline:"The deadline was missed.",range:"Invalid planning range."}},
 } as const;
 const colors=["#b6d4ed","#b3dec9","#ecc7ae","#c5c3e8","#c1dfae"];
 function validStart(value:unknown,caseIndex:number):value is number[]{
@@ -36,7 +36,7 @@ function restore(draft?:ModuleDraft|null){
 export function Week13TimeArchitect({onSubmit,onDraft,existingSubmission,existingDraft,forceSubmit}:LearningModuleProps){
   const {locale}=useI18n(),text=copy[locale],initial=useMemo(()=>restore(existingDraft),[existingDraft]);
   const [attempts,setAttempts]=useState(initial.attempts),[index,setIndex]=useState(initial.index),[start,setStart]=useState<number[]>(initial.start),[phase,setPhase]=useState<Phase>(initial.phase),[time,setTime]=useState(initial.phase==="review"?timeCases[initial.index].days:0),[saving,setSaving]=useState(false),[saveError,setSaveError]=useState(false);
-  const attemptsRef=useRef(initial.attempts),phaseRef=useRef<Phase>(initial.phase),submittedRef=useRef(false),rafRef=useRef(0),dragRef=useRef<Drag|null>(null),lockedRef=useRef(false);
+  const attemptsRef=useRef(initial.attempts),phaseRef=useRef<Phase>(initial.phase),submittedRef=useRef(false),teacherEndRequestedRef=useRef(false),rafRef=useRef(0),reviewTimerRef=useRef<ReturnType<typeof setTimeout>|null>(null),dragRef=useRef<Drag|null>(null),lockedRef=useRef(false);
   const current=timeCases[index],review=phase==="review"?attempts[index]:null,plan=review?evaluateTimePlan(current,review.start):null,actual=simulateTimePlan(current,start);
   const payload=useCallback((next:Attempt[],reason:"draft"|"completed"|"teacher-ended",nextStart:number[],reviewIndex=-1):ModuleSubmission=>({stage:1,score:scoreTimeAttempts(next),payload:{gameId:TIME_GAME_ID,attempts:next,start:nextStart,reviewIndex,answeredCount:next.length,stageCount:5,completionReason:reason}}),[]);
   const draft=useCallback((next:Attempt[],nextStart:number[],reviewIndex=-1)=>{void onDraft?.(payload(next,"draft",nextStart,reviewIndex))},[onDraft,payload]);
@@ -47,8 +47,8 @@ export function Week13TimeArchitect({onSubmit,onDraft,existingSubmission,existin
     catch{submittedRef.current=false;setSaveError(true)}
     finally{setSaving(false)}
   },[existingSubmission,onSubmit,payload]);
-  useEffect(()=>()=>cancelAnimationFrame(rafRef.current),[]);
-  useEffect(()=>{if(forceSubmit&&!existingSubmission){cancelAnimationFrame(rafRef.current);phaseRef.current="review";void finish(attemptsRef.current,"teacher-ended")}},[forceSubmit,existingSubmission,finish]);
+  useEffect(()=>()=>{cancelAnimationFrame(rafRef.current);if(reviewTimerRef.current)clearTimeout(reviewTimerRef.current)},[]);
+  useEffect(()=>{if(forceSubmit&&!existingSubmission&&!teacherEndRequestedRef.current){teacherEndRequestedRef.current=true;cancelAnimationFrame(rafRef.current);if(reviewTimerRef.current)clearTimeout(reviewTimerRef.current);phaseRef.current="review";void finish(attemptsRef.current,"teacher-ended")}},[forceSubmit,existingSubmission,finish]);
   useEffect(()=>{if(initial.attempts.length===5&&initial.phase!=="review"&&!existingSubmission&&!forceSubmit){const timer=window.setTimeout(()=>void finish(initial.attempts,"completed"),0);return()=>window.clearTimeout(timer)}},[initial,existingSubmission,forceSubmit,finish]);
   function shift(task:number,day:number){
     if(phaseRef.current!=="plan"||forceSubmit)return;
@@ -91,28 +91,36 @@ export function Week13TimeArchitect({onSubmit,onDraft,existingSubmission,existin
     if(index===4){void finish(attemptsRef.current,"completed");return;}
     const nextIndex=index+1,nextStart=timeCases[nextIndex].initial.slice();phaseRef.current="plan";setPhase("plan");setIndex(nextIndex);setStart(nextStart);setTime(0);draft(attemptsRef.current,nextStart);
   }
+  const advanceRef=useRef(advance);
+  useEffect(()=>{advanceRef.current=advance});
+  useEffect(()=>{
+    if(phase!=="review"||forceSubmit||existingSubmission)return;
+    reviewTimerRef.current=setTimeout(()=>{reviewTimerRef.current=null;advanceRef.current()},3000);
+    return()=>{if(reviewTimerRef.current)clearTimeout(reviewTimerRef.current);reviewTimerRef.current=null};
+  },[phase,index,forceSubmit,existingSubmission]);
   const reason=plan?.ok?"success":plan?.reasons[0] as keyof typeof text.reason|undefined;
+  const failedTask=plan?.late.findIndex(Boolean)??-1;
+  const resultReason=failedTask>=0?`${timeTaskNames[failedTask][locale]}: ${text.reason[reason??"deadline"]}`:text.reason[reason??"deadline"];
   if(existingSubmission)return <section className={`${styles.shell} ${styles.centered}`}><LockKeyhole size={38}/><h2>{text.locked}</h2></section>;
   return <section className={styles.shell} data-week13-game="time-architect">
     <header className={styles.header}><b>{text.title}</b><span>{text.case} <strong>{index+1}/5</strong></span><span>★ <strong>{scoreTimeAttempts(attempts)}</strong></span></header>
-    <div className={styles.progress}>{timeCases.map((_,i)=><i key={i} className={i<attempts.length?styles.done:i===index?styles.active:""}/>)}</div>
+    <div className={styles.progress} aria-label={`${text.case} ${index+1}/5`}>{timeCases.map((_,i)=><i key={i} className={i<index||i===index&&phase==="review"?(attempts[i]?.correct?styles.done:styles.incorrect):i===index?styles.active:""}/>)}</div>
     <div className={styles.brief}><h1>{current.name[locale]}</h1><span>⏱ {current.days} {text.deadline}</span></div>
     <div className={styles.stageGrid}>
-      <div className={styles.stage}><span className={styles.timeBadge}>{text.day} {phase==="plan"?0:Math.min(current.days,Math.floor(time))}/{current.days}</span><ConstructionArt caseData={current} actualStart={actual.start} time={phase==="plan"?0:time} running={phase==="running"} locale={locale}/></div>
+      <div className={styles.stage}><span className={styles.timeBadge}>{phase==="plan"?text.ready:`${text.day} ${Math.min(current.days,Math.floor(time))}/${current.days}`}</span><ConstructionArt caseData={current} actualStart={actual.start} time={phase==="plan"?0:time} running={phase==="running"} locale={locale}/></div>
       <div className={styles.controls}>
         <div className={styles.plan} style={{"--days":current.days} as CSSProperties}>
-          <div className={styles.planRow}><span/><div className={styles.timeline}>{Array.from({length:current.days},(_,day)=><span key={day} className={styles.axisCell}>{day+1}</span>)}{phase!=="plan"&&<i className={styles.cursor} style={{left:`${time/current.days*100}%`}}/>}</div></div>
+          <div className={styles.planRow}><span/><div className={styles.timeline}>{Array.from({length:current.days},(_,day)=><span key={day} className={styles.axisCell}>{day+1}</span>)}</div></div>
           {current.order.map(task=><div key={task} className={styles.planRow}><span className={styles.taskName}>{timeTaskNames[task][locale]}<small>{current.deps[task].length?`← ${current.deps[task].map(dep=>timeTaskNames[dep][locale]).join(", ")}`:""}{current.release[task]?` ≥${current.release[task]+1}`:""}</small></span><div className={styles.timeline} data-task={task}>
             {Array.from({length:current.days},(_,day)=><button key={day} type="button" className={`${styles.dayCell} ${day<current.release[task]?styles.unavailable:""}`} aria-label={`${timeTaskNames[task][locale]}: ${text.start} ${day+1}`} disabled={phase!=="plan"||Boolean(forceSubmit)} onClick={()=>shift(task,day)}/>)}
-            <button type="button" data-taskbar={task} className={`${styles.bar} ${phase==="review"&&plan?.late[task]?styles.late:""}`} aria-label={`${timeTaskNames[task][locale]}: ${text.start} ${start[task]+1}`} style={{left:`${start[task]/current.days*100}%`,width:`${current.durations[task]/current.days*100}%`,background:colors[task]}} disabled={phase!=="plan"||Boolean(forceSubmit)} onPointerDown={event=>pointerDown(event,task)} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerCancel} onKeyDown={event=>{if(event.key==="ArrowRight"||event.key==="ArrowLeft"){event.preventDefault();shift(task,start[task]+(event.key==="ArrowRight"?1:-1));}}}>{current.durations[task]}</button>
-            {phase!=="plan"&&<i className={styles.cursor} style={{left:`${time/current.days*100}%`}}/>}
+            <button type="button" data-taskbar={task} className={`${styles.bar} ${phase==="review"&&plan?.late[task]?styles.late:""}`} aria-label={`${timeTaskNames[task][locale]}: ${text.start} ${start[task]+1}`} style={{left:`${start[task]/current.days*100}%`,width:`${current.durations[task]/current.days*100}%`,background:colors[task]}} disabled={phase!=="plan"||Boolean(forceSubmit)} onPointerDown={event=>pointerDown(event,task)} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerCancel} onKeyDown={event=>{if(event.key==="ArrowRight"||event.key==="ArrowLeft"){event.preventDefault();shift(task,start[task]+(event.key==="ArrowRight"?1:-1));}}}>{current.durations[task]} {locale==="en"&&current.durations[task]===1?"day":text.duration}</button>
           </div></div>)}
+          {phase!=="plan"&&<div className={styles.cursorTrack} aria-hidden="true"><i className={styles.cursor} style={{left:`${Math.min(100,time/current.days*100)}%`}}/></div>}
         </div>
         {current.crew&&<p className={styles.crewNote}>{timeTaskNames[current.crew[0]][locale]} / {timeTaskNames[current.crew[1]][locale]}: {text.crew}</p>}
         <p className={styles.hint}>{text.instruction}</p>
-        {phase==="review"&&<div className={`${styles.result} ${plan?.ok?"":styles.fail}`} role="status"><b>{plan?.ok?"✓":"×"}</b><strong>{text.reason[reason??"deadline"]}</strong><span>+{plan?.ok?20:0}</span></div>}
         {saveError&&<div className={styles.saveError} role="alert">{text.failed}</div>}
-        <div className={styles.actions}>{phase==="plan"?<button type="button" className={styles.primary} disabled={Boolean(forceSubmit)||saving} onClick={run}>{text.run}</button>:phase==="running"?<button type="button" className={styles.primary} disabled>{text.run}…</button>:<button type="button" className={styles.primary} disabled={saving} onClick={advance}>{saving?text.saving:saveError?text.retry:index===4?text.save:text.next}</button>}</div>
+        <div className={styles.actions}>{phase==="plan"?<button type="button" className={styles.primary} disabled={Boolean(forceSubmit)||saving} onClick={run}>{text.run}</button>:phase==="running"?<button type="button" className={styles.primary} disabled>{text.run}…</button>:<div className={`${styles.result} ${plan?.ok?"":styles.fail}`} role="status"><b>{plan?.ok?"✓":"×"}</b><strong>{resultReason}</strong><span>+{plan?.ok?20:0}</span></div>}{saveError&&<button type="button" className={styles.primary} disabled={saving} onClick={()=>void finish(attemptsRef.current,forceSubmit?"teacher-ended":"completed")}>{saving?text.saving:text.retry}</button>}</div>
       </div>
     </div>
   </section>;

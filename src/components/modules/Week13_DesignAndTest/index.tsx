@@ -49,7 +49,7 @@ export function Week13DesignAndTest({onSubmit,onDraft,existingSubmission,existin
   const {locale}=useI18n(),text=copy[locale];
   const initial=useMemo(()=>restore(existingDraft),[existingDraft]);
   const [attempts,setAttempts]=useState(initial.attempts),[index,setIndex]=useState(initial.index),[choice,setChoice]=useState<DesignChoice>(initial.choice),[phase,setPhase]=useState<Phase>(initial.phase),[progress,setProgress]=useState(initial.phase==="review"?endFor(reasonFor(initial.index,initial.choice)):0),[saving,setSaving]=useState(false),[saveError,setSaveError]=useState(false);
-  const attemptsRef=useRef(initial.attempts),phaseRef=useRef<Phase>(initial.phase),submittedRef=useRef(false),rafRef=useRef(0),lockedRef=useRef(false);
+  const attemptsRef=useRef(initial.attempts),phaseRef=useRef<Phase>(initial.phase),submittedRef=useRef(false),teacherEndRequestedRef=useRef(false),rafRef=useRef(0),reviewTimerRef=useRef<ReturnType<typeof setTimeout>|null>(null),lockedRef=useRef(false);
   const task=designTasks[index],review=phase==="review"?attempts[index]:null,reason=review?reasonFor(index,review.choice):null;
   const payload=useCallback((next:DesignAttempt[],completionReason:"draft"|"completed"|"teacher-ended",nextChoice:DesignChoice,reviewIndex=-1):ModuleSubmission=>({stage:1,score:scoreDesignAttempts(next),payload:{gameId:DESIGN_GAME_ID,attempts:next,choice:nextChoice,reviewIndex,answeredCount:next.length,stageCount:5,completionReason}}),[]);
   const draft=useCallback((next:DesignAttempt[],nextChoice:DesignChoice,reviewIndex=-1)=>{void onDraft?.(payload(next,"draft",nextChoice,reviewIndex))},[onDraft,payload]);
@@ -60,8 +60,8 @@ export function Week13DesignAndTest({onSubmit,onDraft,existingSubmission,existin
     catch { submittedRef.current=false;setSaveError(true); }
     finally {setSaving(false);}
   },[existingSubmission,onSubmit,payload]);
-  useEffect(()=>()=>cancelAnimationFrame(rafRef.current),[]);
-  useEffect(()=>{if(forceSubmit&&!existingSubmission){cancelAnimationFrame(rafRef.current);phaseRef.current="review";void finish(attemptsRef.current,"teacher-ended")}},[forceSubmit,existingSubmission,finish]);
+  useEffect(()=>()=>{cancelAnimationFrame(rafRef.current);if(reviewTimerRef.current)clearTimeout(reviewTimerRef.current)},[]);
+  useEffect(()=>{if(forceSubmit&&!existingSubmission&&!teacherEndRequestedRef.current){teacherEndRequestedRef.current=true;cancelAnimationFrame(rafRef.current);if(reviewTimerRef.current)clearTimeout(reviewTimerRef.current);phaseRef.current="review";void finish(attemptsRef.current,"teacher-ended")}},[forceSubmit,existingSubmission,finish]);
   useEffect(()=>{if(initial.attempts.length===5 && initial.phase!=="review" && !existingSubmission && !forceSubmit){const timer=window.setTimeout(()=>void finish(initial.attempts,"completed"),0);return()=>window.clearTimeout(timer)}},[initial,existingSubmission,forceSubmit,finish]);
   function choose(group:number,value:number) {
     if(phaseRef.current!=="select"||forceSubmit)return;
@@ -82,17 +82,23 @@ export function Week13DesignAndTest({onSubmit,onDraft,existingSubmission,existin
     if(index===4){void finish(attemptsRef.current,"completed");return;}
     const next=index+1;phaseRef.current="select";setPhase("select");setIndex(next);setChoice(empty);setProgress(0);draft(attemptsRef.current,empty);
   }
+  const advanceRef=useRef(advance);
+  useEffect(()=>{advanceRef.current=advance});
+  useEffect(()=>{
+    if(phase!=="review"||forceSubmit||existingSubmission)return;
+    reviewTimerRef.current=setTimeout(()=>{reviewTimerRef.current=null;advanceRef.current()},3000);
+    return()=>{if(reviewTimerRef.current)clearTimeout(reviewTimerRef.current);reviewTimerRef.current=null};
+  },[phase,index,forceSubmit,existingSubmission]);
   if(existingSubmission)return <section className={`${styles.shell} ${styles.centered}`}><LockKeyhole size={38}/><h2>{text.locked}</h2></section>;
   return <section className={styles.shell} data-week13-game="design-and-test">
     <header className={styles.header}><b>{text.title}</b><span>{text.task} <strong>{index+1}/5</strong></span><span>★ <strong>{scoreDesignAttempts(attempts)}</strong></span></header>
-    <div className={styles.progress}>{designTasks.map((_,i)=><i key={i} className={i<attempts.length?styles.done:i===index?styles.active:""}/>)}</div>
+    <div className={styles.progress} aria-label={`${text.task} ${index+1}/5`}>{designTasks.map((_,i)=><i key={i} className={i<index||i===index&&phase==="review"?(attempts[i]?.correct?styles.done:styles.incorrect):i===index?styles.active:""}/>)}</div>
     <div className={styles.brief}><h1>{task.goal[locale]}</h1></div>
     <div className={styles.stageGrid}>
       <div className={styles.stage}><VehicleArt taskIndex={index} choice={choice} progress={progress} moving={phase==="running"} failed={phase==="review"&&!review?.correct} locale={locale}/></div>
       <div className={styles.controls}>{(["wheels","motors","bodies"] as const).map((key,group)=><div className={styles.choiceGroup} key={key}><span className={styles.groupLabel}>{text.groups[group]}</span><div className={styles.options}>{designParts[key].map((part,option)=><button key={option} type="button" aria-pressed={choice[group]===option} aria-label={`${text.groups[group]}: ${part[locale]}`} className={`${styles.option} ${choice[group]===option?styles.selected:""}`} onClick={()=>choose(group,option)} disabled={phase!=="select"||Boolean(forceSubmit)}><PartArt group={group} option={option}/><strong>{part[locale]}</strong>{choice[group]===option&&<span className={styles.check}>✓</span>}</button>)}</div></div>)}
-        {phase==="review"&&<div className={`${styles.result} ${review?.correct?"":styles.fail}`} role="status"><b>{review?.correct?"✓":"×"}</b><strong>{text.reason[reason!]}</strong><span>+{review?.correct?20:0}</span></div>}
         {saveError&&<div className={styles.saveError} role="alert">{text.failed}</div>}
-        <div className={styles.actions}>{phase==="select"?<button type="button" className={styles.primary} disabled={!validChoice(choice)||Boolean(forceSubmit)||saving} onClick={test}>{text.test}</button>:phase==="running"?<button type="button" className={styles.primary} disabled>{text.test}…</button>:<button type="button" className={styles.primary} disabled={saving} onClick={advance}>{saving?text.saving:saveError?text.retry:index===4?text.save:text.next}</button>}</div>
+        <div className={styles.actions}>{phase==="select"?<button type="button" className={styles.primary} disabled={!validChoice(choice)||Boolean(forceSubmit)||saving} onClick={test}>{text.test}</button>:phase==="running"?<button type="button" className={styles.primary} disabled>{text.test}…</button>:<div className={`${styles.result} ${review?.correct?"":styles.fail}`} role="status"><b>{review?.correct?"✓":"×"}</b><strong>{text.reason[reason!]}</strong><span>+{review?.correct?20:0}</span></div>}{saveError&&<button type="button" className={styles.primary} disabled={saving} onClick={()=>void finish(attemptsRef.current,forceSubmit?"teacher-ended":"completed")}>{saving?text.saving:text.retry}</button>}</div>
       </div>
     </div>
   </section>;

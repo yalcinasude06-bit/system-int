@@ -73,6 +73,19 @@ assert.ok(designView.includes("VehicleArt")&&designView.includes("PartArt"));
 assert.ok(!designView.includes("current.terrain"));
 assert.ok(timeView.includes("data-taskbar")&&timeView.includes("onPointerMove"));
 assert.ok(!timeView.includes("draggable="));
+for(const [name,view] of [["design",designView],["time",timeView]]){
+  assert.ok(view.includes("setTimeout(()=>{reviewTimerRef.current=null;advanceRef.current()},3000)"),`${name} holds the result for three seconds`);
+  assert.ok(view.includes("clearTimeout(reviewTimerRef.current)"),`${name} clears pending transitions`);
+  assert.ok(!view.includes("onClick={advance}"),`${name} advances without a manual button`);
+  assert.ok(view.includes("submittedRef.current=true"),`${name} guards duplicate submission`);
+  assert.ok(view.includes("teacherEndRequestedRef.current=true"),`${name} handles teacher end once`);
+}
+assert.equal((timeView.match(/className={styles\.cursor}/g)??[]).length,1,"Gantt must use one shared time cursor");
+assert.ok(timeView.includes("resultReason")&&timeView.includes("timeTaskNames[failedTask]"),"time failure explains the affected task");
+const demo=await readFile(new URL("../src/components/common/ModuleGameplayDemo.tsx",import.meta.url),"utf8");
+assert.ok(demo.includes("useWeekThirteenDemoTime(startedAt)"),"demo must share countdown start time");
+assert.ok(demo.includes("tick>=8")&&demo.includes("week13-demo-success"),"demos finish with visible success");
+assert.ok(countdown.includes("startedAt={startedAt}"),"countdown passes shared start time to demo");
 for(const title of ["Modül 1: Tasarla ve Test Et","Modül 2: Zaman Mimarı","Module 1: Design and Test","Module 2: Time Architect"])
   assert.ok(countdown.includes(title));
 console.log("Week 13: 5×27 design choices, all Gantt plans, malformed payloads and integrations passed");
