@@ -38,9 +38,9 @@ const weekFiveModules: typeof weekOneModules = [
 ];
 
 const weekSixModules: typeof weekOneModules = [
-  { id: 1, title: "1. Akış Operasyonu", subtitle: "5 soru · 30 stok-akış senaryosu", description: "Aynı fabrika akışında üretim, sevkiyat, son stok, süre ve başlangıç değerlerini bul.", Icon: Workflow },
-  { id: 2, title: "2. Simülasyon Tamircisi", subtitle: "5 vaka · teşhis, onarım ve görsel test", description: "Kod hatasıyla model varsayımını ayır; sekiz farklı araçla bozuk simülasyonu doğrudan onar.", Icon: Wrench },
-  { id: 3, title: "3. Model Ajansı", subtitle: "10 proje / 24 müşterilik havuz", description: "Müşteri ihtiyacına en uygun fiziksel, analog, şematik veya matematiksel model aracını seç.", Icon: Shapes },
+  { id: 1, title: "Akış Operasyonu", subtitle: "5 soru · 30 stok-akış senaryosu", description: "Aynı fabrika akışında üretim, sevkiyat, son stok, süre ve başlangıç değerlerini bul.", Icon: Workflow },
+  { id: 2, title: "Simülasyon Tamircisi", subtitle: "5 vaka · teşhis, onarım ve görsel test", description: "Kod hatasıyla model varsayımını ayır; sekiz farklı araçla bozuk simülasyonu doğrudan onar.", Icon: Wrench },
+  { id: 3, title: "Model Ajansı", subtitle: "10 proje / 24 müşterilik havuz", description: "Müşteri ihtiyacına en uygun fiziksel, analog, şematik veya matematiksel model aracını seç.", Icon: Shapes },
 ];
 
 const weekSevenModules: typeof weekOneModules = [
@@ -124,25 +124,10 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
 
   return (
     <div className="dashboard-module-list" role="list" aria-label={`Hafta ${activeWeek} modülleri`}>
-      {modules.map(({ id, title, description, Icon }) => {
+      {modules.map(({ id, title, Icon }) => {
         const displayTitle = activeWeek === 9 && locale === "en" ? (id === 1 ? "Impact Chain" : "Criterion Filter") : title;
-        const week9Description = activeWeek === 9 && locale === "en"
-          ? id === 1
-            ? "Tap a numbered point in the forest scene, read its description, and answer with “Choose this answer”. Complete five stages."
-            : "Open a numbered blue case, read the criterion, then drag it to the blue Accept or red Reject area. Complete ten cards."
-          : description;
         const week10Title = activeWeek === 10 && locale === "en" ? (id === 1 ? "Error Hunt" : "Follow the Loss") : title;
-        const week10Description = activeWeek === 10 && locale === "en"
-          ? id === 1
-            ? "Compare a normal and faulty process; select three meaningful differences that could explain the issue."
-            : "Open three of four files, compare their records, and choose two priorities for the stated goal."
-          : description;
         const week13Title = activeWeek === 13 && locale === "en" ? (id === 1 ? "Design and Test" : "Time Architect") : title;
-        const week13Description = activeWeek === 13 && locale === "en"
-          ? id === 1
-            ? "Choose vehicle parts and test the design across different terrain conditions."
-            : "Schedule activities around dependencies, crew limits, and the delivery deadline."
-          : description;
         const isActive = activeModule === id;
         const isLive = isActive && isModuleStarted;
         const isFinished = isActive && !isModuleStarted && moduleStage >= 3;
@@ -150,13 +135,10 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
         const hasPlayed = moduleTurn > 0;
         const everyoneCompleted = isLive && totalStudents > 0 && submittedCount >= totalStudents;
         return (
-          <article className={`dashboard-module-row ${activeWeek === 9 ? "week9-module-row" : activeWeek === 10 ? "week10-module-row" : ""} ${isActive ? "active" : ""} ${isLive ? "live" : ""}`} key={id} role="listitem">
+          <article className={`dashboard-module-row ${isActive ? "active" : ""} ${isLive ? "live" : ""}`} key={id} role="listitem">
             <span className="dashboard-module-number">{String(id).padStart(2, "0")}</span>
             <span className="dashboard-module-icon"><Icon size={25} /></span>
             <h2>{activeWeek === 10 ? week10Title : week13Title !== title ? week13Title : displayTitle}</h2>
-            {activeWeek === 9 && <p className="week9-module-description">{week9Description}</p>}
-            {activeWeek === 10 && <p className="week10-module-description">{week10Description}</p>}
-            {activeWeek === 13 && <p className="week10-module-description">{week13Description}</p>}
             {isLive && <span className={`module-progress-badge ${everyoneCompleted ? "complete" : ""}`} aria-live="polite">
               {everyoneCompleted ? <><CheckCircle2 size={17} /> {currentModuleTurn}. Oynanış: Herkes Tamamladı!</> : <><UsersRound size={17} /> {currentModuleTurn}. Oynanış: {submittedCount} / {totalStudents}</>}
             </span>}

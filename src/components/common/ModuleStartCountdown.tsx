@@ -260,11 +260,24 @@ type ModuleStartCountdownProps = {
   canceling?: boolean;
 };
 
+const weekThirteenBriefs: Record<1 | 2, Record<"tr" | "en", ModuleBrief>> = {
+  1: {
+    tr: { icon: "🛠️", title: "Modül 1: Tasarla ve Test Et", description: "Üç parça seç ve aracı parkurda test et." },
+    en: { icon: "🛠️", title: "Module 1: Design and Test", description: "Choose three parts and test the vehicle on the track." },
+  },
+  2: {
+    tr: { icon: "🏗️", title: "Modül 2: Zaman Mimarı", description: "İş çubuklarını yerleştir ve inşaatı başlat." },
+    en: { icon: "🏗️", title: "Module 2: Time Architect", description: "Place task bars and start construction." },
+  },
+};
+
 export function ModuleStartCountdown({ weekId = 1, moduleId, weekNineVersion = "v1", weekTenVersion = "v4", startedAt, onComplete, onCancel, canceling = false }: ModuleStartCountdownProps) {
   const { locale } = useI18n();
   const [timeLeft, setTimeLeft] = useState(() => getRemainingCountdown(startedAt));
   const [visible, setVisible] = useState(() => getRemainingCountdown(startedAt) > 0);
-  const current = weekId === 3 && moduleId === 1
+  const current = weekId === 13 && (moduleId === 1 || moduleId === 2)
+    ? weekThirteenBriefs[moduleId][locale]
+    : weekId === 3 && moduleId === 1
     ? weekThreeModuleOneBrief[locale]
     : weekId === 3 && moduleId === 2
       ? weekThreeModuleTwoBrief[locale]

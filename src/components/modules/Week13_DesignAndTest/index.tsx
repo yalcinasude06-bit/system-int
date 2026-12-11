@@ -1,14 +1,99 @@
 "use client";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, LockKeyhole, Wrench } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nContext";
 import type { LearningModuleProps, ModuleDraft, ModuleSubmission } from "@/types";
+import { PartArt, VehicleArt } from "../Week13Visuals";
 import styles from "../week13Games.module.css";
 import { DESIGN_GAME_ID, designParts, designTasks, type DesignChoice } from "./designContent";
 import { scoreDesignAttempts, validateDesign, type DesignAttempt } from "./designEngine";
 
-const copy = { tr:{title:"Tasarla ve Test Et",task:"Görev",score:"Puan",test:"Test Et",next:"Sonraki görev",correct:"Teslimat başarılı!",wrong:"Tasarım bu koşulu karşılamadı.",locked:"Bu tasarım turu tamamlandı.",saving:"Sonuç kaydediliyor…"}, en:{title:"Design and Test",task:"Task",score:"Score",test:"Test",next:"Next task",correct:"Delivery successful!",wrong:"The design did not meet this condition.",locked:"This design round is complete.",saving:"Saving result…"} } as const;
-type DraftPayload={gameId?:unknown;attempts?:unknown;choice?:unknown};
-function restore(draft?:ModuleDraft|null){const p=draft?.payload as DraftPayload|undefined;const attempts:DesignAttempt[]=[];if(p?.gameId===DESIGN_GAME_ID&&Array.isArray(p.attempts)){for(const raw of p.attempts){const i=attempts.length,v=raw as DesignAttempt;if(!designTasks[i]||v?.taskId!==designTasks[i].id||!Array.isArray(v.choice)||v.choice.length!==3)break;const choice=[Number(v.choice[0]),Number(v.choice[1]),Number(v.choice[2])] as DesignChoice;attempts.push({taskId:v.taskId,choice,correct:validateDesign(i,choice)})}}const choice=(Array.isArray(p?.choice)&&p!.choice.length===3?[Number(p!.choice[0]),Number(p!.choice[1]),Number(p!.choice[2])]:[-1,-1,-1]) as DesignChoice;return {attempts,choice}}
-function VehicleScene({terrain,choice,running,success}:{terrain:string;choice:DesignChoice;running:boolean;success:boolean}){const terrainColor=terrain==="sand"?"#f3d6a7":terrain==="rock"?"#b4c8d6":terrain==="road"?"#a1b3c1":terrain==="hill"?"#b4cddf":"#b2cfc4";return <div className={styles.scene}><svg viewBox="0 0 720 320" role="img" aria-label="Vehicle test scene"><defs><linearGradient id="w13sky" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#dff3ff"/><stop offset="1" stopColor="#f7fbff"/></linearGradient></defs><rect width="720" height="320" fill="url(#w13sky)"/><circle cx="590" cy="58" r="25" fill="#ffe2a0"/><path d="M0 180 Q110 110 220 175 T450 170 T720 175 V320 H0Z" fill={terrainColor}/><path d={terrain==="hill"?"M0 246 Q170 220 300 178 T720 110":"M0 245 H720"} fill="none" stroke="#829fb0" strokeWidth="8"/><path d="M0 280 H720" stroke="#7ca59b" strokeWidth="16" opacity=".7"/><g className={running?styles.moving:""}><rect x="120" y="190" width="180" height="58" rx="18" fill={choice[2]===2?"#85c7c2":choice[2]===1?"#b8a9da":"#f2c47c"} stroke="#486a7e" strokeWidth="5"/><path d="M166 190 l35 -43 h75 l28 43" fill="#d9edf4" stroke="#486a7e" strokeWidth="5"/><circle className={choice[0]===2?styles.track:styles.wheel} cx="167" cy="253" r="25" fill="#4c6678" stroke="#dbeaf0" strokeWidth="8"/><circle className={choice[0]===2?styles.track:styles.wheel} cx="257" cy="253" r="25" fill="#4c6678" stroke="#dbeaf0" strokeWidth="8"/>{choice[0]===2&&<rect x="132" y="226" width="160" height="55" rx="22" fill="none" stroke="#536b79" strokeWidth="8" strokeDasharray="8 7"/>}<circle cx="286" cy="166" r="12" fill={choice[1]===2?"#e58d72":choice[1]===1?"#8d9ee8":"#78c69e"}/></g><g className={success?styles.successFlag:""}><path d="M610 240 V125" stroke="#577d91" strokeWidth="6"/><path d="M610 126 h67 l-20 25 20 25 h-67" fill="#6cc5a4"/></g>{terrain==="rain"&&<g stroke="#76a9c8" strokeWidth="4" opacity=".7"><path d="M80 35 l-7 18 M150 60 l-7 18 M230 28 l-7 18 M320 60 l-7 18"/></g>}</svg></div>}
-export function Week13DesignAndTest({onSubmit,onDraft,existingSubmission,existingDraft,forceSubmit}:LearningModuleProps){const {locale}=useI18n();const text=copy[locale];const restored=useMemo(()=>restore(existingDraft),[existingDraft]);const [attempts,setAttempts]=useState(restored.attempts);const [choice,setChoice]=useState<DesignChoice>(restored.choice);const [running,setRunning]=useState(false);const [review,setReview]=useState<DesignAttempt|null>(null);const [submitting,setSubmitting]=useState(false);const submittedRef=useRef(false);const attemptsRef=useRef(restored.attempts);const index=review?attempts.length-1:Math.min(attempts.length,designTasks.length-1);const current=designTasks[index]!;const score=scoreDesignAttempts(attempts);const payload=useCallback((next:DesignAttempt[],reason:"draft"|"completed"|"teacher-ended",nextChoice:DesignChoice):ModuleSubmission=>({stage:1,score:scoreDesignAttempts(next),payload:{gameId:DESIGN_GAME_ID,attempts:next,choice:nextChoice,answeredCount:next.length,stageCount:designTasks.length,completionReason:reason}}),[]);const save=useCallback((next:DesignAttempt[],reason:"draft"|"completed"|"teacher-ended",nextChoice:DesignChoice)=>void onDraft?.(payload(next,reason,nextChoice)),[onDraft,payload]);const finish=useCallback((next:DesignAttempt[],reason:"completed"|"teacher-ended")=>{if(submittedRef.current||existingSubmission)return;submittedRef.current=true;setSubmitting(true);void Promise.resolve(onSubmit(payload(next,reason,[-1,-1,-1]))).finally(()=>setSubmitting(false))},[existingSubmission,onSubmit,payload]);useEffect(()=>{if(forceSubmit&&!existingSubmission)finish(attemptsRef.current,"teacher-ended")},[forceSubmit,existingSubmission,finish]);const choose=(group:number,value:number)=>{if(running||review||forceSubmit)return;const next=[...choice] as DesignChoice;next[group]=value;setChoice(next);save(attemptsRef.current,"draft",next)};const test=()=>{if(running||review||choice.some(v=>v<0)||forceSubmit)return;const attempt={taskId:current.id,choice,correct:validateDesign(index,choice)};const next=[...attemptsRef.current,attempt];attemptsRef.current=next;setAttempts(next);setRunning(true);save(next,"draft",choice);window.setTimeout(()=>{setRunning(false);setReview(attempt);if(next.length>=designTasks.length)finish(next,"completed")},2300)};const nextTask=()=>{if(!review)return;setReview(null);setChoice([-1,-1,-1]);};if(existingSubmission)return <section className={`${styles.shell} ${styles.centered}`}><LockKeyhole size={44}/><h2>{text.locked}</h2></section>;return <section className={styles.shell} data-week13-game="design-and-test"><header className={styles.header}><b>{text.title}</b><span>{text.task} <strong>{index+1}/5</strong></span><span>{text.score} <strong>{score}</strong></span></header><div className={styles.progress}>{designTasks.map((_,i)=><i key={i} className={i<attempts.length?styles.done:i===index?styles.active:""}/>)}</div><div className={styles.brief}><h1>{current.goal[locale]}</h1><p>{current.terrain}</p></div><div className={styles.stageGrid}><div className={styles.stage}><VehicleScene terrain={current.terrain} choice={choice} running={running} success={Boolean(review?.correct)}/></div><div className={styles.stage}><div className={styles.choiceGroups}>{([["wheels","Tekerlek","Wheels"],["motors","Motor","Motor"],["bodies","Kasa","Cargo"]] as const).map(([key,tr,en],group)=><div key={key}><span className={styles.groupLabel}>{locale==="tr"?tr:en}</span><div className={styles.options}>{designParts[key].map((part,i)=><button type="button" className={`${styles.option} ${choice[group]===i?styles.selected:""}`} aria-pressed={choice[group]===i} disabled={running||Boolean(review)||Boolean(forceSubmit)} onClick={()=>choose(group,i)} key={part.tr}><span className={styles.icon}>{group===0?["◉","◆","▤"][i]:group===1?["◌","◉","✦"][i]:["□","▣","▱"][i]}</span><strong>{part[locale]}</strong></button>)}</div></div>)}</div>{!review&&<div className={styles.actions}><button type="button" className={styles.primary} disabled={running||choice.some(v=>v<0)||Boolean(forceSubmit)||submitting} onClick={test}><Wrench size={18}/>{text.test}</button></div>}{review&&<div className={`${styles.result} ${review.correct?"":styles.fail}`}><span>{review.correct?<Check/>:"×"}</span><div><strong>{review.correct?text.correct:text.wrong}</strong><p>+{review.correct?20:0}/20</p></div></div>}{review&&!running&&attempts.length<designTasks.length&&<div className={styles.actions}><button className={styles.primary} type="button" onClick={nextTask}>{text.next}</button></div>}{review&&attempts.length===designTasks.length&&<div className={styles.stageBadge}>{submitting?text.saving:""}</div>}</div></div></section>}
+type Phase = "select" | "running" | "review";
+type Reason = "wheel" | "power" | "range" | "weight" | "shock" | "wet" | "success";
+const empty: DesignChoice = [-1,-1,-1];
+const copy = {
+  tr:{title:"Tasarla ve Test Et",task:"Görev",test:"Test Et",next:"Devam",save:"Sonucu Kaydet",saving:"Kaydediliyor…",retry:"Yeniden dene",failed:"Kayıt başarısız oldu.",locked:"Bu tasarım turu tamamlandı.",groups:["Tekerlek","Motor","Kasa"],reason:{wheel:"Tekerlek zemine uygun değil.",power:"Motor zemini aşamadı.",range:"Enerji yolda bitti.",weight:"Kasa fazla ağır.",shock:"Yük hasar gördü.",wet:"Yük ıslandı.",success:"Teslimat başarılı!"}},
+  en:{title:"Design and Test",task:"Task",test:"Test",next:"Continue",save:"Save result",saving:"Saving…",retry:"Try again",failed:"Save failed.",locked:"This design round is complete.",groups:["Wheels","Motor","Cargo bed"],reason:{wheel:"Wheels do not suit the ground.",power:"The motor could not cross the terrain.",range:"Energy ran out on the way.",weight:"The cargo bed is too heavy.",shock:"The load was damaged.",wet:"The load got wet.",success:"Delivery successful!"}},
+} as const;
+
+function validChoice(value: unknown, partial = false): value is DesignChoice {
+  return Array.isArray(value) && value.length === 3 && value.every(v => Number.isInteger(v) && (partial ? v >= -1 : v >= 0) && v <= 2);
+}
+function reasonFor(index:number,choice:DesignChoice):Reason {
+  const task=designTasks[index];
+  if (!task.wheels.includes(choice[0] as never)) return "wheel";
+  if ((index===1||index===3) && choice[1]!==2) return "power";
+  if ((index===0||index===2) && choice[1]!==0) return "range";
+  if (index===4 && choice[1]!==1) return choice[1]===2?"range":"power";
+  if (!task.bodies.includes(choice[2] as never)) return index===0||index===3?"weight":index===4?"wet":"shock";
+  return "success";
+}
+function endFor(reason:Reason) { return reason==="success"||reason==="weight"||reason==="shock"||reason==="wet"?1:reason==="wheel"?.34:reason==="power"?.45:.66; }
+function restore(draft?:ModuleDraft|null) {
+  const p=draft?.payload as Record<string,unknown>|undefined;
+  const attempts:DesignAttempt[]=[];
+  if(p?.gameId===DESIGN_GAME_ID && Array.isArray(p.attempts)) for(const raw of p.attempts) {
+    const v=raw as DesignAttempt,index=attempts.length;
+    if(index>=designTasks.length||v?.taskId!==designTasks[index].id||!validChoice(v.choice)) break;
+    attempts.push({taskId:v.taskId,choice:v.choice,correct:validateDesign(index,v.choice)});
+  }
+  const reviewIndex=Number.isInteger(p?.reviewIndex)?Number(p!.reviewIndex):-1;
+  const reviewing=reviewIndex===attempts.length-1 && reviewIndex>=0;
+  const index=reviewing?reviewIndex:Math.min(attempts.length,designTasks.length-1);
+  const choice=reviewing?attempts[index].choice:validChoice(p?.choice,true)?p!.choice:empty;
+  return {attempts,index,choice,phase:reviewing?"review" as Phase:"select" as Phase};
+}
+
+export function Week13DesignAndTest({onSubmit,onDraft,existingSubmission,existingDraft,forceSubmit}:LearningModuleProps) {
+  const {locale}=useI18n(),text=copy[locale];
+  const initial=useMemo(()=>restore(existingDraft),[existingDraft]);
+  const [attempts,setAttempts]=useState(initial.attempts),[index,setIndex]=useState(initial.index),[choice,setChoice]=useState<DesignChoice>(initial.choice),[phase,setPhase]=useState<Phase>(initial.phase),[progress,setProgress]=useState(initial.phase==="review"?endFor(reasonFor(initial.index,initial.choice)):0),[saving,setSaving]=useState(false),[saveError,setSaveError]=useState(false);
+  const attemptsRef=useRef(initial.attempts),phaseRef=useRef<Phase>(initial.phase),submittedRef=useRef(false),rafRef=useRef(0),lockedRef=useRef(false);
+  const task=designTasks[index],review=phase==="review"?attempts[index]:null,reason=review?reasonFor(index,review.choice):null;
+  const payload=useCallback((next:DesignAttempt[],completionReason:"draft"|"completed"|"teacher-ended",nextChoice:DesignChoice,reviewIndex=-1):ModuleSubmission=>({stage:1,score:scoreDesignAttempts(next),payload:{gameId:DESIGN_GAME_ID,attempts:next,choice:nextChoice,reviewIndex,answeredCount:next.length,stageCount:5,completionReason}}),[]);
+  const draft=useCallback((next:DesignAttempt[],nextChoice:DesignChoice,reviewIndex=-1)=>{void onDraft?.(payload(next,"draft",nextChoice,reviewIndex))},[onDraft,payload]);
+  const finish=useCallback(async(next:DesignAttempt[],completionReason:"completed"|"teacher-ended")=>{
+    if(submittedRef.current||existingSubmission)return;
+    submittedRef.current=true;setSaving(true);setSaveError(false);
+    try { const result=await onSubmit(payload(next,completionReason,empty)); if(result===false) throw new Error("save failed"); }
+    catch { submittedRef.current=false;setSaveError(true); }
+    finally {setSaving(false);}
+  },[existingSubmission,onSubmit,payload]);
+  useEffect(()=>()=>cancelAnimationFrame(rafRef.current),[]);
+  useEffect(()=>{if(forceSubmit&&!existingSubmission){cancelAnimationFrame(rafRef.current);phaseRef.current="review";void finish(attemptsRef.current,"teacher-ended")}},[forceSubmit,existingSubmission,finish]);
+  useEffect(()=>{if(initial.attempts.length===5 && initial.phase!=="review" && !existingSubmission && !forceSubmit){const timer=window.setTimeout(()=>void finish(initial.attempts,"completed"),0);return()=>window.clearTimeout(timer)}},[initial,existingSubmission,forceSubmit,finish]);
+  function choose(group:number,value:number) {
+    if(phaseRef.current!=="select"||forceSubmit)return;
+    const next=[...choice] as DesignChoice;next[group]=value;setChoice(next);draft(attemptsRef.current,next);
+  }
+  function test() {
+    if(phaseRef.current!=="select"||lockedRef.current||forceSubmit||!validChoice(choice))return;
+    lockedRef.current=true;phaseRef.current="running";setPhase("running");
+    const snapshot=[...choice] as DesignChoice,taskIndex=index,reason=reasonFor(taskIndex,snapshot),end=endFor(reason);
+    const attempt:DesignAttempt={taskId:designTasks[taskIndex].id,choice:snapshot,correct:validateDesign(taskIndex,snapshot)};
+    const next=[...attemptsRef.current,attempt];attemptsRef.current=next;setAttempts(next);draft(next,snapshot,taskIndex);
+    const duration=window.matchMedia("(prefers-reduced-motion: reduce)").matches?120:2800,started=performance.now();
+    const tick=(now:number)=>{const fraction=Math.min(1,(now-started)/duration);setProgress(end*(1-Math.pow(1-fraction,2)));if(fraction<1)rafRef.current=requestAnimationFrame(tick);else{phaseRef.current="review";setPhase("review");lockedRef.current=false;}};
+    rafRef.current=requestAnimationFrame(tick);
+  }
+  function advance() {
+    if(phaseRef.current!=="review"||saving)return;
+    if(index===4){void finish(attemptsRef.current,"completed");return;}
+    const next=index+1;phaseRef.current="select";setPhase("select");setIndex(next);setChoice(empty);setProgress(0);draft(attemptsRef.current,empty);
+  }
+  if(existingSubmission)return <section className={`${styles.shell} ${styles.centered}`}><LockKeyhole size={38}/><h2>{text.locked}</h2></section>;
+  return <section className={styles.shell} data-week13-game="design-and-test">
+    <header className={styles.header}><b>{text.title}</b><span>{text.task} <strong>{index+1}/5</strong></span><span>★ <strong>{scoreDesignAttempts(attempts)}</strong></span></header>
+    <div className={styles.progress}>{designTasks.map((_,i)=><i key={i} className={i<attempts.length?styles.done:i===index?styles.active:""}/>)}</div>
+    <div className={styles.brief}><h1>{task.goal[locale]}</h1></div>
+    <div className={styles.stageGrid}>
+      <div className={styles.stage}><VehicleArt taskIndex={index} choice={choice} progress={progress} moving={phase==="running"} failed={phase==="review"&&!review?.correct} locale={locale}/></div>
+      <div className={styles.controls}>{(["wheels","motors","bodies"] as const).map((key,group)=><div className={styles.choiceGroup} key={key}><span className={styles.groupLabel}>{text.groups[group]}</span><div className={styles.options}>{designParts[key].map((part,option)=><button key={option} type="button" aria-pressed={choice[group]===option} aria-label={`${text.groups[group]}: ${part[locale]}`} className={`${styles.option} ${choice[group]===option?styles.selected:""}`} onClick={()=>choose(group,option)} disabled={phase!=="select"||Boolean(forceSubmit)}><PartArt group={group} option={option}/><strong>{part[locale]}</strong>{choice[group]===option&&<span className={styles.check}>✓</span>}</button>)}</div></div>)}
+        {phase==="review"&&<div className={`${styles.result} ${review?.correct?"":styles.fail}`} role="status"><b>{review?.correct?"✓":"×"}</b><strong>{text.reason[reason!]}</strong><span>+{review?.correct?20:0}</span></div>}
+        {saveError&&<div className={styles.saveError} role="alert">{text.failed}</div>}
+        <div className={styles.actions}>{phase==="select"?<button type="button" className={styles.primary} disabled={!validChoice(choice)||Boolean(forceSubmit)||saving} onClick={test}>{text.test}</button>:phase==="running"?<button type="button" className={styles.primary} disabled>{text.test}…</button>:<button type="button" className={styles.primary} disabled={saving} onClick={advance}>{saving?text.saving:saveError?text.retry:index===4?text.save:text.next}</button>}</div>
+      </div>
+    </div>
+  </section>;
+}

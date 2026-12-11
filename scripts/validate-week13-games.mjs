@@ -3,21 +3,76 @@ import { readFile } from "node:fs/promises";
 import { designTasks } from "../src/components/modules/Week13_DesignAndTest/designContent.ts";
 import { validateDesign, scoreDesignAttempts } from "../src/components/modules/Week13_DesignAndTest/designEngine.ts";
 import { timeCases } from "../src/components/modules/Week13_TimeArchitect/timeContent.ts";
-import { evaluateTimePlan, scoreTimeAttempts } from "../src/components/modules/Week13_TimeArchitect/timeEngine.ts";
+import { evaluateTimePlan, scoreTimeAttempts, simulateTimePlan } from "../src/components/modules/Week13_TimeArchitect/timeEngine.ts";
 
-assert.equal(designTasks.length, 5);
-const designChoices = [[2,0,0],[1,2,1],[0,0,1],[2,2,0],[1,1,2]];
-assert.equal(designChoices.filter((choice, i) => validateDesign(i, choice)).length, 5);
-assert.equal(scoreDesignAttempts(designTasks.map((task, i) => ({ taskId: task.id, choice: designChoices[i], correct: true }))), 100);
-assert.equal(validateDesign(0, [0,0,0]), false);
-
-assert.equal(timeCases.length, 5);
-for (const item of timeCases) {
-  const initial = evaluateTimePlan(item, item.initial);
-  assert.equal(initial.ok, false, item.id + " initial plan should be invalid");
-  assert.equal(scoreTimeAttempts([{ caseId: item.id, start: item.initial }]), 0);
+const designFixtures=[[2,0,0],[1,2,1],[0,0,1],[2,2,0],[1,1,2]];
+const expectedDesignCounts=[1,2,2,2,2];
+assert.equal(designTasks.length,5);
+for(let task=0;task<designTasks.length;task++){
+  let accepted=0;
+  for(let wheel=0;wheel<3;wheel++)for(let motor=0;motor<3;motor++)for(let body=0;body<3;body++)accepted+=Number(validateDesign(task,[wheel,motor,body]));
+  assert.equal(accepted,expectedDesignCounts[task],`design ${task} combinations`);
+  assert.equal(validateDesign(task,designFixtures[task]),true);
 }
-const migration = await readFile(new URL("../supabase/migrations/202612110001_week_thirteen_games.sql", import.meta.url), "utf8");
-for (const token of ["week13_design_score", "week13_time_score", "week-13-design-and-test-v1", "week-13-time-architect-v1", "validated_module_score", "start_session_module"]) assert.ok(migration.includes(token), token + " missing");
-console.log("Week 13 game validation passed");
+const designAnswers=designTasks.map((task,index)=>({taskId:task.id,choice:designFixtures[index],correct:false}));
+assert.equal(scoreDesignAttempts(designAnswers),100,"client correct flag must not affect score");
+assert.equal(scoreDesignAttempts(designAnswers.slice(0,3)),60,"valid prefix must retain points");
+for(const bad of [
+  [{taskId:designTasks[0].id,choice:["2",0,0]}],
+  [{taskId:designTasks[0].id,choice:[2,0,0.5]}],
+  [{taskId:designTasks[0].id,choice:[2,0]}],
+  [{taskId:designTasks[1].id,choice:[2,0,0]}],
+  [...designAnswers,designAnswers[4]],
+  [designAnswers[0],designAnswers[0]],
+])assert.equal(scoreDesignAttempts(bad),0,"malformed design payload must score zero");
 
+const timeFixtures=[[0,2,4,4],[0,1,4,5],[0,2,4,4],[1,3,5,5,3],[0,1,4,3,1]];
+const expectedTimeCounts=[1,4,2,3,12];
+assert.equal(timeCases.length,5);
+for(let caseIndex=0;caseIndex<timeCases.length;caseIndex++){
+  const item=timeCases[caseIndex];let accepted=0;
+  const vector=Array(item.durations.length).fill(0);
+  function visit(task){
+    if(task===vector.length){accepted+=Number(evaluateTimePlan(item,vector).ok);return;}
+    for(let day=0;day<=item.days-item.durations[task];day++){vector[task]=day;visit(task+1);}
+  }
+  visit(0);
+  assert.equal(accepted,expectedTimeCounts[caseIndex],`${item.id} valid plan count`);
+  assert.equal(evaluateTimePlan(item,timeFixtures[caseIndex]).ok,true,`${item.id} fixture`);
+  assert.equal(evaluateTimePlan(item,item.initial).ok,false,`${item.id} initial`);
+  let sequential=0;const sequentialStart=item.durations.map(duration=>{const start=sequential;sequential+=duration;return start;});
+  assert.equal(evaluateTimePlan(item,sequentialStart).ok,false,`${item.id} sequential plan`);
+  assert.equal(evaluateTimePlan(item,[...timeFixtures[caseIndex].slice(0,-1),"1"]).ok,false,"string start is invalid");
+  const actual=simulateTimePlan(item,item.initial);
+  assert.equal(actual.start.length,item.durations.length);
+}
+const timeAnswers=timeCases.map((item,index)=>({caseId:item.id,start:timeFixtures[index],correct:false}));
+assert.equal(scoreTimeAttempts(timeAnswers),100);
+assert.equal(scoreTimeAttempts(timeAnswers.slice(0,2)),40);
+for(const bad of [
+  Array(5).fill(timeAnswers[0]),
+  [timeAnswers[1]],
+  [timeAnswers[0],timeAnswers[0]],
+  [...timeAnswers,timeAnswers[4]],
+  [{caseId:timeCases[0].id,start:[0,2,4,"4"]}],
+  [{caseId:timeCases[0].id,start:[0,2,4,4.5]}],
+  [{caseId:timeCases[0].id,start:[0,2,4]}],
+  [{caseId:timeCases[0].id,start:[0,2,4,9]}],
+])assert.equal(scoreTimeAttempts(bad),0,"malformed time payload must score zero");
+
+const migration=await readFile(new URL("../supabase/migrations/202612110002_week_thirteen_score_hardening.sql",import.meta.url),"utf8");
+for(const token of ["week13_design_score","week13_time_score","is distinct from","small-house","workshop","clinic","school","station","start_session_module","validated_module_score"])
+  assert.ok(migration.includes(token),`migration token ${token}`);
+const initialMigration=await readFile(new URL("../supabase/migrations/202612110001_week_thirteen_games.sql",import.meta.url),"utf8");
+assert.ok(initialMigration.includes("week13_design_score"));
+
+const designView=await readFile(new URL("../src/components/modules/Week13_DesignAndTest/index.tsx",import.meta.url),"utf8");
+const timeView=await readFile(new URL("../src/components/modules/Week13_TimeArchitect/index.tsx",import.meta.url),"utf8");
+const countdown=await readFile(new URL("../src/components/common/ModuleStartCountdown.tsx",import.meta.url),"utf8");
+assert.ok(designView.includes("VehicleArt")&&designView.includes("PartArt"));
+assert.ok(!designView.includes("current.terrain"));
+assert.ok(timeView.includes("data-taskbar")&&timeView.includes("onPointerMove"));
+assert.ok(!timeView.includes("draggable="));
+for(const title of ["Modül 1: Tasarla ve Test Et","Modül 2: Zaman Mimarı","Module 1: Design and Test","Module 2: Time Architect"])
+  assert.ok(countdown.includes(title));
+console.log("Week 13: 5×27 design choices, all Gantt plans, malformed payloads and integrations passed");

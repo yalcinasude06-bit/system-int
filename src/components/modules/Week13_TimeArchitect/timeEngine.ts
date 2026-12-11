@@ -3,7 +3,7 @@ import { timeCases, type TimeCase } from "./timeContent.ts";
 export type TimePlan = { start: number[]; end: number[]; late: boolean[]; reasons: string[]; ok: boolean; finish: number };
 
 export function evaluateTimePlan(caseData: TimeCase, requested: number[]): TimePlan {
-  if (!Array.isArray(requested) || requested.length !== caseData.durations.length || requested.some(value => !Number.isInteger(value) || value < 0 || value > caseData.days)) return { start: [], end: [], late: [], reasons: ["range"], ok: false, finish: Infinity };
+  if (!Array.isArray(requested) || requested.length !== caseData.durations.length || requested.some((value, index) => !Number.isInteger(value) || value < 0 || value > caseData.days - caseData.durations[index])) return { start: [], end: [], late: [], reasons: ["range"], ok: false, finish: Infinity };
   const start: number[] = [], end: number[] = [], late: boolean[] = [], reasons: string[] = [];
   for (let i = 0; i < caseData.durations.length; i += 1) {
     const dependencyEnd = caseData.deps[i].length ? Math.max(...caseData.deps[i].map(dep => end[dep] ?? Infinity)) : 0;
@@ -22,4 +22,22 @@ export function evaluateTimePlan(caseData: TimeCase, requested: number[]): TimeP
 }
 
 export function scoreTimePlan(caseData: TimeCase, requested: number[]) { return evaluateTimePlan(caseData, requested).ok ? 20 : 0; }
-export function scoreTimeAttempts(attempts: Array<{ caseId: string; start: number[] }>) { return attempts.slice(0, timeCases.length).reduce((sum, attempt, index) => sum + (attempt.caseId === timeCases[index]?.id ? scoreTimePlan(timeCases[index]!, attempt.start) : 0), 0); }
+export function simulateTimePlan(caseData: TimeCase, requested: number[]) {
+  const starts: number[] = [], ends: number[] = [];
+  for (let i = 0; i < caseData.durations.length; i++) {
+    const prerequisite = caseData.deps[i].length ? Math.max(...caseData.deps[i].map(dep => ends[dep])) : 0;
+    let start = Math.max(requested[i] ?? 0, caseData.release[i] ?? 0, prerequisite);
+    if (caseData.crew?.[1] === i) {
+      const other = caseData.crew[0];
+      if (start < ends[other] && start + caseData.durations[i] > starts[other]) start = ends[other];
+    }
+    starts[i] = start;
+    ends[i] = start + caseData.durations[i];
+  }
+  return { start: starts, end: ends };
+}
+export function scoreTimeAttempts(attempts: Array<{ caseId: string; start: number[] }>) {
+  if (!Array.isArray(attempts) || attempts.length > timeCases.length) return 0;
+  if (attempts.some((attempt, index) => !attempt || attempt.caseId !== timeCases[index]?.id || !Array.isArray(attempt.start) || attempt.start.length !== timeCases[index]!.durations.length || attempt.start.some((value, task) => !Number.isInteger(value) || value < 0 || value > timeCases[index]!.days - timeCases[index]!.durations[task]))) return 0;
+  return attempts.reduce((sum, attempt, index) => sum + scoreTimePlan(timeCases[index]!, attempt.start), 0);
+}

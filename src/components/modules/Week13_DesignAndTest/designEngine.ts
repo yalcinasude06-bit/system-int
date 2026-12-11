@@ -9,5 +9,7 @@ export function validateDesign(taskIndex: number, choice: DesignChoice) {
 }
 
 export function scoreDesignAttempts(attempts: DesignAttempt[]) {
-  return attempts.slice(0, designTasks.length).reduce((sum, attempt, index) => sum + (attempt.taskId === designTasks[index]?.id && validateDesign(index, attempt.choice) ? 20 : 0), 0);
+  if (!Array.isArray(attempts) || attempts.length > designTasks.length) return 0;
+  if (attempts.some((attempt, index) => !attempt || attempt.taskId !== designTasks[index]?.id || !Array.isArray(attempt.choice) || attempt.choice.length !== 3 || attempt.choice.some(value => !Number.isInteger(value) || value < 0 || value > 2))) return 0;
+  return attempts.reduce((sum, attempt, index) => sum + (validateDesign(index, attempt.choice) ? 20 : 0), 0);
 }

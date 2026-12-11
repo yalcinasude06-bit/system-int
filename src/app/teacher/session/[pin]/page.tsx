@@ -8,12 +8,10 @@ import { Navbar } from "@/components/common/Navbar";
 import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
 import { Button } from "@/components/common/Button";
 import { ModuleStartCountdown } from "@/components/common/ModuleStartCountdown";
-import { ModuleGameplayDemo } from "@/components/common/ModuleGameplayDemo";
 import { QRModal } from "@/components/common/QRModal";
 import { ModuleSelector, WeekSelector } from "@/components/teacher/ModuleSelector";
 import { Leaderboard } from "@/components/teacher/Leaderboard";
 import { getRemainingCountdown } from "@/lib/moduleCountdown";
-import { useI18n } from "@/lib/i18n/I18nContext";
 import { getTeacherSession, patchTeacherSession, runTeacherModuleAction } from "@/lib/teacherApi";
 import { useTeacherAuth } from "@/lib/useTeacherAuth";
 import type { ModuleId, Session, Student, StudentProfile, Submission } from "@/types";
@@ -22,7 +20,6 @@ export default function TeacherSessionPage() {
   const { pin } = useParams<{ pin: string }>();
   const router = useRouter();
   const { status: authStatus, username, logout } = useTeacherAuth();
-  const { locale } = useI18n();
   const [session, setSession] = useState<Session | null>(null);
   const [students, setStudents] = useState<Student[]>([]);
   const [profiles, setProfiles] = useState<StudentProfile[]>([]);
@@ -228,7 +225,7 @@ export default function TeacherSessionPage() {
         <div className="teacher-result-list" aria-label="Bu tur sonuç sıralaması"><div className="teacher-result-list-head"><span>Sıra ve öğrenci</span><span>Bu tur / Toplam</span></div>{resultRows.length ? <ol>{resultRows.map((row, index) => <li key={row.id}><span className="teacher-result-rank">{index + 1}</span><span className="teacher-result-student"><strong data-i18n-skip>{row.name}</strong><small data-i18n-skip>{row.number}</small><em className={row.completed ? "completed" : "incomplete"}>{row.completed ? "Tamamladı" : "Tamamlamadı"}</em></span><span className="teacher-result-score"><small>{speedBonusEligible ? <>Bu tur: {row.baseScore} + {row.bonus} hız</> : <>Bu tur: {row.baseScore}</>}</small><strong>{row.total}</strong><small>Oturum toplamı: {row.sessionTotal}</small></span></li>)}</ol> : <div className="empty">Bu tur için gönderim bulunmuyor.</div>}</div>
         <Button variant="secondary" icon={<ArrowLeft size={18} />} onClick={() => setResultsViewOpen(false)}>Ders akışına dön</Button>
       </section> : <div className="teacher-dashboard-grid">
-        <section className="panel teacher-module-manager"><div className="teacher-panel-heading"><span className="eyebrow">Ders Akışı · {session.current_module_turn > 0 ? `${session.current_module_turn}. Oynanış` : "Hazır"}</span><h1>Hafta ve Modül Yönetimi</h1></div><WeekSelector activeWeek={session.selected_week} disabled={busy || session.is_module_started} onChange={chooseWeek} /><ModuleSelector activeWeek={session.selected_week} activeModule={session.current_module} moduleStage={session.module_stage} isModuleStarted={session.is_module_started} currentModuleTurn={session.current_module_turn} moduleTurnCounters={session.module_turn_counters} submittedCount={currentSubmittedCount} totalStudents={students.length} disabled={busy} onStart={(module) => void startModule(module)} onFinish={(module) => void finishModule(module)} onViewResults={() => void openResults()} />{(session.selected_week === 9 || session.selected_week === 10 || session.selected_week === 13) && <div className="week9-teacher-demo"><span className="eyebrow">{locale === "en" ? "Module preview" : "Modül ön izlemesi"}</span><ModuleGameplayDemo weekId={session.selected_week} moduleId={session.current_module} weekNineVersion={week9ContentVersion ?? "v2"} /></div>}</section>
+        <section className="panel teacher-module-manager"><div className="teacher-panel-heading"><span className="eyebrow">Ders Akışı · {session.current_module_turn > 0 ? `${session.current_module_turn}. Oynanış` : "Hazır"}</span><h1>Hafta ve Modül Yönetimi</h1></div><WeekSelector activeWeek={session.selected_week} disabled={busy || session.is_module_started} onChange={chooseWeek} /><ModuleSelector activeWeek={session.selected_week} activeModule={session.current_module} moduleStage={session.module_stage} isModuleStarted={session.is_module_started} currentModuleTurn={session.current_module_turn} moduleTurnCounters={session.module_turn_counters} submittedCount={currentSubmittedCount} totalStudents={students.length} disabled={busy} onStart={(module) => void startModule(module)} onFinish={(module) => void finishModule(module)} onViewResults={() => void openResults()} /></section>
         <aside className="teacher-dashboard-side"><section className="card teacher-join-card"><div className="teacher-card-title"><h2>Derse Katıl</h2><Button size="small" variant="secondary" icon={<Expand size={16} />} onClick={() => setQrOpen(true)}>QR’ı Büyüt</Button></div><button type="button" className="teacher-qr" onClick={() => setQrOpen(true)} aria-label="QR kodu büyüt"><QRCodeSVG value={joinUrl} size={230} level="H" marginSize={2} /></button><button type="button" className="teacher-pin" onClick={() => navigator.clipboard.writeText(pin)} title="PIN kodunu kopyala"><span>PIN</span><strong>{pin}</strong><Copy size={20} /></button></section><section className="card teacher-leaderboard-card"><div className="teacher-card-title"><h2>Canlı Liderlik</h2><Trophy size={28} color="var(--amber)" /></div><Leaderboard students={students} profiles={profiles} /></section></aside>
       </div>}
     </div>

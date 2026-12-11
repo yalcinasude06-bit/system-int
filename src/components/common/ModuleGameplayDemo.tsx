@@ -11,6 +11,9 @@ import { useI18n } from "@/lib/i18n/I18nContext";
 import type { ModuleId } from "@/types";
 import { WeekElevenInvestmentScaleVisual, WeekElevenQualityLineVisual } from "@/components/modules/Week11_Visuals";
 import { qualityCases } from "@/components/modules/Week11_QualityGate/qualityGateContent";
+import { ConstructionArt, PartArt, VehicleArt } from "@/components/modules/Week13Visuals";
+import { timeCases } from "@/components/modules/Week13_TimeArchitect/timeContent";
+import type { DesignChoice } from "@/components/modules/Week13_DesignAndTest/designContent";
 
 const loop = { duration: 3.2, repeat: Infinity, repeatDelay: .35, ease: "easeInOut" as const };
 
@@ -808,12 +811,18 @@ function WeekTenLossChaseDemo() {
 
 function WeekThirteenDesignDemo() {
   const { locale } = useI18n();
-  return <div className="module-demo week-thirteen-demo" aria-hidden="true"><div className="week13-vehicle-demo"><motion.div className="week13-wheel-demo" animate={{ x: [0, 42, 82], rotate: [0, 240, 480] }} transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }} /><motion.div className="week13-flag-demo" animate={{ y: [0, -5, 0] }} transition={{ duration: 1.2, repeat: Infinity }} /></div><small>{locale === "tr" ? "Parçaları seç, aracı test et" : "Choose parts and test the vehicle"}</small></div>;
+  const [tick,setTick]=useState(0);
+  useEffect(()=>{const started=performance.now(),timer=window.setInterval(()=>setTick((performance.now()-started)%8000/1000),80);return()=>window.clearInterval(timer)},[]);
+  const choice:DesignChoice=[tick<1?0:1,tick<2?0:2,tick<3?0:1];
+  return <div className="module-demo week-thirteen-demo" aria-hidden="true"><div className="week13-demo-parts">{[0,1,2].map(group=><span key={group} className={tick>group?"chosen":""}><PartArt group={group} option={choice[group]}/></span>)}</div><div className="week13-demo-art"><VehicleArt taskIndex={3} choice={choice} progress={tick<3?0:Math.min(1,(tick-3)/3)} moving={tick>=3&&tick<6} locale={locale}/></div><small>{locale === "tr" ? "Üç parçayı seç · Aracı parkurda test et" : "Choose three parts · Test the vehicle on the track"}</small></div>;
 }
 
 function WeekThirteenTimeDemo() {
   const { locale } = useI18n();
-  return <div className="module-demo week-thirteen-demo" aria-hidden="true"><div className="week13-gantt-demo"><motion.i animate={{ x: [0, 55, 105] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }} /><motion.b animate={{ left: ["8%", "48%", "88%"] }} transition={{ duration: 3, repeat: Infinity, ease: "linear" }} /></div><div className="week13-house-demo"><motion.span animate={{ scaleY: [0.2, 0.65, 1] }} transition={{ duration: 3, repeat: Infinity }} /></div><small>{locale === "tr" ? "Çubukları zamanla, yapıyı inşa et" : "Schedule the bars and build the project"}</small></div>;
+  const [tick,setTick]=useState(0);
+  useEffect(()=>{const started=performance.now(),timer=window.setInterval(()=>setTick((performance.now()-started)%8000/1000),80);return()=>window.clearInterval(timer)},[]);
+  const item=timeCases[0],start=[1,1,3,3],time=tick<2?0:Math.min(item.days,(tick-2)*item.days/4);
+  return <div className="module-demo week-thirteen-demo" aria-hidden="true"><div className="week13-demo-gantt">{[0,1,2,3].map(task=><div key={task}><span>{locale==="tr"?["T","D","Ç","E"][task]:["F","W","R","E"][task]}</span><i style={{left:`${(start[task]+(tick<2&&task===1?Math.min(1,tick/2):0))/item.days*100}%`,width:`${item.durations[task]/item.days*100}%`}}/></div>)}</div><div className="week13-demo-art"><ConstructionArt caseData={item} actualStart={[1,3,5,5]} time={time} running={tick>=2&&tick<6} locale={locale}/></div><small>{locale === "tr" ? "Çubukları kaydır · İnşaatı başlat" : "Slide the bars · Start construction"}</small></div>;
 }
 
 const demos: Record<ModuleId, () => ReactNode> = {
