@@ -36,6 +36,7 @@ import { Week11InvestmentScale } from "@/components/modules/Week11_InvestmentSca
 import { Week11QualityGate } from "@/components/modules/Week11_QualityGate";
 import { Week13DesignAndTest } from "@/components/modules/Week13_DesignAndTest";
 import { Week13TimeArchitect } from "@/components/modules/Week13_TimeArchitect";
+import { Week14Game } from "@/components/modules/Week14";
 import { Week10Fishbone } from "@/components/modules/Week10_CompleteTheFishbone/Week10Fishbone";
 import { Week10Pareto } from "@/components/modules/Week10_CompleteTheFishbone/Week10Pareto";
 import { Week10ProblemFunnel as Week10ProblemFunnelV2 } from "@/components/modules/Week10_CompleteTheFishbone/Week10ProblemFunnelV2";
@@ -427,7 +428,7 @@ export default function StudentPlayPage() {
     : 8;
   const ranking = [...classmates].sort((a, b) => b.session_score - a.session_score || a.joined_at.localeCompare(b.joined_at));
   const ownRank = ranking.findIndex((item) => item.id === student.id) + 1;
-  const compactStudentGame = ((session.selected_week === 5 && session.current_module <= 3) || (session.selected_week === 6 && session.current_module <= 3) || (session.selected_week === 7 && session.current_module <= 3) || (session.selected_week === 8 && session.current_module <= 2) || (session.selected_week === 9 && session.current_module <= 2) || (session.selected_week === 10 && session.current_module <= 2) || (session.selected_week === 11 && session.current_module <= 2) || (session.selected_week === 13 && session.current_module <= 2)) && session.is_module_started && !activeSubmission && !isAnswerReviewing;
+  const compactStudentGame = ((session.selected_week === 5 && session.current_module <= 3) || (session.selected_week === 6 && session.current_module <= 3) || (session.selected_week === 7 && session.current_module <= 3) || (session.selected_week === 8 && session.current_module <= 2) || (session.selected_week === 9 && session.current_module <= 2) || (session.selected_week === 10 && session.current_module <= 2) || (session.selected_week === 11 && session.current_module <= 2) || (session.selected_week === 13 && session.current_module <= 2) || (session.selected_week === 14 && session.current_module <= 2)) && session.is_module_started && !activeSubmission && !isAnswerReviewing;
   const visibleSessionScore = (session.selected_week === 9 || session.selected_week === 10) && session.is_module_started && activeSubmission
     ? Math.max(0, student.session_score - scoreEarned)
     : student.session_score;
@@ -449,6 +450,7 @@ export default function StudentPlayPage() {
     || (session.selected_week === 9 && session.current_module <= 2)
     || (session.selected_week === 11 && session.current_module <= 2)
     || (session.selected_week === 13 && session.current_module <= 2)
+    || (session.selected_week === 14 && session.current_module <= 2)
     || (session.selected_week === 10 && session.current_module <= 2);
   if (!isSupportedModule) return <>{studentNav}<main className="container page"><div className="student-waiting-card panel"><span className="waiting-illustration">🚧</span><span className="eyebrow">Hafta {session.selected_week}</span><h1>Yeni içerikler hazırlanıyor</h1><p>Bu haftanın modülleri ve interaktif içerikleri yakında eklenecektir.</p><div className="waiting-pulse"><i /> Öğretmenin yönlendirmesini bekleyin</div></div></main></>;
 
@@ -568,6 +570,10 @@ export default function StudentPlayPage() {
         ? <Week13DesignAndTest key={activeModuleKey} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(1, draft)} onSubmit={(submission) => submit(1, submission)} />
       : session.selected_week === 13 && session.current_module === 2
         ? <Week13TimeArchitect key={activeModuleKey} existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(2, draft)} onSubmit={(submission) => submit(2, submission)} />
+      : session.selected_week === 14 && session.current_module === 1
+        ? <Week14Game key={activeModuleKey} kind="assembly" existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(1, draft)} onSubmit={(submission) => submit(1, submission)} />
+      : session.selected_week === 14 && session.current_module === 2
+        ? <Week14Game key={activeModuleKey} kind="value" existingDraft={activeDraft} existingSubmission={activeSubmission} forceSubmit={session.module_stage === 4} onDraft={(draft) => saveDraft(2, draft)} onSubmit={(submission) => submit(2, submission)} />
       : modules[session.current_module];
 
   return <>{studentNav}<main className={`container student-module-page stack ${compactStudentGame ? "student-game-page" : ""}`}>

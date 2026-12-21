@@ -14,6 +14,8 @@ import { qualityCases } from "@/components/modules/Week11_QualityGate/qualityGat
 import { PartArt } from "@/components/modules/Week13Visuals";
 import { timeCases, timeTaskNames } from "@/components/modules/Week13_TimeArchitect/timeContent";
 import { designParts } from "@/components/modules/Week13_DesignAndTest/designContent";
+import { ProductScene, PartGlyph } from "@/components/modules/Week14/Visuals";
+import week14Styles from "@/components/modules/Week14/week14.module.css";
 import { MODULE_COUNTDOWN_SECONDS } from "@/lib/moduleCountdown";
 
 const loop = { duration: 3.2, repeat: Infinity, repeatDelay: .35, ease: "easeInOut" as const };
@@ -849,6 +851,13 @@ function WeekThirteenTimeDemo({startedAt}:{startedAt?:string}) {
   </div></div>;
 }
 
+function WeekFourteenDemo({kind,startedAt}:{kind:"assembly"|"value";startedAt?:string}) {
+  const tick=useWeekThirteenDemoTime(startedAt),product=kind==="assembly"?"kettle":"thermos",part=kind==="assembly"?"grip":"ring";
+  const moving=Math.max(0,Math.min(1,(tick-1.5)/5));
+  const x=kind==="assembly"?18+moving*51:34+moving*52,y=kind==="assembly"?70-moving*31:48+moving*18;
+  return <div className={`module-demo ${week14Styles.demo}`} aria-hidden="true"><ProductScene product={product} completed={tick>=7.4}/><div className={week14Styles.demoPart} style={{left:`${x}%`,top:`${y}%`,opacity:tick>=7.4?0:1}}><PartGlyph product={product} id={part}/></div><div className={week14Styles.demoTarget} style={{left:kind==="assembly"?"70%":"87%",top:kind==="assembly"?"36%":"64%"}}>{kind==="assembly"?"✓":"−"}</div><svg className={week14Styles.demoCursor} style={{left:`${x+3}%`,top:`${y+10}%`,opacity:tick>=7.4?0:1}} viewBox="0 0 32 42"><path d="M11 22V5a4 4 0 0 1 8 0v16-6a4 4 0 0 1 8 0v13c0 8-5 12-12 12S3 32 3 26v-6a4 4 0 0 1 8 0" fill="#f6cfb5" stroke="#426b7a" strokeWidth="2"/></svg>{tick>=7.4&&<span className={week14Styles.demoResult}>✓</span>}</div>;
+}
+
 const demos: Record<ModuleId, () => ReactNode> = {
   1: ModuleOneDemo,
   2: ModuleTwoDemo,
@@ -858,6 +867,7 @@ const demos: Record<ModuleId, () => ReactNode> = {
 };
 
 export function ModuleGameplayDemo({ moduleId, weekId = 1, weekNineVersion = "v1", weekTenVersion = "v4", startedAt }: { moduleId: ModuleId; weekId?: number; weekNineVersion?: "v1" | "v2"; weekTenVersion?: "v1" | "v2" | "v3" | "v4"; startedAt?: string }) {
+  if(weekId===14&&moduleId<=2)return <MotionConfig reducedMotion="user"><WeekFourteenDemo kind={moduleId===1?"assembly":"value"} startedAt={startedAt}/></MotionConfig>;
   if(weekId===13&&moduleId===1)return <MotionConfig reducedMotion="user"><WeekThirteenDesignDemo startedAt={startedAt}/></MotionConfig>;
   if(weekId===13&&moduleId===2)return <MotionConfig reducedMotion="user"><WeekThirteenTimeDemo startedAt={startedAt}/></MotionConfig>;
   const Demo = weekId === 10 && moduleId === 1

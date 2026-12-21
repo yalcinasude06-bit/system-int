@@ -271,11 +271,18 @@ const weekThirteenBriefs: Record<1 | 2, Record<"tr" | "en", ModuleBrief>> = {
   },
 };
 
+const weekFourteenBriefs: Record<1 | 2, Record<"tr" | "en", ModuleBrief>> = {
+  1: { tr: { icon: "◈", title: "Modül 1: Parça Birleştirici", description: "Birleşebilen iki parçayı birleştir." }, en: { icon: "◈", title: "Module 1: Part Integrator", description: "Join two parts that can be combined." } },
+  2: { tr: { icon: "◇", title: "Modül 2: Değer Cerrahı", description: "İşlevi koru, gereksiz maliyeti çıkar." }, en: { icon: "◇", title: "Module 2: Value Surgeon", description: "Preserve function; remove needless cost." } },
+};
+
 export function ModuleStartCountdown({ weekId = 1, moduleId, weekNineVersion = "v1", weekTenVersion = "v4", startedAt, onComplete, onCancel, canceling = false }: ModuleStartCountdownProps) {
   const { locale } = useI18n();
   const [timeLeft, setTimeLeft] = useState(() => getRemainingCountdown(startedAt));
   const [visible, setVisible] = useState(() => getRemainingCountdown(startedAt) > 0);
-  const current = weekId === 13 && (moduleId === 1 || moduleId === 2)
+  const current = weekId === 14 && (moduleId === 1 || moduleId === 2)
+    ? weekFourteenBriefs[moduleId][locale]
+    : weekId === 13 && (moduleId === 1 || moduleId === 2)
     ? weekThirteenBriefs[moduleId][locale]
     : weekId === 3 && moduleId === 1
     ? weekThreeModuleOneBrief[locale]
@@ -355,7 +362,7 @@ export function ModuleStartCountdown({ weekId = 1, moduleId, weekNineVersion = "
         exit={{ opacity: 0, scale: .94, y: -12 }}
         transition={{ type: "spring", stiffness: 230, damping: 24 }}
       >
-        <span className="module-start-eyebrow">{(weekId === 9 || weekId === 13) && locale === "en" ? `How to play · ${MODULE_COUNTDOWN_SECONDS} seconds` : `Nasıl oynanır? · ${MODULE_COUNTDOWN_SECONDS} saniye`}</span>
+        <span className="module-start-eyebrow">{(weekId === 9 || weekId === 13 || weekId === 14) && locale === "en" ? `How to play · ${MODULE_COUNTDOWN_SECONDS} seconds` : `Nasıl oynanır? · ${MODULE_COUNTDOWN_SECONDS} saniye`}</span>
         <div className="module-start-heading">
           <motion.span className="module-start-icon" aria-hidden="true" animate={{ rotate: [0, -5, 5, 0], scale: [1, 1.06, 1] }} transition={{ duration: 2.2, repeat: Infinity }}>{current.icon}</motion.span>
           <h1 id="module-start-title">{current.title}</h1>
@@ -366,11 +373,11 @@ export function ModuleStartCountdown({ weekId = 1, moduleId, weekNineVersion = "
           className="module-start-counter"
           style={{ "--countdown-progress": `${timeLeft * (360 / MODULE_COUNTDOWN_SECONDS)}deg` } as CSSProperties}
           aria-live="assertive"
-          aria-label={(weekId === 9 || weekId === 13) && locale === "en" ? `${timeLeft} seconds remaining` : `${timeLeft} saniye kaldı`}
+          aria-label={(weekId === 9 || weekId === 13 || weekId === 14) && locale === "en" ? `${timeLeft} seconds remaining` : `${timeLeft} saniye kaldı`}
         >
           <span key={timeLeft}>{timeLeft}</span>
         </div>
-        <strong className="module-start-status">{(weekId === 9 || weekId === 13) && locale === "en" ? "Get ready, starting…" : "Hazır olun, başlıyor…"}</strong>
+        <strong className="module-start-status">{(weekId === 9 || weekId === 13 || weekId === 14) && locale === "en" ? "Get ready, starting…" : "Hazır olun, başlıyor…"}</strong>
         {onCancel && <button type="button" className="module-start-cancel" disabled={canceling} onClick={onCancel}>
           {canceling ? <LoaderCircle size={18} className="animate-spin" /> : <CircleStop size={18} />}
           Başlatmayı İptal Et

@@ -74,6 +74,11 @@ const weekThirteenModules: typeof weekOneModules = [
   { id: 2, title: "Zaman Mimarı", subtitle: "5 proje \u00b7 Gantt planlama", description: "Faaliyetleri ba\u011f\u0131ml\u0131l\u0131k, ekip ve teslim s\u00fcresine g\u00f6re zamanla.", Icon: CalendarRange },
 ];
 
+const weekFourteenModules: typeof weekOneModules = [
+  { id: 1, title: "Par\u00e7a Birle\u015ftirici", subtitle: "5 \u00fcr\u00fcn \u00b7 yal\u0131n montaj", description: "\u0130\u015flevi koruyarak birle\u015ftirilebilecek iki par\u00e7ay\u0131 bul.", Icon: Wrench },
+  { id: 2, title: "De\u011fer Cerrah\u0131", subtitle: "5 \u00fcr\u00fcn \u00b7 i\u015flev ve maliyet", description: "M\u00fc\u015fteri i\u015flevini koruyup gereksiz maliyeti \u00e7\u0131kar.", Icon: ScanSearch },
+];
+
 export function WeekSelector({ activeWeek, onChange, disabled }: { activeWeek: number; onChange: (week: number) => void; disabled?: boolean }) {
   return (
     <div className="week-tabs dashboard-week-tabs" role="tablist" aria-label="Ders haftası">
@@ -111,7 +116,7 @@ type ModuleSelectorProps = {
 
 export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModuleStarted, currentModuleTurn, moduleTurnCounters, submittedCount, totalStudents, disabled, onStart, onFinish, onViewResults }: ModuleSelectorProps) {
   const { locale } = useI18n();
-  if (activeWeek !== 1 && activeWeek !== 3 && activeWeek !== 4 && activeWeek !== 5 && activeWeek !== 6 && activeWeek !== 7 && activeWeek !== 8 && activeWeek !== 9 && activeWeek !== 10 && activeWeek !== 11 && activeWeek !== 13) {
+  if (activeWeek !== 1 && activeWeek !== 3 && activeWeek !== 4 && activeWeek !== 5 && activeWeek !== 6 && activeWeek !== 7 && activeWeek !== 8 && activeWeek !== 9 && activeWeek !== 10 && activeWeek !== 11 && activeWeek !== 13 && activeWeek !== 14) {
     return (
       <div className="coming-soon-card" role="status">
         <span aria-hidden="true">🚧</span>
@@ -120,7 +125,7 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
     );
   }
 
-  const modules = activeWeek === 1 ? weekOneModules : activeWeek === 3 ? weekThreeModules : activeWeek === 4 ? weekFourModules : activeWeek === 5 ? weekFiveModules : activeWeek === 6 ? weekSixModules : activeWeek === 7 ? weekSevenModules : activeWeek === 8 ? weekEightModules : activeWeek === 9 ? weekNineModules : activeWeek === 10 ? weekTenModules : activeWeek === 11 ? weekElevenModules : weekThirteenModules;
+  const modules = activeWeek === 1 ? weekOneModules : activeWeek === 3 ? weekThreeModules : activeWeek === 4 ? weekFourModules : activeWeek === 5 ? weekFiveModules : activeWeek === 6 ? weekSixModules : activeWeek === 7 ? weekSevenModules : activeWeek === 8 ? weekEightModules : activeWeek === 9 ? weekNineModules : activeWeek === 10 ? weekTenModules : activeWeek === 11 ? weekElevenModules : activeWeek === 13 ? weekThirteenModules : weekFourteenModules;
 
   return (
     <div className="dashboard-module-list" role="list" aria-label={`Hafta ${activeWeek} modülleri`}>
@@ -128,6 +133,7 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
         const displayTitle = activeWeek === 9 && locale === "en" ? (id === 1 ? "Impact Chain" : "Criterion Filter") : title;
         const week10Title = activeWeek === 10 && locale === "en" ? (id === 1 ? "Error Hunt" : "Follow the Loss") : title;
         const week13Title = activeWeek === 13 && locale === "en" ? (id === 1 ? "Design and Test" : "Time Architect") : title;
+        const week14Title = activeWeek === 14 && locale === "en" ? (id === 1 ? "Part Integrator" : "Value Surgeon") : title;
         const isActive = activeModule === id;
         const isLive = isActive && isModuleStarted;
         const isFinished = isActive && !isModuleStarted && moduleStage >= 3;
@@ -138,7 +144,7 @@ export function ModuleSelector({ activeWeek, activeModule, moduleStage, isModule
           <article className={`dashboard-module-row ${isActive ? "active" : ""} ${isLive ? "live" : ""}`} key={id} role="listitem">
             <span className="dashboard-module-number">{String(id).padStart(2, "0")}</span>
             <span className="dashboard-module-icon"><Icon size={25} /></span>
-            <h2>{activeWeek === 10 ? week10Title : week13Title !== title ? week13Title : displayTitle}</h2>
+            <h2>{activeWeek === 14 ? week14Title : activeWeek === 10 ? week10Title : week13Title !== title ? week13Title : displayTitle}</h2>
             {isLive && <span className={`module-progress-badge ${everyoneCompleted ? "complete" : ""}`} aria-live="polite">
               {everyoneCompleted ? <><CheckCircle2 size={17} /> {currentModuleTurn}. Oynanış: Herkes Tamamladı!</> : <><UsersRound size={17} /> {currentModuleTurn}. Oynanış: {submittedCount} / {totalStudents}</>}
             </span>}

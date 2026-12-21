@@ -5,6 +5,12 @@ export type Locale = "tr" | "en";
  * scoring keys never change. English is a presentation-only dictionary.
  */
 const englishDictionary = {
+    "Parça Birleştirici": "Part Integrator",
+    "5 ürün · yalın montaj": "5 products · lean assembly",
+    "İşlevi koruyarak birleştirilebilecek iki parçayı bul.": "Find two parts that can be joined while preserving function.",
+    "Değer Cerrahı": "Value Surgeon",
+    "5 ürün · işlev ve maliyet": "5 products · function and cost",
+    "Müşteri işlevini koruyup gereksiz maliyeti çıkar.": "Preserve customer function and remove needless cost.",
     "Tasarla ve Test Et": "Design and Test",
     "5 görev · prototip tasarımı": "5 tasks · prototype design",
     "Araç parçalarını seç, farklı arazi koşullarında tasarımını test et.": "Choose vehicle parts and test the design across different terrain conditions.",
