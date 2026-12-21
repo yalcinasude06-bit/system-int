@@ -852,11 +852,18 @@ function WeekThirteenTimeDemo({startedAt}:{startedAt?:string}) {
 }
 
 function WeekFourteenDemo({kind,startedAt}:{kind:"assembly"|"value";startedAt?:string}) {
-    const {locale}=useI18n(),tick=useWeekThirteenDemoTime(startedAt),product=kind==="assembly"?"kettle":"lamp",part=kind==="assembly"?"grip":"wireless";
-  const moving=Math.max(0,Math.min(1,(tick-1.2)/5.8));
-    const x=kind==="assembly"?67-moving*36:70+moving*17,y=kind==="assembly"?36+moving*22:60+moving*4;
+  const {locale}=useI18n(),tick=useWeekThirteenDemoTime(startedAt),product=kind==="assembly"?"kettle":"lamp",part=kind==="assembly"?"grip":"wireless";
+  const progress=Math.max(0,Math.min(1,(tick-1)/6.4)),x=kind==="assembly"?68-progress*37:70,y=kind==="assembly"?36+progress*22:61;
   const done=tick>=7.4;
-    return <div className={`module-demo ${week14Styles.demo} ${kind==="value"?week14Styles.demoValue:""}`} aria-hidden="true"><ProductScene product={product} caseId={kind==="value"?"task-lamp":"handle"} answerPart={kind==="value"?"wireless":undefined} completed={done}/><div className={week14Styles.demoPart} style={{left:`${x}%`,top:`${y}%`,opacity:done?0:1}}><PartGlyph product={product} id={part}/></div><div className={week14Styles.demoTarget} style={{left:kind==="assembly"?"31%":"87%",top:kind==="assembly"?"58%":"64%"}}>{kind==="assembly"?"✓":"−"}</div><svg className={week14Styles.demoCursor} style={{left:`${x+3}%`,top:`${y+10}%`,opacity:done?0:1}} viewBox="0 0 32 42"><path d="M11 22V5a4 4 0 0 1 8 0v16-6a4 4 0 0 1 8 0v13c0 8-5 12-12 12S3 32 3 26v-6a4 4 0 0 1 8 0" fill="#f6cfb5" stroke="#426b7a" strokeWidth="2"/></svg>{kind==="value"&&<span className={week14Styles.demoNeed}>{locale==="tr"?"Ayarlı, dengeli ışık · kablosuz gerekmez":"Adjustable, stable light · no wireless needed"}</span>}{done&&<span className={week14Styles.demoResult}>{kind==="value"?"120 → 102":"✓"}</span>}<span className={week14Styles.demoCaption}>{kind==="assembly"?(locale==="tr"?"Birleşebilen iki parçayı birleştir.":"Join two parts that can be combined."):(locale==="tr"?"İşlevi koru, gereksiz maliyeti çıkar.":"Preserve function; remove needless cost.")}</span></div>;
+  return <div className={`module-demo ${week14Styles.demo} ${kind==="value"?week14Styles.demoValue:""}`} aria-hidden="true">
+    <ProductScene product={product} caseId={kind==="value"?"task-lamp":"handle"} answerPart={kind==="value"?"wireless":undefined} highlightedPart={kind==="assembly"&&!done?"grip":!done?"wireless":null} completed={done}/>
+    {kind==="assembly"&&<div className={week14Styles.demoPart} style={{left:`${x}%`,top:`${y}%`,opacity:done?0:1}}><PartGlyph product={product} id={part}/></div>}
+    {kind==="assembly"&&<div className={week14Styles.demoTarget} style={{left:"31%",top:"58%"}}>{done?"✓":"＋"}</div>}
+    {kind==="assembly"&&<svg className={week14Styles.demoCursor} style={{left:`${x+3}%`,top:`${y+10}%`,opacity:done?0:1}} viewBox="0 0 32 42"><path d="M11 22V5a4 4 0 0 1 8 0v16-6a4 4 0 0 1 8 0v13c0 8-5 12-12 12S3 32 3 26v-6a4 4 0 0 1 8 0" fill="#f6cfb5" stroke="#426b7a" strokeWidth="2"/></svg>}
+    {kind==="value"&&<><span className={week14Styles.demoNeed}>{locale==="tr"?"İhtiyaç: ayarlı ve dengeli ışık · kablosuz gerekmez":"Need: adjustable, stable light · no wireless required"}</span><span className={week14Styles.demoFeature} data-off={done}>{locale==="tr"?"Kablosuz modül":"Wireless module"}</span></>}
+    {done&&<span className={week14Styles.demoResult}>{kind==="value"?"120 → 102":"✓"}</span>}
+    <span className={week14Styles.demoCaption}>{kind==="assembly"?(locale==="tr"?"İkinci parçaya dokun veya parçayı diğerine sürükle.":"Tap a second part or drag one onto the other."):(locale==="tr"?"Özelliğe dokun; sistem sonucu hemen değerlendirir.":"Tap a feature to evaluate it immediately.")}</span>
+  </div>;
 }
 
 const demos: Record<ModuleId, () => ReactNode> = {

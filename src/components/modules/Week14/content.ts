@@ -17,11 +17,11 @@ export const assemblyCases:Case[]=[
 ];
 
 export const assemblyBriefs:Record<string,Localized>={
-  handle:{tr:"Sıvıyı taşıyan gövde ile sabit tutacak tek kalıpta üretilebilir. Dolum kapağı açılır kalmalı.",en:"The liquid-holding body and fixed grip can be molded as one. The filling lid must still open."},
-  toy:{tr:"Sabit kabartma şasiyle birlikte kalıplanabilir. Teker ve aks dönebilmek için ayrı kalmalı.",en:"The fixed emblem can be molded with the chassis. The wheel and axle must stay separate to rotate."},
-  desk:{tr:"Sabit bölücü tepsiye katılabilir; çekmece temizlik için çıkarılabilir kalmalı.",en:"The fixed divider can join the tray; the drawer must remain removable for cleaning."},
-  cable:{tr:"Sabit montaj ayağı yalıtkan gövdeyle üretilebilir. Servis kapağı açılmalı, conta ayrı kalmalı.",en:"The fixed mounting foot can be molded with the insulated shell. The service cover must open and the seal stays separate."},
-  carrier:{tr:"Sabit güçlendirme kabukla bütünleşebilir. Menteşe, kapak ve mandal hareketli kalmalı.",en:"The fixed reinforcement can join the shell. Hinge, lid and latch must stay movable."},
+  handle:{tr:"Kabı taşırken dökülmeyi önle; dolum açıklığı kullanılabilir kalsın.",en:"Prevent spills while carrying the vessel; keep the filling opening usable."},
+  toy:{tr:"Aracı kolay taşı; tekerlekleri serbestçe dönmeye bırak.",en:"Make the vehicle easy to carry while letting its wheels turn freely."},
+  desk:{tr:"Masa eşyalarını bölmelere ayır; çekmece temizlik için çıkarılabilsin.",en:"Sort desk items into sections; keep the drawer removable for cleaning."},
+  cable:{tr:"Kabloları koru; servis gerektiğinde kutu açılabilsin.",en:"Protect the cables while keeping the enclosure openable for service."},
+  carrier:{tr:"Yükü sağlam taşı; kapak açılıp güvenle kapanabilsin.",en:"Carry the load securely while keeping the lid openable and closable."},
 };
 
 export const assemblyPartReasons:Record<string,Localized>={

@@ -46,6 +46,12 @@ assert.equal(scoreWeek14("value",legacyAttempts),0,"v1 data cannot be scored aga
 assert.equal(scoreWeek14("value",valueCases.map(item=>({caseId:item.id,selection:item.answer})),true),0,"v2 data cannot be scored against v1 key");
 const game=await readFile(new URL("../src/components/modules/Week14/index.tsx",import.meta.url),"utf8");
 for(const marker of ["onPointerDown","onPointerMove","onPointerUp","onClick","existingDraft","onDraft","forceSubmit","submittedRef.current=true","clearTimers()","setTimeout(()=>advanceRef.current(),2000)","event.detail===0","dropAnswer(","tapAssembly("])assert.ok(game.includes(marker),`game ${marker}`);
+assert.ok(!game.includes("data-week14-remove")&&!game.includes("styles.removeZone"),"Value Surgeon has no drag-to-remove target");
+assert.ok(game.includes('kind==="value"?choose(part.id):clickPart(event,part.id)'),"Value Surgeon grades the tapped feature directly");
+assert.ok(game.includes('kind!=="assembly"||phaseRef.current!=="select"'),"only the assembly game enables pointer dragging");
+assert.ok(game.includes("styles.featurePanel")&&game.includes("part.purpose[locale]"),"Value Surgeon shows a separate feature panel and purpose");
+assert.ok(game.includes("text.solution")&&game.includes("item.reason[locale]"),"incorrect choices reveal the correct solution separately");
+assert.ok(!assemblyBriefs.handle.en.includes("molded as one")&&!assemblyBriefs.desk.en.includes("divider can join"),"assembly prompts must not give away the answer");
 assert.ok(!game.includes("onClick={advance}"));
 const demo=await readFile(new URL("../src/components/common/ModuleGameplayDemo.tsx",import.meta.url),"utf8");
 assert.ok(demo.includes("WeekFourteenDemo")&&demo.includes("useWeekThirteenDemoTime(startedAt)")&&demo.includes('"handle"')&&demo.includes('"task-lamp"'));
