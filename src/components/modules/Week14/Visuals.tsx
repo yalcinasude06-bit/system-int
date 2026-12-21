@@ -1,8 +1,60 @@
-import type { Product } from "./content";
+import { assemblyCases, valueCases, type Product } from "./content";
 
-type Props = { product: Product; completed?: boolean; failed?: boolean; className?: string };
+type Props = { product: Product; completed?: boolean; failed?: boolean; className?: string; caseId?: string; removedPart?: string | null; answerPart?: string };
 
-export function ProductScene({product,completed=false,failed=false,className}:Props) {
+function PartShape({id}:{id:string}) {
+  const stroke="#507787",mint="#b9e3d6",blue="#bad9e9",gold="#f3d4a3";
+  switch(id) {
+    case "arm": return <><path d="M8 35 L19 29 L34 11 L47 12" fill="none" stroke={stroke} strokeWidth="6" strokeLinecap="round"/><circle cx="20" cy="28" r="5" fill={gold} stroke={stroke} strokeWidth="2"/><circle cx="35" cy="12" r="5" fill={gold} stroke={stroke} strokeWidth="2"/></>;
+    case "weightedBase": return <><path d="M9 32 Q28 17 47 32 L48 38 H8Z" fill={blue} stroke={stroke} strokeWidth="2.5"/><path d="M15 34 H41" stroke="#fff" strokeWidth="2"/></>;
+    case "wireless": return <><rect x="12" y="15" width="32" height="24" rx="4" fill={mint} stroke={stroke} strokeWidth="2.5"/><path d="M21 11 Q28 4 35 11 M24 14 Q28 10 32 14" fill="none" stroke={stroke} strokeWidth="2"/><circle cx="28" cy="28" r="3" fill={stroke}/></>;
+    case "rainSeal": return <><path d="M8 27 Q28 10 48 27" fill="none" stroke={gold} strokeWidth="7" strokeLinecap="round"/><path d="M8 27 Q28 10 48 27" fill="none" stroke={stroke} strokeWidth="1.5"/></>;
+    case "lockingLid": return <><path d="M7 15 H49 V29 H7Z" fill={blue} stroke={stroke} strokeWidth="2.5"/><path d="M24 29 V36 H33 V29" fill={gold} stroke={stroke} strokeWidth="2"/></>;
+    case "innerDivider": return <><path d="M9 34 H47 M28 9 V34" fill="none" stroke={stroke} strokeWidth="4"/><path d="M12 32 H44" stroke={mint} strokeWidth="3"/></>;
+    case "guard": return <><circle cx="28" cy="23" r="18" fill="none" stroke={stroke} strokeWidth="3"/><path d="M10 23 H46 M28 5 V41 M15 10 L41 36 M41 10 L15 36" stroke="#8bbcc7" strokeWidth="2"/></>;
+    case "speedBoard": return <><rect x="11" y="8" width="34" height="31" rx="4" fill={blue} stroke={stroke} strokeWidth="2.5"/><path d="M18 18 H37 M18 25 H37" stroke={stroke} strokeWidth="2"/><circle cx="20" cy="32" r="2" fill={gold}/><circle cx="28" cy="32" r="2" fill={gold}/><circle cx="36" cy="32" r="2" fill={gold}/></>;
+    case "fixedMotor": return <><rect x="9" y="13" width="38" height="24" rx="8" fill={mint} stroke={stroke} strokeWidth="2.5"/><circle cx="28" cy="25" r="8" fill="#f8fcfc" stroke={stroke} strokeWidth="2"/><path d="M4 25 H9 M47 25 H52" stroke={stroke} strokeWidth="3"/></>;
+    case "ledDriver": return <><rect x="10" y="10" width="36" height="29" rx="5" fill={mint} stroke={stroke} strokeWidth="2.5"/><path d="M18 18 H38 M18 25 H32 M16 39 V43 M40 39 V43" stroke={stroke} strokeWidth="2"/></>;
+    case "protectiveCover": return <><path d="M8 31 Q12 9 28 8 Q44 9 48 31Z" fill="#e8f7fc" stroke={stroke} strokeWidth="2.5"/><path d="M8 31 H48" stroke={stroke} strokeWidth="3"/></>;
+    case "motionSensor": return <><rect x="15" y="14" width="26" height="25" rx="6" fill={blue} stroke={stroke} strokeWidth="2.5"/><circle cx="28" cy="26" r="7" fill="#f9faf6" stroke={stroke} strokeWidth="2"/><path d="M11 14 Q28 0 45 14" fill="none" stroke={stroke} strokeWidth="2"/></>;
+    case "printHead": return <><rect x="10" y="11" width="36" height="26" rx="4" fill={blue} stroke={stroke} strokeWidth="2.5"/><path d="M16 29 H40 M18 37 V41 M38 37 V41" stroke={stroke} strokeWidth="2"/></>;
+    case "paperFeed": return <><circle cx="17" cy="24" r="10" fill={gold} stroke={stroke} strokeWidth="2.5"/><path d="M17 24 H47 V36 H28" fill="none" stroke={stroke} strokeWidth="3"/></>;
+    case "cutter": return <><path d="M11 9 H44 V37 H11Z" fill={blue} stroke={stroke} strokeWidth="2.5"/><path d="M18 25 H37 M22 20 L31 31" stroke={stroke} strokeWidth="2.5"/></>;
+    case "widthAdjust": return <><path d="M7 16 H49 M7 34 H49" stroke={stroke} strokeWidth="3"/><path d="M13 10 V40 M43 10 V40" stroke={gold} strokeWidth="5"/><path d="M18 24 H38" stroke={stroke} strokeWidth="2"/></>;
+    case "grip": return <path d="M42 11 Q13 5 12 23 Q12 39 38 36" fill="none" stroke={gold} strokeWidth="10" strokeLinecap="round"/>;
+    case "body": case "chassis": case "tray": case "shell": case "base": return <path d="M9 11 H47 L43 37 H13Z" fill={mint} stroke={stroke} strokeWidth="3"/>;
+    case "lid": case "cover": return <path d="M8 16 H48 V28 H8Z" fill={blue} stroke={stroke} strokeWidth="3"/>;
+    case "badge": return <><path d="M28 6 L47 22 L28 38 L9 22Z" fill={gold} stroke={stroke} strokeWidth="3"/><circle cx="28" cy="22" r="5" fill="#fff"/></>;
+    case "divider": case "rib": return <path d="M11 36 L28 9 L45 36" fill="none" stroke={gold} strokeWidth="8" strokeLinecap="round"/>;
+    case "foot": return <path d="M23 8 H34 V29 H48 V38 H8 V29 H23Z" fill={gold} stroke={stroke} strokeWidth="3"/>;
+    case "wheel": return <><circle cx="28" cy="23" r="18" fill={blue} stroke={stroke} strokeWidth="3"/><circle cx="28" cy="23" r="7" fill="#fff" stroke={stroke} strokeWidth="2"/></>;
+    case "axle": case "hinge": return <><rect x="9" y="19" width="38" height="9" rx="4" fill={gold} stroke={stroke} strokeWidth="2"/><circle cx="28" cy="23" r="4" fill="#fff"/></>;
+    case "drawer": return <><rect x="8" y="11" width="40" height="27" rx="3" fill={gold} stroke={stroke} strokeWidth="3"/><circle cx="28" cy="24" r="3" fill={stroke}/></>;
+    case "seal": return <><ellipse cx="28" cy="23" rx="21" ry="15" fill="none" stroke={gold} strokeWidth="7"/><ellipse cx="28" cy="23" rx="21" ry="15" fill="none" stroke={stroke} strokeWidth="1.5"/></>;
+    case "latch": return <><path d="M15 10 H41 V22 H34 V36 H22 V22 H15Z" fill={gold} stroke={stroke} strokeWidth="3"/></>;
+    default: return <path d="M10 12 H46 V36 H10Z" fill={mint} stroke={stroke} strokeWidth="3"/>;
+  }
+}
+
+function NewValueScene({caseId,completed,failed,removedPart,className}:Props & {caseId:string}) {
+  const item=valueCases.find(entry=>entry.id===caseId);
+  if(!item)return null;
+  const hidden=removedPart??(completed?item.answer[0]:null);
+  const base=caseId==="task-lamp"?<><path d="M125 214 H279" stroke="#9fc3c9" strokeWidth="6"/><path d="M170 196 L196 119 L253 79" fill="none" stroke="#bfd9e0" strokeWidth="16" strokeLinecap="round"/><path d="M238 65 L297 75 L279 105 L224 95Z" fill="#e8f6ee" stroke="#507787" strokeWidth="4"/>{!failed&&<path d="M249 109 L279 109 L302 174 L218 174Z" fill="#fff1bd" opacity=".58"/>}</>:caseId==="indoor-box"?<><path d="M101 100 H297 L280 211 H119Z" fill="#e2f1ed" stroke="#507787" strokeWidth="4"/><path d="M98 91 H300" stroke="#a7c9d3" strokeWidth="12"/><path d="M130 139 H270 M130 171 H270" stroke="#b5d7d5" strokeWidth="3"/></>:caseId==="office-fan"?<><path d="M196 151 V204 M151 212 H245" stroke="#8bb4c4" strokeWidth="15" strokeLinecap="round"/><circle cx="196" cy="103" r="71" fill="#e8f5f3" stroke="#507787" strokeWidth="4"/><path d="M196 101 Q177 50 200 54 Q222 55 201 103 Q253 88 251 110 Q245 126 200 107 Q172 151 157 129 Q155 113 196 101Z" fill="#a6cdd9" stroke="#507787" strokeWidth="2"/>{!failed&&<path d="M286 86 Q311 102 287 124 M302 76 Q337 102 302 134" fill="none" stroke="#93cbbb" strokeWidth="3"/>}</>:caseId==="warehouse-light"?<><path d="M108 69 H290 L268 139 H130Z" fill="#d7e9ef" stroke="#507787" strokeWidth="4"/><path d="M133 141 H266" stroke="#f2d48c" strokeWidth="11"/><path d="M147 71 V28 M252 71 V28" stroke="#8eafb9" strokeWidth="5"/>{!failed&&<path d="M146 150 H254 L294 216 H105Z" fill="#fff2bb" opacity=".55"/>}</>:<><path d="M94 90 H302 V202 H94Z" fill="#d9ece8" stroke="#507787" strokeWidth="4"/><path d="M107 116 H290 V185 H107Z" fill="#f3faf8" stroke="#b0cbd1" strokeWidth="3"/><path d="M303 148 H340 V175 H303" fill="#f7f2df" stroke="#507787" strokeWidth="3"/>{!failed&&<path d="M340 151 H365 V174 H340" fill="#fff" stroke="#8dbcc0" strokeWidth="2"/>}</>;
+  return <svg className={className} data-completed={completed} data-failed={failed} viewBox="0 0 400 260" role="img" aria-label={item.name.en} preserveAspectRatio="xMidYMid meet"><ellipse cx="200" cy="229" rx="137" ry="12" fill="#7899a5" opacity=".13"/><g className="week14-product-body">{base}{item.parts.map(part=>part.id===hidden?null:<svg key={part.id} x={part.x*4-28} y={part.y*2.6-22} width="56" height="44" viewBox="0 0 56 44"><PartShape id={part.id}/></svg>)}</g>{failed&&<path d="M325 40 L350 65 M350 40 L325 65" stroke="#df8b81" strokeWidth="7" strokeLinecap="round"/>}</svg>;
+}
+
+function NewAssemblyScene({caseId,completed,failed,removedPart,className}:Props & {caseId:string}) {
+  const item=assemblyCases.find(entry=>entry.id===caseId);
+  if(!item)return null;
+  const centers=item.answer.map(id=>item.parts.find(part=>part.id===id)).filter(Boolean).map(part=>({x:part!.x*4,y:part!.y*2.6}));
+  const body=caseId==="handle"?<><path d="M135 105 Q200 78 265 105 L250 207 Q200 224 150 207Z" fill="#e5f3ef" stroke="#507787" strokeWidth="4"/><path d="M200 91 V78" stroke="#507787" strokeWidth="4"/></>:caseId==="toy"?<><path d="M99 126 H300 L278 205 H119Z" fill="#e4f1f3" stroke="#507787" strokeWidth="4"/><circle cx="132" cy="207" r="23" fill="#d9e8eb" stroke="#507787" strokeWidth="4"/><circle cx="269" cy="207" r="23" fill="#d9e8eb" stroke="#507787" strokeWidth="4"/></>:caseId==="desk"?<><path d="M101 112 H299 L280 205 H120Z" fill="#e4f3ed" stroke="#507787" strokeWidth="4"/><path d="M102 112 H298" stroke="#a9ced3" strokeWidth="12"/></>:caseId==="cable"?<><rect x="118" y="87" width="164" height="126" rx="17" fill="#e4f3ed" stroke="#507787" strokeWidth="4"/><path d="M136 105 H264 M136 185 H264" stroke="#a9cdd1" strokeWidth="5"/></>:<><path d="M111 105 H289 L272 211 H128Z" fill="#e4f3ed" stroke="#507787" strokeWidth="4"/><path d="M119 105 L133 72 H267 L281 105Z" fill="#c5e0e5" stroke="#507787" strokeWidth="4"/></>;
+  return <svg className={className} data-completed={completed} data-failed={failed} viewBox="0 0 400 260" role="img" aria-label={item.name.en} preserveAspectRatio="xMidYMid meet"><ellipse cx="200" cy="229" rx="137" ry="12" fill="#7899a5" opacity=".13"/><g className="week14-product-body">{body}{item.parts.map(part=>part.id===removedPart?null:<svg key={part.id} x={part.x*4-28} y={part.y*2.6-22} width="56" height="44" viewBox="0 0 56 44"><PartShape id={part.id}/></svg>)}{completed&&centers.length===2&&<><path d={`M${centers[0].x} ${centers[0].y} Q200 18 ${centers[1].x} ${centers[1].y}`} fill="none" stroke="#61b993" strokeWidth="5" strokeDasharray="7 6"/><circle cx="200" cy="29" r="13" fill="#e5f8eb" stroke="#61b993" strokeWidth="3"/><path d="M194 29 L199 34 L207 24" fill="none" stroke="#388865" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></>}</g>{failed&&<path d="M325 40 L350 65 M350 40 L325 65" stroke="#df8b81" strokeWidth="7" strokeLinecap="round"/>}</svg>;
+}
+
+export function ProductScene({product,completed=false,failed=false,className,caseId,removedPart,answerPart}:Props) {
+  if(caseId&&valueCases.some(item=>item.id===caseId))return <NewValueScene product={product} caseId={caseId} completed={completed} failed={failed} removedPart={removedPart} answerPart={answerPart} className={className}/>;
+  if(caseId&&assemblyCases.some(item=>item.id===caseId))return <NewAssemblyScene product={product} caseId={caseId} completed={completed} failed={failed} removedPart={removedPart} answerPart={answerPart} className={className}/>;
   const shell="#94c8d2", light="#dff4ee", line="#4b7482", gold="#efbd76", coral="#ef9b91";
   let art:React.ReactNode;
   switch(product) {
@@ -21,6 +73,7 @@ export function ProductScene({product,completed=false,failed=false,className}:Pr
 }
 
 export function PartGlyph({product,id}: {product:Product;id:string}) {
+  if(["arm","weightedBase","wireless","rainSeal","lockingLid","innerDivider","guard","speedBoard","fixedMotor","ledDriver","protectiveCover","motionSensor","printHead","paperFeed","cutter","widthAdjust","grip","body","chassis","tray","shell","base","lid","cover","badge","divider","rib","foot","wheel","axle","hinge","drawer","seal","latch"].includes(id))return <svg viewBox="0 0 56 44" aria-hidden="true"><PartShape id={id}/></svg>;
   const isCircular=/ring|wheel|seal|gasket|bezel|guard|charm|badge|trim/.test(id);
   const isLong=/grip|handle|strap|axle|divider|zip|foot|rib/.test(id);
   return <svg viewBox="0 0 56 44" aria-hidden="true"><ellipse cx="28" cy="39" rx="20" ry="3" fill="#9db7bd" opacity=".3"/>{isCircular?<><ellipse cx="28" cy="20" rx="17" ry="13" fill="#f7d196" stroke="#658b94" strokeWidth="3"/><ellipse cx="28" cy="20" rx="8" ry="6" fill="#eaf8f3" stroke="#658b94" strokeWidth="2"/></>:isLong?<path d="M11 29 Q13 12 28 12 Q43 12 45 29" fill="none" stroke="#78b7c0" strokeWidth="9" strokeLinecap="round"/>:<path d="M12 12 Q28 7 44 12 L40 33 Q28 39 16 33Z" fill={product==="lamp"?"#ffe2aa":"#bce7d8"} stroke="#658b94" strokeWidth="3"/>}</svg>;

@@ -114,9 +114,10 @@ function isLocalizedContent(node, filePath) {
     if (ts.isCallExpression(current)) {
       const callee = current.expression;
       if (path.resolve(filePath) === path.resolve(sourceRoot, "components/modules/Week14/content.ts")
-        && ts.isIdentifier(callee) && callee.text === "p" && current.arguments.length === 7
+        && ts.isIdentifier(callee) && callee.text === "p" && (current.arguments.length === 7 || current.arguments.length === 9)
         && [1, 2, 5, 6].every(index => ts.isStringLiteral(current.arguments[index]))
-        && [2, 6].every(index => !turkishCharacters.test(current.arguments[index].text))) return true;
+        && [2, 6].every(index => !turkishCharacters.test(current.arguments[index].text))
+        && (current.arguments.length === 7 || ([7, 8].every(index => ts.isStringLiteral(current.arguments[index])) && !turkishCharacters.test(current.arguments[8].text)))) return true;
       if (ts.isIdentifier(callee) && callee.text === "tx" && current.arguments.length === 2) {
         if (isValidWeek10Pair({ elements: current.arguments })) return true;
       }
