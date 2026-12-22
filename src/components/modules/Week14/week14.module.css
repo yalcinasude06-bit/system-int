@@ -16,3 +16,23 @@
 @media(prefers-reduced-motion:reduce){.scene svg[data-completed="true"] :global(.week14-product-body),.scene svg[data-failed="true"] :global(.week14-product-body){animation:none}.scene :global(.week14-feature-focus){animation:none}.flight{transition-duration:.12s}}
 .demo{position:relative;width:100%;max-width:520px;min-height:190px;overflow:hidden;border:1px solid #d7e9e7;border-radius:18px;background:radial-gradient(circle,#fff,#eef8f4)}.demo>svg:first-child{width:100%;height:100%;max-height:235px}.demoPart,.demoTarget,.demoCursor{position:absolute;transform:translate(-50%,-50%);pointer-events:none}.demoPart{width:52px;height:43px;filter:drop-shadow(0 4px 5px #47657755)}.demoPart svg{width:100%;height:100%}.demoTarget{display:grid;place-items:center;width:42px;height:42px;border:2px dashed #6abf9e;border-radius:50%;background:#edfaee;color:#3d9b75;font-size:25px}.demoCursor{width:30px;height:38px;filter:drop-shadow(0 3px 3px #47657744)}.demoResult{position:absolute;right:12px;bottom:9px;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#d8f5df;color:#348b6f;font-size:26px;font-weight:800}
 .demoValue{background:linear-gradient(145deg,#fffdfa,#f3f9f5)}.demoNeed{position:absolute;top:7px;left:8px;max-width:68%;padding:4px 7px;border-radius:8px;background:#ffffffdd;color:#536775;font-size:11px;font-weight:700}.demoCaption{position:absolute;bottom:7px;left:8px;max-width:75%;padding:4px 7px;border-radius:8px;background:#ffffffdd;color:#3b6673;font-size:12px;font-weight:750}.demoValue .demoResult{width:auto;height:auto;padding:6px 9px;border-radius:9px;font-size:13px}.demoFeature{position:absolute;right:7%;bottom:18%;padding:4px 8px;border:1px solid #cbdde0;border-radius:8px;background:#fff;color:#294556;font-size:11px;font-weight:750}.demoFeature[data-off="true"]{text-decoration:line-through;color:#8b6260;background:#fff1ec}
+.brief .briefHint{flex-basis:100%;font-weight:750;color:#416977}
+.partGrid,.partCard,.partLabel{min-width:0}
+.partCard{overflow-wrap:anywhere}
+.hint{overflow-wrap:anywhere}
+.scene :global(.week14-assembly-motion),.demo :global(.week14-assembly-motion){transition:transform .72s cubic-bezier(.25,.8,.3,1)}
+.scene :global(.week14-assembly-interactive){cursor:grab;touch-action:none}
+.scene :global(.week14-assembly-interactive:hover),.scene :global(.week14-assembly-selected){filter:drop-shadow(0 0 5px #d6a656)}
+.scene :global(.week14-assembly-interactive:focus-visible){outline:3px solid #d6a656;outline-offset:4px}
+.scene :global(.week14-tilt){transform-origin:200px 210px;transform:rotate(17deg);transition:transform .5s ease}
+/* The introduction reuses ProductScene outside .scene; SVG rects otherwise default to black. */
+.demo :global(.week14-feature-focus){fill:#f4d48d22;stroke:#d79c4e;stroke-width:3;stroke-dasharray:6 4;pointer-events:none}
+.demo{display:flex;flex-direction:column}
+.demoVisual{position:relative;flex:1;min-height:165px}
+.demoVisual>svg:first-child{display:block;width:100%;height:100%;max-height:205px}
+.demo .demoCaption{position:relative;bottom:auto;left:auto;max-width:none;display:block;padding:7px 10px;border-top:1px solid #d7e9e7;background:#ffffffeb;text-align:center}
+.demo .demoResult{top:8px;bottom:auto;right:8px;width:auto;height:auto;padding:5px 9px;border-radius:9px;font-size:13px}
+.demo .demoFeature{right:7%;bottom:4%}
+.demo .demoCursor{width:24px;height:32px}
+@media(max-width:560px){.shell{padding-bottom:max(16px,env(safe-area-inset-bottom))}.valueWorkspace .scene svg{max-height:165px}.featurePanel{gap:5px}.featurePanel .partCard{min-height:46px;padding:6px 10px}}
+@media(prefers-reduced-motion:reduce){.scene :global(.week14-assembly-motion),.demo :global(.week14-assembly-motion){transition-duration:.12s}}

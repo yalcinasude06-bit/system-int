@@ -17,11 +17,11 @@ export const assemblyCases:Case[]=[
 ];
 
 export const assemblyBriefs:Record<string,Localized>={
-  handle:{tr:"Kabı taşırken dökülmeyi önle; dolum açıklığı kullanılabilir kalsın.",en:"Prevent spills while carrying the vessel; keep the filling opening usable."},
-  toy:{tr:"Aracı kolay taşı; tekerlekleri serbestçe dönmeye bırak.",en:"Make the vehicle easy to carry while letting its wheels turn freely."},
-  desk:{tr:"Masa eşyalarını bölmelere ayır; çekmece temizlik için çıkarılabilsin.",en:"Sort desk items into sections; keep the drawer removable for cleaning."},
-  cable:{tr:"Kabloları koru; servis gerektiğinde kutu açılabilsin.",en:"Protect the cables while keeping the enclosure openable for service."},
-  carrier:{tr:"Yükü sağlam taşı; kapak açılıp güvenle kapanabilsin.",en:"Carry the load securely while keeping the lid openable and closable."},
+  handle:{tr:"Kap sert plastikten üretilecek; dolum kapağı açılmalı, taşırken tutuş sağlam kalmalı.",en:"The vessel is rigid plastic; its filling lid must open and its carrying hold must stay firm."},
+  toy:{tr:"Plastik şasi üzerindeki işaret sabit; aks ve tekerler dönebilir kalmalı.",en:"The mark on the plastic chassis is fixed; the axle and wheels must remain free to turn."},
+  desk:{tr:"Plastik tepside kalıcı bölmeler gerekli; çekmece temizlik için çıkarılmalı.",en:"The plastic tray needs permanent compartments; the drawer must come out for cleaning."},
+  cable:{tr:"Yalıtkan kutu sabit monte edilecek; servis kapağı açılmalı, esnek conta ayrı kalmalı.",en:"The insulated box is fixed in place; its service cover must open and its flexible seal stay separate."},
+  carrier:{tr:"Sert plastik kutu yük taşımalı; kapak, menteşe ve mandal hareket edebilmeli.",en:"The rigid plastic box must carry loads; its lid, hinge and latch must still move."},
 };
 
 export const assemblyPartReasons:Record<string,Localized>={

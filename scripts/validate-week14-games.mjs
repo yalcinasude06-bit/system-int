@@ -55,6 +55,17 @@ assert.ok(!assemblyBriefs.handle.en.includes("molded as one")&&!assemblyBriefs.d
 assert.ok(!game.includes("onClick={advance}"));
 const demo=await readFile(new URL("../src/components/common/ModuleGameplayDemo.tsx",import.meta.url),"utf8");
 assert.ok(demo.includes("WeekFourteenDemo")&&demo.includes("useWeekThirteenDemoTime(startedAt)")&&demo.includes('"handle"')&&demo.includes('"task-lamp"'));
+const visuals=await readFile(new URL("../src/components/modules/Week14/Visuals.tsx",import.meta.url),"utf8");
+const css=await readFile(new URL("../src/components/modules/Week14/week14.module.css",import.meta.url),"utf8");
+for(const item of assemblyCases){
+  const layout=visuals.split("\n").find(line=>line.trimStart().startsWith(`${item.id}:{`));
+  assert.ok(layout,`${item.id} has a scene layout`);
+  for(const part of item.parts)assert.ok(layout.includes(`${part.id}:{`),`${item.id}/${part.id} exists as a scene part`);
+}
+assert.ok(visuals.includes("data-week14-scene-part")&&visuals.includes("onPartPointerDown")&&visuals.includes("week14-assembly-motion"),"real scene parts are interactive and animated");
+assert.ok(game.includes("joiningParts=")&&game.includes("onPartPointerDown={pointerDown}"),"game joins real scene parts and accepts scene gestures");
+assert.ok(css.includes(".demo :global(.week14-feature-focus)"),"demo SVG focus never falls back to a black rectangle");
+assert.ok(demo.includes("week14Styles.demoVisual")&&demo.includes("joiningParts=")&&!demo.includes("week14Styles.demoTarget"),"intro uses the real scene without an overlay target");
 const student=await readFile(new URL("../src/app/student/play/[pin]/page.tsx",import.meta.url),"utf8");
 assert.ok(student.includes("<Week14Game")&&student.includes("speedBonusEligible = !(session.selected_week === 5"),"Week 14 uses the shared speed-bonus submission flow");
 const teacher=await readFile(new URL("../src/components/teacher/ModuleSelector.tsx",import.meta.url),"utf8");
